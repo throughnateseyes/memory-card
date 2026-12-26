@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Memory Card</title>
+<style>
+html,body{margin:0;height:100%;background:#071a4e;overflow:hidden;overscroll-behavior:none}
+canvas#stage{position:fixed;inset:0;width:100%;height:100%;display:block;object-fit:contain;touch-action:none;outline:0}
+#boot{position:fixed;inset:0;z-index:30;display:grid;place-content:center;justify-items:center;gap:26px;color:#eaf6ff;font:600 15px/1.4 "MC Slot",ui-rounded,system-ui,sans-serif;background:radial-gradient(90% 60% at 50% 112%,#5fdcff,#1c74dc 38%,transparent 72%),linear-gradient(#06123c,#0d3a9c);transition:opacity .7s}
+#boot::before{content:"";position:absolute;inset:0;background:linear-gradient(#ffffff0d 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,#ffffff0d 1px,transparent 1px) 0 0/32px 32px;-webkit-mask:radial-gradient(circle at 50% 100%,#000,transparent 75%);mask:radial-gradient(circle at 50% 100%,#000,transparent 75%)}
+#boot.gone{opacity:0;pointer-events:none}#boot div{display:grid;grid-template-columns:repeat(4,22px);gap:7px}
+#boot i{width:22px;height:22px;border-radius:7px;background:linear-gradient(#fff,#cdeaff 48%,#8fd0ff 52%,#e3f5ff);box-shadow:0 0 14px #8fdcff88;opacity:.16;animation:b 2.4s infinite}
+@keyframes b{0%,70%,100%{opacity:.16}20%,45%{opacity:1}}
+#boot p{margin:0;letter-spacing:.14em;text-transform:uppercase;font-size:12px;max-width:min(560px,84vw);text-align:center}#boot.bad i{animation:none}#boot.bad p{text-transform:none;letter-spacing:0;font-size:15px;white-space:pre-wrap;user-select:text}
+@media (prefers-reduced-motion:reduce){#boot i{animation:none;opacity:.8}#boot{transition:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.8/build/index.module.js","mp4-muxer":"https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.mjs"}}</script>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div id="boot" role="status"><div aria-hidden="true"></div><p>Reading memory card</p></div>
+<script>
+// eight blocks light up in turn while the world is built. ?hold (the camera scripts) shows none of this
+(() => { const b = document.getElementById('boot'); if (new URLSearchParams(location.search).has('hold')) { b.remove(); return; } for (let i = 0; i < 8; i++) { const q = document.createElement('i'); q.style.animationDelay = i * 0.14 + 's'; b.firstChild.append(q); }
+  setTimeout(() => { if (b.isConnected && !b.className && !window.__mc) b.lastElementChild.textContent = 'Still loading. This needs the internet, to fetch three.js.'; }, 12000); })();
+</script>
+<script type="module">
+import { mount } from './lib/mc-core.js';
+import { restore } from './lib/mc-director.js';
+import { ui } from './lib/mc-ui.js';
+import scene, { settings } from './scene.js';
+
+const boot = document.getElementById('boot');
+// what was changed by hand (director.json) goes back on while the scene is being built, so films and captures see it too
+const stage = await mount(document.getElementById('stage'), async (s) => { await scene(s); await restore(s); }, settings);
+if (stage.error) { if (boot) { boot.className = 'bad'; boot.lastElementChild.textContent = 'This scene could not be read.\n' + stage.error.split('\n')[0]; } }
+else if (boot) {
+  let player = null; if (stage.hero) { try { const { play } = await import('./lib/mc-play.js'); player = stage.player = await play(stage, stage.hero, stage.heroOptions ?? {}); } catch (e) { console.warn('memory card: this scene can be watched, not played', e); } }
+  document.title = stage.options.title ?? stage.story?.items.find((q) => q.kind === 'titleScreen' || q.kind === 'title')?.text ?? 'Memory Card';
+  ui(stage, { player }); boot.classList.add('gone'); setTimeout(() => boot.remove(), 800);
+}
+</script>
+</body>
+</html>

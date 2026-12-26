@@ -1,0 +1,8 @@
+# films are large: attach them to a GitHub release instead
+*.mp4
+# projects and pictures made while trying the skill
+/work/
+frames/
+node_modules/
+.DS_Store
+Thumbs.db
