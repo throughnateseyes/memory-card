@@ -17,6 +17,16 @@ The film above started as one sentence: a kid in the top bunk playing under the 
 These three levels ship with the skill and tell one small story, *Call Waiting*. Every picture here is a real render. No image or video
 model was used, and no game's characters, levels, music or logos are in it.
 
+## Watch the films
+
+All have sound except the text styles.
+
+- Lights Out, the bedroom above (15 s): [vertical](https://github.com/throughnateseyes/memory-card/releases/download/v0.1.0/lights-out-tall.mp4), [wide](https://github.com/throughnateseyes/memory-card/releases/download/v0.1.0/lights-out-wide.mp4)
+- The Lower Courtyard (21 s): [vertical](https://github.com/throughnateseyes/memory-card/releases/download/v0.1.0/courtyard-tall.mp4), [wide](https://github.com/throughnateseyes/memory-card/releases/download/v0.1.0/courtyard-wide.mp4)
+- The Upper Town (22 s): [vertical](https://github.com/throughnateseyes/memory-card/releases/download/v0.1.0/rooftop-tall.mp4), [wide](https://github.com/throughnateseyes/memory-card/releases/download/v0.1.0/rooftop-wide.mp4)
+- Open All Night (23 s): [vertical](https://github.com/throughnateseyes/memory-card/releases/download/v0.1.0/night-tall.mp4), [wide](https://github.com/throughnateseyes/memory-card/releases/download/v0.1.0/night-wide.mp4)
+- [Every text style](https://github.com/throughnateseyes/memory-card/releases/download/v0.1.0/every-text-style.mp4), all ten of them (44 s, wide)
+
 ## Install
 
 One line, from your project folder:
