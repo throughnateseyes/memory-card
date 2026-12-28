@@ -3,6 +3,8 @@
 //   node from.mjs <project> photo.jpg            a picture: the scene gets a small pan that loops
 //   node from.mjs <project> clip.mp4             a video: its cuts and its camera move are read out and used
 //   --start 4 --end 12   only this part of the video      --lens 45   if you know the camera's vertical angle in degrees
+//   --as lane            the name its files get in refs/, when the file's own name will not do
+//   node from.mjs <project> a.jpg b.jpg c.jpg    several: one memory out of all of them. This hands over to album.mjs (references/album.md)
 // The camera (eye line, lens, which way it looks) is worked out from the straight edges in the picture. It says how sure it is; match.mjs makes it exact.
 //
 // Writes into <project>/refs: NAME-grid.jpg (look at this one), NAME-1.jpg ... (frames to compare with) and NAME.json (everything measured).
@@ -18,12 +20,13 @@ import { GREY, edgesOf, auto, exif, lensHabit, lensOf, eyeLineOf, cameraOf, matc
 
 const A = process.argv.slice(2), opt = {}, files = []; for (let i = 0; i < A.length; i++) A[i].startsWith('--') ? (opt[A[i].slice(2)] = A[++i]) : files.push(A[i]);
 const [dir, file] = files, stop = (m, c = 1) => { console.error(m); process.exit(c); };
+if (files.length > 2) { const r = spawnSync(process.execPath, [path.join(path.dirname(fileURLToPath(import.meta.url)), 'album.mjs'), ...process.argv.slice(2)], { stdio: 'inherit' }); process.exit(r.status ?? 1); }   // several pictures: one memory out of all of them (references/album.md)
 if (!dir || !file) stop('usage: node from.mjs <project> <picture or video> [--start sec] [--end sec] [--lens degrees]', 2);
 if (!fs.existsSync(file) || !fs.statSync(file).isFile()) stop('No file ' + file, 2);
 const ext = path.extname(file).toLowerCase(), VIDEO = ['.mp4', '.mov', '.m4v', '.webm', '.mkv', '.avi'], PICTURE = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.heic', '.heif', '.avif'], video = VIDEO.includes(ext);
 if (!video && !PICTURE.includes(ext)) stop(`${path.basename(file)} is not a picture (${PICTURE.join(' ')}) or a video (${VIDEO.join(' ')}).`, 2);
 for (const k of ['start', 'end', 'lens']) if (k in opt && !Number.isFinite(+opt[k])) stop(`--${k} wants a number`, 2);
-const here = path.dirname(fileURLToPath(import.meta.url)), name = path.basename(file, path.extname(file)).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'ref', fresh = !fs.existsSync(path.join(dir, 'scene.js'));
+const here = path.dirname(fileURLToPath(import.meta.url)), name = (opt.as ?? path.basename(file, path.extname(file))).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'ref', fresh = !fs.existsSync(path.join(dir, 'scene.js'));
 if (fresh) { const r = spawnSync(process.execPath, [path.join(here, 'new.mjs'), dir], { encoding: 'utf8' }); if (r.status) stop(r.stderr); }
 const refs = path.join(dir, 'refs'); fs.mkdirSync(refs, { recursive: true });
 

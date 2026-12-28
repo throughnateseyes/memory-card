@@ -8,6 +8,30 @@ Nothing else changes: the same script works in every style, so choose with the u
 node <skill>/scripts/capture.mjs my-place words                  # their title and a line, in every style, on one sheet. --size reel for tall
 node <skill>/scripts/capture.mjs my-place clip --words karaoke   # one run in one style. --words off takes them away again
 ```
+
+**In ten lines.**
+
+1. Words are off unless the user asks for them. A film without `words` shows none, plays no voices and waits for nothing to be read.
+2. Write the lines into the beats: `title`, `sub`, `say: ['Name', '...']`, `think`, `narrate`, `timecard`. The same script works in every style.
+3. Turn them on with `beats(s, list, { words: 'subtitles' })`, or for one run with `--words comic`.
+4. Let the user choose from a picture, not a description: `capture.mjs my-place words` shows their title and a line in every style.
+5. Eleven choices: off, menu, subtitles, camcorder, comic, letters, music-video, karaoke, techno, chat, labels. One style in a film.
+6. For somebody who adds text in an editor: `capture.mjs my-place overlay --words comic` gives a clean film, see-through PNGs, the words on green and an `.srt`.
+7. With words on, a beat is as long as its words need, and a dialogue box takes the bottom quarter: aim the shot lower than the face.
+8. A line under 45 letters is one breath, 90 is the most for a box, a title is one to three words. Four lines of talk is plenty.
+9. A fact, then stop. Never explain. The lines mention the bus, the soup, the broken lamp.
+10. `check` says when a line is too long to read, when words overlap, and when somebody speaks while hidden.
+
+One section, not the file: `node <skill>/scripts/find.mjs --section words WORDS-OF-ITS-HEADING`. Without a shell, the headings below are the `## ` lines of this file, in this order.
+
+| Section | Read it when |
+|---|---|
+| The styles | you or the user choose one: what each is and what it suits, `theme` for the menu, `finish` for letters |
+| For an editor | they will put the text on themselves |
+| The fields of a beat | you write `title`, `say`, `think`, `narrate`, `item`, `choice`, `timecard` and their options |
+| Words at exact times | a line must land on a second, not on a beat: `story(s).say(11, ...)` |
+| Writing for it | before you write a single line: what sounds like 2001 and what sounds like an AI |
+
 ## The styles
 | `words:` | What it is | Good for |
 |---|---|---|

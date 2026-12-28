@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0
+
+- **Ten machines.** New: `8bit`, `handheld` (four greens), `16bit`, `n64` and `hd`, with a picker in the level's menu. `ps1` is darker and grainier. `pixel`, `ps2`, `cube` and `dream` render exactly as before. A scene can tune each machine with `settings.looks`.
+- **Sound follows the machine.** The oldest machines play the scene's own score on a few chip channels; it can be turned off in the scene or the menu.
+- **Albums.** `album.mjs` takes several pictures: chapters of one film and one level, or one place with a camera for each picture.
+- **Six more finished scenes** to start from: kitchen, backseat, birthday, beach, corridor, platform.
+- **A gift.** `bundle.mjs --to --from --note` puts a cover on the packed level. The guide now asks up to three questions before building anything personal.
+- **Cheaper to run.** `find.mjs` looks up props and options; `capture.mjs review` is one picture a round; guides open with a summary.
+- **Fixed:** three crashes when people walk on or ride moving things; a second look overwriting the first one's files; rain that could not be seen on the oldest machines. `check` now steps through the whole film and warns above 120,000 triangles.
+
 ## 0.1.0
 
 First version.

@@ -1,6 +1,6 @@
 ---
 name: memory-card
-description: Turn a described scene, a photo, a video or a mood into a dreamy PS2 / GameCube / Y2K-era 3D place that is alive - a looping film with sound, a still, and a level you can walk around in - with characters that are saved and reused, and a small thing that happens, told in pictures. Clips are 10 to 15 seconds and wordless unless asked; titles, dialogue and captions come in ten styles. Runs locally in three.js, free, no generation credits. Use when the user asks for a PS2, PS1, GameCube, Dreamcast, Y2K, early-2000s, retro 3D, low-poly nostalgic, "old game", dreamcore or "lost level" scene, clip, loop, still, box art or walkable world; points at an image or a video and wants that place rebuilt as a moving retro scene; wants their own street, room or photos turned into a game level; or wants to go on with a memory card project or character.
+description: Turn a described scene, a photo, several photos, a video or a mood into a dreamy PS2 / GameCube / Y2K-era 3D place (or 8-bit, handheld, 16-bit, PS1 or N64 style) that is alive - a looping film with sound, a still, and a level you can walk around in - with characters that are saved and reused, and a small thing that happens, told in pictures. Clips are 10 to 15 seconds and wordless unless asked; titles, dialogue and captions come in ten styles. Runs locally in three.js, free, no generation credits. Use when the user asks for a PS2, PS1, GameCube, Dreamcast, Y2K, early-2000s, retro 3D, low-poly nostalgic, "old game", dreamcore or "lost level" scene, clip, loop, still, box art or walkable world; points at an image or a video and wants that place rebuilt as a moving retro scene; wants their own street, room or photos turned into a game level; gives several pictures of a trip, a day or a place and wants one story from them; or wants to go on with a memory card project or character.
 ---
 
 # Memory Card
@@ -13,7 +13,7 @@ What you hand over is a film, a still and a level, all from one `scene.js`.
 
 ## The laws
 
-1. **Look at the picture.** Never say a scene works because the code ran. Render the sheet, open the image, name the worst thing in it, fix that, render again. At least three rounds before the user sees it.
+1. **Look at the picture.** Never say a scene works because the code ran. Render the `review`, open the image, name the worst thing in it, fix that, render again. At least three rounds before the user sees it.
 2. **Light first.** Choose the time of day and where the sun comes from before placing a single prop. The big shapes must already be beautiful when they are bare.
 3. **Always alive.** In any two seconds of film, something near, something far and the camera are all moving. Water, leaves, cloth, dust, a sign, a blimp, somebody shifting their weight. A still is a frame of that, never a pose.
 4. **One strange thing.** Each place has exactly one detail that should not be there, played completely straight. A phone box standing in the sea. Never two, never explained.
@@ -34,66 +34,85 @@ Work out which of these you have been given:
 - **A real place or thing they named, with no pictures.** `node <skill>/scripts/refs.mjs my-place "old kyoto arcade"` finds reference photos and makes one numbered sheet to look at. For looking only: never use them as textures, never ship them.
 - **An existing project or character.** Run `node <skill>/scripts/card.mjs list`, open the project's `scene.js`, and keep what the user already liked.
 
-Then ask **at most three** short questions, only about what would change the picture and cannot be guessed: usually who is in it, what happens, and where it will be posted (wide, tall, square). If they said to just go, or are not there to answer, choose, say what you chose, and go.
+Then ask **at most three** short questions, in one message, only about what would change the picture and cannot be guessed: usually who is in it, what happens, and where it will be posted (wide, tall, square). If they said to just go, or are not there to answer, choose, say what you chose, and go.
+
+**When it is personal** (a photo of people, their home, a trip, a present for somebody), a place becomes theirs through things only they know. Ask these three instead, and only the ones the request has not already answered: who is in it and what they are called, pets too; one small true thing (what everybody was laughing about, what the dog always does, what was on the table); and who it is for. The answers are never a list on screen. Names go on the characters, the true thing becomes the one small event of the film if it can be shown without words, the rest goes on the things you find in the level (`s.spots`), and who it is for goes on the cover of the gift: [references/gift.md](references/gift.md). With "just make it", or when they are away, ask nothing and invent nothing personal.
 
 Before code, write the plan in chat in under twelve lines:
 
-- **Place**: one sentence. **Time**: one of the six. **Look**: pixel, cube, ps2, ps1 or dream.
+- **Place**: one sentence. **Time**: one of the six. **Look**: pixel unless they ask for another machine (8bit, handheld, 16bit, ps1, n64, ps2, cube, dream, hd: [references/look.md](references/look.md)).
 - **Three depths**: what is near, in the middle, far away.
 - **The strange thing**, and the three traces of a person.
 - **Who**, and what they want. A wish can be tiny: to get the cat to come down.
 - **Beats**: 4 to 6 of them, 2 to 3 seconds each, 10 to 15 in all. For each: the shot, what moves or changes in it, and what we hear. Nobody has to speak.
 
+## The fast path
+
+The fewest steps to a good first picture. Take it unless you were given a picture of the place itself (then: "From a picture or a video").
+
+1. **Start from the nearest finished scene.** `node <skill>/scripts/new.mjs --list` prints every one there is, with a line on each. Choose by light and kind of place (night and wet, indoors, sunlit and open), not by subject: `node <skill>/scripts/new.mjs my-place --from night`. It already has cameras, a story, sound and a level, so you are changing a film that works. Nothing near: `new.mjs my-place` is bare ground by the sea.
+2. **Read that `scene.js`, and nothing else yet.** It is the best guide to how a scene is written. You only ever write `scene.js`; leave `lib/` and `index.html` alone. Metres, y is up, the camera usually looks toward -z.
+3. **Look names up instead of reading for them.** `node <skill>/scripts/find.mjs "washing machine, cat, pyjamas, rain"` answers from the library itself, a few lines each: the name, the size, the options with their defaults, where a guide says more. When there is no such thing it says so: build it from shapes, never guess a name. `find.mjs --list` is every name on one screen.
+4. **Change it in this order:** the place and its light, who is in it, what happens, the sound. Edit the lines that change; do not rewrite the file.
+5. **`node <skill>/scripts/capture.mjs my-place review`**, open `my-place/frames/review.jpg`, and go round as below.
+
+Each guide opens with ten lines and a table of its sections. Read that top when you reach its part of the work, then one section at a time: `node <skill>/scripts/find.mjs --section characters acting` prints one.
+
+| You are about to | Read |
+|---|---|
+| change the place, light, water, cameras | the top of [references/scene.md](references/scene.md) |
+| build a room | the top of [references/home.md](references/home.md), then "The room" and "Light" |
+| put in a person or an animal | [references/characters.md](references/characters.md): "Acting", "Where to stand"; from a photo of them, "Somebody's own pet" or "From a photo of real people" |
+| write what happens | [references/story.md](references/story.md): "Telling it without words", "Beats" |
+| set the sound | the top of [references/sound.md](references/sound.md), then "Choosing" |
+| fix a picture that is not dreamy | the list at the top of [references/look.md](references/look.md) |
+| look up a prop without a shell | [references/props.md](references/props.md). Whole rooms to copy: [references/rooms.md](references/rooms.md) |
+
+## What a round costs
+
+A round is: change `scene.js`, run `review`, open ONE picture, name the worst thing in it, fix that. `review` shows every cut at three moments, prints what `check` and `play` found, and outlines in red what they flagged. It is about 1,000 by 1,200 pixels: as much as a model is shown of a larger sheet anyway.
+
+| Round | Where the picture usually is | Fix only |
+|---|---|---|
+| 1 | the place and the light are right or wrong at a glance; somebody stands in the wrong spot; a camera is in a wall | the light, the big shapes, the cameras |
+| 2 | it reads as a place; acting and timing are rough | who does what when, a cut that says nothing, whatever is outlined |
+| 3 | it is a film | the one thing that still looks cheap, and the tall frame: `review --size reel` |
+
+- **Three rounds from an example. Five from bare ground, from a photo or for an album.** More is polish nobody sees. Fewer, and you hand over a change you never looked at.
+- After the first round look only at what changed: `review --shot kitchen,close`. The notes still cover the whole film.
+- A bigger picture only for a doubt the small one cannot settle: `still=4 --shot close` for a face, `review --big`, `motion` when something pops, `lineup.mjs` for a character.
+- From an example, expect to read about 35,000 characters in all (this page, the example, what `find.mjs` prints) and to open three or four pictures. At 100,000 you are reading, not looking.
+- **Done**: `review` prints nothing to flag (or you can say why each note is meant), the first frame is the best picture, a face can be read, the strange thing is seen once, something is different at the end, the tall frame is right. Then stop.
+
 ## Build
 
-```bash
-node <skill>/scripts/new.mjs my-place                    # a bare courtyard by the sea to build over
-node <skill>/scripts/new.mjs my-place --from courtyard   # or start from a finished one: courtyard, rooftop, night
-```
+From bare ground, in this order, with a `review` after each step. From an example the same order holds for what you change.
 
-You only write `scene.js`. Leave `lib/` and `index.html` alone.
-
-```js
-import { drift, pushIn } from './lib/mc-core.js';
-import { box, floor, archWall, water, motes } from './lib/mc-shapes.js';
-import { palm, fountain, phoneBox } from './lib/mc-props.js';
-
-export const settings = { time: 'noon', console: 'pixel', seconds: 12, lens: 50, look: { vib: 1.45 } };
-
-export default function scene(s) {
-  s.add(floor([14, 20], { tex: 'tiles', color: '#7fd0cf' }));
-  s.add(palm({ at: [6, 0, -4], h: 8, seed: 2 }));
-  water(s, { size: [200, 200], at: [0, 0.4, -60] });
-  s.shot('wide', { from: [1, 1.5, 11], to: [0, 2, -6], lens: 54, move: drift(1) });
-}
-```
-
-Metres, y is up, the camera usually looks toward -z. Build in this order, and render after each step:
-
-1. **Shell.** Ground, walls, the opening that frames the distance. Three or four shots. `sheet`.
+1. **Shell.** Ground, walls, the opening that frames the distance. Three or four shots.
 2. **Air.** Sky, fog, water, far things. If it is not lovely here, change the light or the shapes; props will not save it.
 3. **Life.** Plants, then things people left, then the strange thing.
-4. **People and animals.** Read [references/characters.md](references/characters.md). Before placing anybody, run `node <skill>/scripts/lineup.mjs my-place` and open the picture: everyone from the front, side, back and close up. With a photo, put their crop beside them, `--photo photo.jpg@u,v,w,h=Name`, and fix hair, clothes and markings until a friend would know who is meant.
-5. **What happens, and cameras.** Read [references/story.md](references/story.md). Only if the user wants words on it: [references/words.md](references/words.md).
-6. **Something to do.** Set `s.hero` to the person you walk as and give `s.spots` three or four things to find: talk, buy, look, save. The film ends; the level is where people stay. See references/characters.md.
-7. **Sound.** Read [references/sound.md](references/sound.md). Always include it: half of this feeling is heard.
+4. **People and animals.** Before placing anybody, `node <skill>/scripts/lineup.mjs my-place` and open the picture: everyone from the front, side, back and close up. With a photo, put their crop beside them, `--photo photo.jpg@u,v,w,h=Name`, and fix hair, clothes and markings until a friend would know who is meant.
+5. **What happens, and cameras.** `beats`. Only if the user wants words on it: [references/words.md](references/words.md).
+6. **Something to do.** Set `s.hero` to the person you walk as and give `s.spots` three or four things to find: talk, buy, look, save. The film ends; the level is where people stay.
+7. **Sound.** Always: half of this feeling is heard. It follows the machine by itself.
 
-Read [references/scene.md](references/scene.md) before writing your first scene: every shape, surface, prop and camera move with its options. Indoors, read [references/home.md](references/home.md) too: `room()`, furniture, lamps, Christmas and birthday things, and three rooms to copy. Read [references/look.md](references/look.md) when a picture is not dreamy enough and you do not know why.
+A name the library does not have stops `capture.mjs` before anything is drawn, with the nearest right names. A wrong option (`hair: 'pony'`) stops with the list to choose from.
 
 ## Look at it
 
 ```bash
 S=<skill>/scripts/capture.mjs
-node $S my-place sheet                 # every shot in one picture: the one you will use most
-node $S my-place still=4 --shot wide   # one frame at 4 seconds
-node $S my-place storyboard=3          # the film: three frames from every cut, so you see the acting
+node $S my-place review                # ONE small picture for a round. --shot a,b: only those shots. --size reel: tall. --big: twice the size
+node $S my-place still=4 --shot wide   # one frame at 4 seconds, full size
 node $S my-place motion                # frames close together: does it move, does anything pop
 node $S my-place times                 # the same shot at all six times of day
-node $S my-place play                  # walks the hero about and tries everything in s.spots
-node $S my-place check                 # what a machine can catch
+node $S my-place sheet                 # every shot, large. storyboard=3: three frames from every cut, large. play: the hero tries every spot, with pictures
+node $S my-place check                 # what a machine can catch, no picture
 node $S my-place clip                  # the film, MP4 with sound. --size reel | square | 1080p
-node <skill>/scripts/hear.mjs my-place # the sound as numbers: the score, what plays when, loudness by the second
+node <skill>/scripts/hear.mjs my-place # the sound as numbers: the score, what plays when, loudness by the second. --machines --picture: on every machine
 ```
+
+Pictures and clips are saved in `my-place/frames`, `kit` in `my-place/post`. `--out FILE.jpg` (or `.mp4`, or a folder) puts them elsewhere. With `--console NAME` the file names end in `-NAME`, so a second look never overwrites the first.
 
 Then open the image. Ask, in this order:
 
@@ -102,10 +121,10 @@ Then open the image. Ask, in this order:
 - Is any surface big, empty and evenly lit? Give it a shadow, a stain, ivy, a window.
 - Does anything float, sink into the floor, or pass through a wall?
 - Can you see their faces? In a scene with people, at least one shot shows a face, unblocked, for two seconds.
-- Is every shot right in the tall frame too? Run `storyboard --size reel`; a shot takes `tallFrom`, `tallTo`, `tallLens` when it needs its own framing.
+- Is every shot right in the tall frame too? A shot takes `tallFrom`, `tallTo`, `tallLens` when it needs its own framing.
 - Would you stop scrolling? If not, what is the *one* change?
 
-`check` finds blown-out light, cameras in walls, overlapping words and things that do not loop. It cannot tell whether it is beautiful. That part is yours.
+`check`, and so `review`, finds blown-out light, cameras in walls, overlapping words and things that do not loop. It cannot tell whether it is beautiful. That part is yours.
 
 ## If they ask for words
 
@@ -128,9 +147,14 @@ node $S my-place kit                             # everything to post, in my-pla
 node $S my-place disc savefile --out my-place/post   # more things from the box, when they would enjoy them
 node <skill>/scripts/serve.mjs my-place          # opens the level: walk around, change the time of day, direct the shots
 node <skill>/scripts/bundle.mjs my-place place.html   # the whole level in one file, to send or host
+node <skill>/scripts/bundle.mjs my-place --to "Mum" --from "Nate" --note "Christmas 2026" --out for-mum.html --front for-mum.jpg   # the same file, as a gift
 ```
 
+**If it is for somebody, make it a gift.** With `--to`, `--from` or `--note` the file opens on a cover: the memory card itself, with those words and a small picture of the place on it. One key or one tap reads the card, plays the film once, and leaves them standing in the level. `--front` saves a picture of the cover to send beside the file: open it and look before you hand anything over. [references/gift.md](references/gift.md) has the rest.
+
 `captions` are only starting points: offer one or two of your own, in the user's voice, about this place.
+
+The level and the packed file fetch three.js from the web, so whoever opens them needs the internet. The film and the pictures do not.
 
 Tell the user, briefly: what the place is, what the strange thing is, and how to walk in it. Offer one next step, not five. Never publish, post or upload anything unless they ask for that.
 
@@ -144,34 +168,27 @@ node <skill>/scripts/from.mjs my-place clip.mp4 --start 4 --end 12      # a vide
 node <skill>/scripts/match.mjs my-place                                 # draws the camera it found over the photo
 ```
 
-`from.mjs` writes a first `scene.js` with the camera, light and ground, and `refs/NAME-grid.jpg`: the frames with a grid of tenths over them. Then:
+It is the same camera, light and layout, rebuilt, and alive. Read the top of [references/photo.md](references/photo.md) and its first section, "From a picture or a video: the whole way", before you build. In short: open `refs/NAME-grid.jpg`; get the camera right first (`match.mjs`, until the white grid lies flat on the floor); place things by reading the grid; build far to near; move everything that would move in life; then `compare` at the same moments, three rounds at least.
 
-1. **Open the grid.** Decide what the place is, and list what is in it from far to near.
-2. **Get the camera right before you build.** Read [references/photo.md](references/photo.md). Read a few straight edges and one known size off the grid, and give them to `match.mjs`: `z=u,v:u,v` runs away from you, `x=` across, `y=` upright, `tall.door=FOOT:TOP@2.05`. Open `refs/NAME-match.jpg`: the white grid must lie flat on the floor and run with the walls. Do what every CHECK line says. Paste the `matched(...)` camera it prints.
-3. **Place by reading the grid.** Give `match.mjs` named spots and it prints metres, or do it in the scene: `at(0.7, 0.62)` is the floor under that spot, `at(u, v, { wall: { z: -4 } })` is on a wall, `at(u, v, { y: 0.75 })` on a table, `at(u, v, { far: 60 })` far away. In a later frame of a video, add how far the camera had turned: `at(u, v, { turn: 17.5 })`; the script prints it.
-4. **Far to near, big to small:** sky, skyline, walls, ground, then props. Match the count of things people would count: windows, posts, chairs.
-5. **Make it live.** Name everything in the picture that would move in life, and move it: water, leaves, cloth, clouds, traffic, people. For a video, do what it does. A still photo has to become a place where something is going on.
-6. **Compare, at the same moments.** The script prints the `compare` line. Fix the biggest difference, then the next. Three rounds at least.
+Take the place, the light and the camera. People become people of your own, never a likeness of someone in the picture. Leave out faces, plates, adverts, brands and logos; from a game or a film, law 6 holds. The pictures stay in `refs/` and are never shipped, unless they are the user's own photos and they want them as textures.
 
-Small pans: `sway(5, 0.6)` goes there and back and ends where it began. Keep it under about 8 degrees, or it stops being a photo that breathes. `asFilmed(keys)` replays the clip's move; `back: true` makes it return so that it loops, `size: 0.5` calms it down.
+## Several pictures, one memory
 
-What to take, and what to leave: take the place, the light and the camera. People become people of your own, in clothes that suit the scene; never a likeness of someone in the picture. Leave out faces, plates, adverts, brands and logos. If the picture is from a game or a film, law 6 holds: take how it is lit and framed, and build a different place. The pictures stay in `refs/` and are never shipped, unless they are the user's own photos and they want them as textures.
+```bash
+node <skill>/scripts/album.mjs my-day lane.jpg stop.jpg pool.jpg --names lane,stop,pool --times morning,noon,dusk     # different places
+node <skill>/scripts/album.mjs my-street a.jpg b.jpg c.jpg --same                                                    # one place, seen three times
+```
 
-The reading is good for pans, tilts and moving in or out. A clip that is very dark, very fast or full of moving people can fool it: look at the frames, not only at the numbers.
+Read the top of [references/album.md](references/album.md) before you build. Open every grid first and decide which it is. **One place**: build it once, with a camera for every picture. **Different places**: a chapter for each, in order, in ONE film and ONE level, with the same people in every one, something carried from the first to the last, and an ending that answers the beginning. Three chapters of 4 to 6 seconds is the best size.
 
 ## Their place as a level
 
 ```bash
 node <skill>/scripts/crush.mjs my-place street.jpg wall=0.1,0.2,0.3,0.3 door=0.5,0.4,0.12,0.3 --tile wall
-```
-
-Each `name=x,y,w,h` is a crop in shares of the photo. Look at `tex/street-sheet.jpg`: a crop must be square-on, free of people and hard shadows. Then build the real layout (which side the door is on, how many windows, what is across the street) and dress it in those textures with `photo('tex/wall.png')`. Being recognisable matters more than being accurate: get the three things they would point at right. Then put the photo beside your shot, and keep going until somebody who lives there would know it:
-
-```bash
 node $S my-place compare=street.jpg@wide
 ```
 
-Leave out faces, number plates, house numbers and street names unless they ask for them.
+The user's own walls and doors become the textures: each `name=x,y,w,h` is a crop in shares of the photo, used with `photo('tex/wall.png')`. Build the real layout and get the three things they would point at right; being recognisable matters more than being accurate. Leave out faces, number plates, house numbers and street names unless they ask for them. The whole of it: photo.md, "Their place as a level".
 
 ## When the user is not there
 

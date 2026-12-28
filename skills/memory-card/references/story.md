@@ -2,6 +2,31 @@
 `mc-story.js` turns a scene into a small film: which camera, for how long, and who does what. You write a list of beats. Do it when the place and the cameras are good, and before sound.
 
 **The default is 10 to 15 seconds, 4 to 6 cuts, and no words**, because most people post these as they are or put their own text on in an editor. Nothing you write in `title`, `say` and the rest is shown or heard until words are turned on: [words.md](words.md).
+**In ten lines.**
+
+1. `beats(s, list, { words, theme })` is the film: each beat is one cut, in order. Only `shot` is required. Do not also call `s.film()`.
+2. One small change: at the end something is different from the start. If you cannot say it in six words, it is two films.
+3. Every cut shows something new: a face, a hand, a thing, the place again. Cut on a movement.
+4. Acting goes in the beat: `do: { Name: 'sit' }`, or `{ do: 'walk', to, by, then }`, by the name you gave them. Times count from the start of the beat.
+5. `seconds` on a beat sets its length; `move` is the camera (`'push-in'`, `'pull-back'`, `'drift-right'`, `'still'`).
+6. Words (`title`, `say`, `narrate`...) may be written in, and stay off unless the user asks: words.md.
+7. `shape(name, {})` lists what one of the five ready-made stories needs, and fills it in.
+8. The film loops: end on another shot than the first, or put them back, or let the last beat fade.
+9. `node <skill>/scripts/capture.mjs my-place review` shows every cut at three moments and prints what `check` found: a cut where nothing happens, a seam, somebody hidden.
+10. Look up an act, a move or a field: `node <skill>/scripts/find.mjs walk to`, `find.mjs --list acting`.
+
+One section, not the file: `node <skill>/scripts/find.mjs --section story WORDS-OF-ITS-HEADING`. Without a shell, the headings below are the `## ` lines of this file, in this order.
+
+| Section | Read it when |
+|---|---|
+| A whole film | you want one to copy: 12 seconds, five cuts, no words |
+| Telling it without words | always, before you write a beat |
+| Beats | you write the list: every field of a beat, and "Acting" for what `do` takes |
+| Five shapes | you want a ready-made story to fill in |
+| Cameras for beats | you choose the shot for a kind of beat |
+| Loops | the end does not meet the beginning |
+| Reading it back | `check` or `review` printed a note about the story |
+
 ## A whole film
 12 seconds, five cuts, a girl and a cat, and not a word. This runs as it is.
 
@@ -40,6 +65,7 @@ export default function scene(s) {
 Look at it with `node <skill>/scripts/capture.mjs my-place storyboard=3`, then again with `--size reel`. Three frames a beat is enough to see an action happen.
 ## Telling it without words
 - **One small change.** At the end something is different from the start: a cat has moved closer, a light is on, a present is open, someone has gone. If you cannot say it in six words, it is two films.
+- **If they told you a true thing, that is the change.** "The dog always takes one sock": the film is the dog taking the sock. Show it, with acting, a cut and a sound; never write it. A true thing that is only words (a family phrase, a joke) does not go in the film at all: it goes on something you find in the level. See [gift.md](gift.md).
 - **Every cut shows something new**: a face, a hand, a thing, the place again. The same angle twice in a row is dead time. Cut on a movement, just as somebody turns.
 - **Big, then small, then big.** Wide to know where we are, close to care, wide to leave. The close shots carry it, so give one to a face and one to a thing.
 - **Reactions do the talking.** Somebody looks before we see what at. Then we see it. Then the face again.
@@ -59,6 +85,8 @@ Look at it with `node <skill>/scripts/capture.mjs my-place storyboard=3`, then a
 | `photo` | a photograph is taken and the world holds still | 3 |
 | `do`, `job` | the acting, below. `job` is a note to yourself, never shown | |
 | `title`, `say`, `think`, `narrate`, `item`, `timecard`, ... | words, for when they are asked for: [words.md](words.md) | |
+
+Several places in one film: each is a chapter with shots of its own, and the place changes with the shot of the beat. [album.md](album.md)
 
 **Moves**: `still`, `push-in`, `pull-back`, `drift-right`, `drift-left`, `orbit-right`, `orbit-left`, `crane-up`, `crane-down`. By name they are gentler on close shots than on wide ones. For an exact amount use the functions from `mc-core.js`: `pushIn(0.3)` is 0.3 m.
 ### Acting

@@ -382,13 +382,32 @@ const FORMATS = { '1080p': [1920, 1080], '720p': [1280, 720], '4k': [3840, 2160]
 // lines: picture height in pixels (the short side when tall). ss: supersampling. bloom, haze: glow. snap: corners jump to a grid. affine: textures swim.
 // texel: how hard the texture's own pixels are (0 smooth, 1 every texel, 0.5 half as many). grime: contrast painted into every surface. shade: how black the corners go.
 // expo, black, punch, vib: exposure, black point, contrast, colour. shadow: the colour dark places lean to. vig: dark edges.
+// Newer fields, all off when left out. palette: a name from PALETTES or a list of colours; ramp: the picture becomes that palette's shades from dark to light, by brightness.
+// level: 0..1, the picture stretches itself between its own darkest and lightest, so a night room and a noon beach both use every shade. flat: textures melt towards one colour.
+// bands: light falls in flat steps, that many to each doubling of it. edge: dark outlines where the depth jumps. ink: and where the colour changes. mono: how much red, green and blue count as brightness on a ramp. checker: neat two-pixel dither. smear: textures blurred and stretched. blurx: the picture smeared sideways.
+// grain: dither that crawls. lcd: a faint grid between the pixels. fog: { near, far, dark, sky } pulls the fog in, darkens it, or colours it like the sky. native: as many lines as the screen has.
+// hud, hudLines: how fine words are drawn, and how tall the screen counts for them (480 unless given; fewer makes words larger). era: shown in the menu.
+// The order here is the order in the menu: oldest first.
 const CONSOLES = {
-  dream: { label: 'Dream', lines: 540, ss: 2, bloom: 0.8, soft: 0.3, haze: 1, snap: 0, affine: 0, dither: 0.6, bits: 6, nearest: false, sat: 1.22, note: 'How you remember it: a pre-rendered intro movie' },
-  pixel: { label: '32-bit', lines: 270, ss: 1, bloom: 0, soft: 0, haze: 0.9, snap: 0, affine: 0, dither: 1.1, bits: 5, nearest: true, sat: 1.1, texel: 0.5, grime: 2.7, shade: 1.5, expo: 0.86, black: 0.035, punch: 0.5, vib: 1.3, shadow: [0.92, 0.95, 1.1], vig: 0.12, flare: 0, note: 'Fat pixels, dirty walls, loud costumes' },
-  ps2: { label: '128-bit', lines: 360, ss: 1, bloom: 0.12, soft: 0, haze: 1, snap: 0, affine: 0, dither: 0.9, bits: 5.5, nearest: true, sat: 0.95, texel: 1, grime: 2.4, shade: 1.8, expo: 0.7, black: 0.07, punch: 0.45, vib: 1.02, shadow: [1.02, 1, 0.86], vig: 0.45, flare: 0.4, note: 'Moody, earthy, photographic textures, jagged edges' },
-  cube: { label: 'Cube', lines: 360, ss: 1, bloom: 0.1, soft: 0, haze: 0.6, snap: 0, affine: 0, dither: 0.5, bits: 6, nearest: true, sat: 1.22, texel: 1, grime: 2.5, shade: 1.6, expo: 0.8, black: 0.06, punch: 0.5, vib: 1.45, shadow: [0.86, 0.95, 1.25], vig: 0, flare: 0.5, note: 'Tropical: acid greens, cyan and purple, painted stone' },
-  ps1: { label: 'Wobble', lines: 270, ss: 1, bloom: 0, soft: 0, haze: 1.1, snap: 1, affine: 1, dither: 1.6, bits: 5, nearest: true, sat: 1.1, texel: 0.5, grime: 2.7, shade: 1.5, expo: 0.86, black: 0.035, punch: 0.5, vib: 1.25, vig: 0.12, flare: 0, note: '1997: 32-bit with wobbling corners and swimming textures' },
+  '8bit': { label: '8-bit', era: '1986', lines: 224, ss: 1, bloom: 0, soft: 0, haze: 0.4, snap: 0, affine: 0, dither: 0, bits: 8, nearest: true, sat: 1.3, texel: 0.25, grime: 1.2, shade: 1.3, expo: 0.9, black: 0.02, punch: 0.6, vib: 1.5, vig: 0, flare: 0, flat: 0.8, bands: 1, level: 0.75, palette: 'harsh', paldither: 0.4, edge: 0.8, hud: 2, hudLines: 336, note: 'The oldest: a handful of harsh colours, flat and blocky' },
+  handheld: { label: 'Handheld', era: '1989', lines: 144, ss: 1, bloom: 0, soft: 0, haze: 0.5, snap: 0, affine: 0, dither: 0.45, bits: 8, nearest: true, sat: 1, texel: 0.5, grime: 1.3, shade: 1.3, expo: 0.9, black: 0.02, punch: 0.5, vib: 1, vig: 0, flare: 0, flat: 0.6, level: 1, palette: 'green', ramp: true, mono: [0.45, 0.5, 0.05], edge: 0.7, ink: 0.7, lcd: 0.16, hud: 2, hudLines: 288, note: 'A pocket screen: four shades of green, and the dots between them' },
+  '16bit': { label: '16-bit', era: '1991', lines: 224, ss: 1, bloom: 0, soft: 0, haze: 0.7, snap: 0, affine: 0, dither: 0, bits: 3, checker: 1, nearest: true, sat: 1.15, texel: 0.5, grime: 1.6, shade: 1.3, expo: 0.9, black: 0.03, punch: 0.5, vib: 1.4, vig: 0, flare: 0, flat: 0.35, bands: 1.4, level: 0.25, edge: 0.6, hudLines: 360, note: 'Drawn by hand: crisp pixels, outlines, light in flat steps' },
+  pixel: { label: '32-bit', era: '1996', lines: 270, ss: 1, bloom: 0, soft: 0, haze: 0.9, snap: 0, affine: 0, dither: 1.1, bits: 5, nearest: true, sat: 1.1, texel: 0.5, grime: 2.7, shade: 1.5, expo: 0.86, black: 0.035, punch: 0.5, vib: 1.3, shadow: [0.92, 0.95, 1.1], vig: 0.12, flare: 0, note: 'Fat pixels, dirty walls, loud costumes' },
+  ps1: { label: 'Wobble', era: '1997', lines: 240, ss: 1, bloom: 0, soft: 0, haze: 1.1, snap: 0.75, affine: 1.25, dither: 1.7, grain: 0.6, bits: 5, nearest: true, sat: 0.95, texel: 0.5, grime: 2.8, shade: 1.7, expo: 0.8, black: 0.05, punch: 0.55, vib: 1.05, shadow: [0.9, 0.96, 1.08], vig: 0.35, flare: 0, interlace: 0.5, fog: { near: 0.4, far: 0.5, dark: 0.55 }, note: '1997: corners that jitter, textures that swim, grain, and a dark distance' },
+  n64: { label: '64-bit', era: '1998', lines: 240, ss: 2, bloom: 0, soft: 0, haze: 1.2, snap: 0, affine: 0, dither: 0.35, bits: 5.5, nearest: false, sat: 1.2, texel: 0, smear: 2.2, blurx: 0.6, grime: 1.3, shade: 1.25, expo: 0.92, black: 0.03, punch: 0.4, vib: 1.5, vig: 0, flare: 0, fog: { near: 0.2, far: 0.4, sky: 0.5 }, note: 'Chunky and soft: smeared textures, blurred edges, thick coloured fog' },
+  ps2: { label: '128-bit', era: '2001', lines: 360, ss: 1, bloom: 0.12, soft: 0, haze: 1, snap: 0, affine: 0, dither: 0.9, bits: 5.5, nearest: true, sat: 0.95, texel: 1, grime: 2.4, shade: 1.8, expo: 0.7, black: 0.07, punch: 0.45, vib: 1.02, shadow: [1.02, 1, 0.86], vig: 0.45, flare: 0.4, note: 'Moody, earthy, photographic textures, jagged edges' },
+  cube: { label: 'Cube', era: '2002', lines: 360, ss: 1, bloom: 0.1, soft: 0, haze: 0.6, snap: 0, affine: 0, dither: 0.5, bits: 6, nearest: true, sat: 1.22, texel: 1, grime: 2.5, shade: 1.6, expo: 0.8, black: 0.06, punch: 0.5, vib: 1.45, shadow: [0.86, 0.95, 1.25], vig: 0, flare: 0.5, note: 'Tropical: acid greens, cyan and purple, painted stone' },
+  dream: { label: 'Dream', era: 'memory', lines: 540, ss: 2, bloom: 0.8, soft: 0.3, haze: 1, snap: 0, affine: 0, dither: 0.6, bits: 6, nearest: false, sat: 1.22, note: 'How you remember it: a pre-rendered intro movie' },
+  hd: { label: 'Remaster', era: 'today', lines: 1080, native: true, ss: 2, bloom: 0.1, soft: 0, haze: 0.8, snap: 0, affine: 0, dither: 0, bits: 8, nearest: false, sat: 1.08, texel: 0, grime: 1.5, shade: 1.3, expo: 0.9, black: 0.03, punch: 0.45, vib: 1.2, vig: 0, flare: 0.3, hud: 1, note: 'The re-release: the same models and textures, clean and sharp' },
 };
+// palettes for the machines that had one. A scene made for such a machine can bring its own: settings.look = { palette: 'pocket' }, or a list of colours
+const PALETTES = {
+  green: ['#1a2b14', '#3d5c24', '#8aa02e', '#c8d47e'], pocket: ['#1d1d1a', '#5c5c54', '#a3a396', '#dedece'],
+  harsh: ['#0a0a12', '#f8f8f0', '#86868e', '#3a3a5c', '#d82c20', '#f08030', '#f8d038', '#58d854', '#107838', '#38c8d8', '#3c7cf8', '#1830a8', '#8038c8', '#f070b8', '#f8b890', '#a05028'],
+};
+// other names people use for a machine. consoleKey(name) gives the real one, or says which there are
+const ALIASES = { nes: '8bit', gameboy: 'handheld', gb: 'handheld', snes: '16bit', remaster: 'hd' };
+function consoleKey(name) { const n = String(name ?? '').trim().toLowerCase().replace(/[\s_]+/g, ''), keys = Object.keys(CONSOLES), k = keys.includes(n) ? n : Object.hasOwn(ALIASES, n) ? ALIASES[n] : keys.find((q) => [CONSOLES[q].label.toLowerCase(), CONSOLES[q].label.toLowerCase().replace(/-/g, '')].includes(n)); if (!k) throw new Error('memory card: no console "' + name + '". Consoles: ' + keys.join(', ') + ' (also ' + Object.entries(ALIASES).map(([a, b]) => a + ' for ' + b).join(', ') + ')'); return k; }
 
 /* ---------- times of day ---------- */
 // top, mid, low: sky colours. sun: colour, power, [azimuth, height] in degrees. amb: how strongly the sky fills shadows. fog: colour, near, far.
@@ -408,8 +427,9 @@ const U = {
   uCaustic: { value: null }, uWaterY: { value: -999 }, uCausticOn: { value: 0 }, uSunCol: { value: new THREE.Color() }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uCausticBox: { value: new THREE.Vector4(-1e4, -1e4, 1e4, 1e4) },
   uLampP: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, -999, 0, 1)) }, uLampC: { value: Array.from({ length: 8 }, () => new THREE.Color(0, 0, 0)) },
   uEnv: { value: null }, uWind: { value: 1 }, uMode: { value: 0 }, uClipY: { value: -1e4 }, uSkyTop: { value: new THREE.Color() }, uSkyLow: { value: new THREE.Color() },
+  uFlat: { value: 0 }, uSmear: { value: 0 }, uBands: { value: 0 },
 };
-const MATS = new Set(), CONTROL = { nearest: false };
+const MATS = new Set(), CONTROL = { nearest: false, newer: false }, NEWER_MAT = ['flat', 'smear', 'bands'];   // newer: the surfaces carry the newer machines' tricks. The first five machines get the surface they always had, to the letter
 
 // mat({ map, color, ... }): the one surface everything is made of.
 //   map: texture or its name    color: tint    alpha: cut-out    glow: 0..n shows its own colour in the dark    shine: 0..1 fake chrome (sphere map)
@@ -422,7 +442,7 @@ function mat({ map = null, color = '#ffffff', alpha = false, glow = 0, glowMap =
   if (additive) { m.transparent = true; m.blending = THREE.AdditiveBlending; m.depthWrite = false; m.fog = false; }
   const own = { uGlow: { value: glow }, uShine: { value: shine }, uWindK: { value: wind }, uFlutter: { value: flutter }, uScroll: { value: new THREE.Vector2(...(scroll ?? [0, 0])) }, uGlowMap: { value: glowMap }, uUnlit: { value: unlit || additive ? 1 : 0 }, uFine: { value: fine ? 1 : 0 } };
   m.userData = { mc: true, own, glow, shine, wind, baked };
-  m.defines = { ...(baked && { BAKED: 1 }), ...(glowMap && { GLOWMAP: 1 }), ...((wind || flutter) && { WIND: 1 }), ...((alpha || t?.userData.alpha) && { CARD: 1 }) };
+  m.defines = { ...(CONTROL.newer && { NEWER: 1 }), ...(baked && { BAKED: 1 }), ...(glowMap && { GLOWMAP: 1 }), ...((wind || flutter) && { WIND: 1 }), ...((alpha || t?.userData.alpha) && { CARD: 1 }) };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, own);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
@@ -469,6 +489,9 @@ function mat({ map = null, color = '#ffffff', alpha = false, glow = 0, glowMap =
         #endif
       }`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      #ifdef NEWER
+        uniform float uFlat, uSmear, uBands;
+      #endif
       uniform float uTexel, uGrime, uShade, uFine; uniform float uGlow, uShine, uAffine, uWaterY, uCausticOn, uLoop, uUnlit, uClipY; uniform sampler2D uCaustic, uEnv; uniform vec3 uSunCol, uSunDir; uniform vec4 uCausticBox;
       #ifdef GLOWMAP
         uniform sampler2D uGlowMap;
@@ -477,12 +500,27 @@ function mat({ map = null, color = '#ffffff', alpha = false, glow = 0, glowMap =
       .replace('#include <map_fragment>', `if (vWp.y < uClipY) discard;
       #ifdef USE_MAP
         vec4 sampledDiffuseColor = texture2D(map, vAffUv / vAff); 
-        { vec2 q = vAffUv / vAff; vec2 gx = dFdx(q), gy = dFdy(q); if (uTexel > 0.0) { vec2 ts = vec2(textureSize(map, 0)) * mix(uTexel, 1.0, uFine); q = (floor(q * ts) + 0.5) / ts; } sampledDiffuseColor = textureGrad(map, q, gx, gy);
-          if (uGrime > 1.0) { const vec3 W = vec3(0.3, 0.59, 0.11); float la = dot(sampledDiffuseColor.rgb, W) + 0.004, lm = dot(textureLod(map, q, 4.0).rgb, W) + 0.004; float top = max(sampledDiffuseColor.r, max(sampledDiffuseColor.g, sampledDiffuseColor.b)) + 1e-3; sampledDiffuseColor.rgb *= min(clamp(pow(la / lm, (uGrime - 1.0) * (1.0 - 0.72 * uFine)), 0.2, 1.9), max(1.0, 0.96 / top)); } }
+        { vec2 q = vAffUv / vAff; vec2 gx = dFdx(q), gy = dFdy(q);
+          #ifdef NEWER
+            if (uSmear > 0.0) { float sm = exp2(uSmear * (1.0 - 0.75 * uFine));
+              #ifdef CARD
+                sm = min(sm, 1.6);
+              #endif
+              gx *= sm; gy *= sm; }
+          #endif
+          if (uTexel > 0.0) { vec2 ts = vec2(textureSize(map, 0)) * mix(uTexel, 1.0, uFine); q = (floor(q * ts) + 0.5) / ts; } sampledDiffuseColor = textureGrad(map, q, gx, gy);
+          if (uGrime > 1.0) { const vec3 W = vec3(0.3, 0.59, 0.11); float la = dot(sampledDiffuseColor.rgb, W) + 0.004, lm = dot(textureLod(map, q, 4.0).rgb, W) + 0.004; float top = max(sampledDiffuseColor.r, max(sampledDiffuseColor.g, sampledDiffuseColor.b)) + 1e-3; sampledDiffuseColor.rgb *= min(clamp(pow(la / lm, (uGrime - 1.0) * (1.0 - 0.72 * uFine)), 0.2, 1.9), max(1.0, 0.96 / top)); }
+          #ifdef NEWER
+            if (uFlat > 0.0) sampledDiffuseColor.rgb = mix(sampledDiffuseColor.rgb, textureLod(map, q, 5.0).rgb, uFlat * (1.0 - uFine));
+          #endif
+        }
         diffuseColor *= sampledDiffuseColor;
       #endif`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         vec3 vb = vBake; if (uShade > 1.0) { float L = max(vb.r, max(vb.g, vb.b)); vb *= clamp(pow(L / 0.62, uShade - 1.0), 0.08, 1.12); } reflectedLight.indirectDiffuse += vb * diffuseColor.rgb;
+        #ifdef NEWER
+        if (uBands > 0.0) { vec3 lt = (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse) / max(diffuseColor.rgb, vec3(1e-3)); float L = max(lt.r, max(lt.g, lt.b)); if (L > 1e-4) { float k = exp2((floor(log2(L) * uBands) + 0.5) / uBands) / L; reflectedLight.directDiffuse *= k; reflectedLight.indirectDiffuse *= k; } }
+        #endif
         if (uCausticOn > 0.0 && vWp.y < uWaterY + 1.6 && vWp.x > uCausticBox.x && vWp.z > uCausticBox.y && vWp.x < uCausticBox.z && vWp.z < uCausticBox.w) {
           // light through water: on the floor below it, and thrown up faintly on walls just above
           vec2 cuv = (vWp.xz - uSunDir.xz / max(uSunDir.y, 0.3) * (vWp.y - uWaterY)) * 0.24; if (abs(vWn.y) < 0.5) cuv = vec2(vWp.x + vWp.z, vWp.y * 1.3) * 0.24;
@@ -520,12 +558,20 @@ const SKY_F = `varying vec3 vD; uniform vec3 uSkyTop, uSkyMid2, uSkyLow, uSunCol
     gl_FragColor = vec4(c, 1.0); }`;
 
 const FINAL_F = `varying vec2 vUv; uniform sampler2D tLow, tSoft, tB1, tB2, tB3, tDepth, tHud; uniform vec2 uRes, uOut, uSunUv; uniform float uBloom, uSoft, uSat, uDither, uBits, uInter, uFlare, uHudOn, uFade, uNear, uGrain, uFrame, uCrt, uExpo, uBlack, uPunch, uVib, uVig; uniform vec3 uShadow; uniform vec3 uSunCol, uTint, uFadeCol; 
+  #ifdef NEWER
+  uniform sampler2D tMeter; uniform vec3 uPal[16]; uniform float uPalN, uRamp, uPalDither, uLevel, uEdge, uChecker, uBlurX, uLcd, uGrainK, uGam, uInk; uniform vec2 uNF, uLvK; uniform vec3 uMono;
+  float h12(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+  float wAt(vec2 p){ return 1.0 - texture2D(tDepth, p).r * (1.0 - uNF.x / uNF.y); }   // one over the distance, up to scale: flat things give a straight line of it across the screen
+  #endif
   float bayer(vec2 p){ vec2 q = mod(p, 4.0); float a = mod(q.x, 2.0), b = mod(q.y, 2.0), c = floor(q.x / 2.0), d = floor(q.y / 2.0); return ((2.0 * abs(a - b) + b) * 4.0 + 2.0 * abs(c - d) + d) / 16.0 - 0.47; }
   vec3 enc(vec3 c){ return mix(c * 12.92, 1.055 * pow(max(c, 0.0), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
   float disc(vec2 p, vec2 c, float r, float s){ p -= c; p.x *= uOut.x / uOut.y; return smoothstep(r, r - s, length(p)); }
   void main(){ vec2 uv = vUv; if (uCrt > 0.0) { vec2 q = uv * 2.0 - 1.0; q *= 1.0 + 0.045 * dot(q.yx, q.yx) * uCrt; uv = q * 0.5 + 0.5; }
     vec2 px = floor(uv * uRes); vec2 tx = 1.0 / uRes; vec3 c = uNear > 0.5 ? texture2D(tLow, (px + 0.5) / uRes).rgb : texture2D(tLow, uv).rgb;
     if (uNear < 0.5) { vec3 n = texture2D(tLow, uv + vec2(tx.x, 0.0)).rgb + texture2D(tLow, uv - vec2(tx.x, 0.0)).rgb + texture2D(tLow, uv + vec2(0.0, tx.y)).rgb + texture2D(tLow, uv - vec2(0.0, tx.y)).rgb; c = max(vec3(0.0), c + (c - n * 0.25) * 0.28); }
+    #ifdef NEWER
+    if (uBlurX > 0.0) c = mix(c, texture2D(tLow, uv).rgb * 0.4 + (texture2D(tLow, uv + vec2(tx.x * 1.25, 0.0)).rgb + texture2D(tLow, uv - vec2(tx.x * 1.25, 0.0)).rgb) * 0.3, uBlurX);
+    #endif
     vec3 b1 = texture2D(tB1, uv).rgb, b2 = texture2D(tB2, uv).rgb, b3 = texture2D(tB3, uv).rgb;
     vec3 veil = b1 * 0.3 + b2 * 0.42 + b3 * 0.5; vec3 mist = texture2D(tSoft, uv).rgb; c = mix(c, max(c, mist * 1.12), uSoft) * (1.0 - uSoft * 0.06) + veil * uBloom * 0.6;
     if (uFlare > 0.0) { float vis = 0.0; for (int i = 0; i < 9; i++) { vec2 o = vec2(float(i - (i / 3) * 3) - 1.0, float(i / 3) - 1.0) * 0.012; vec2 s = uSunUv + o; if (s.x > 0.0 && s.x < 1.0 && s.y > 0.0 && s.y < 1.0) vis += step(0.99999, texture2D(tDepth, s).r); } vis /= 9.0; vis *= uFlare;
@@ -534,16 +580,41 @@ const FINAL_F = `varying vec2 vUv; uniform sampler2D tLow, tSoft, tB1, tB2, tB3,
     c *= uTint * uExpo; float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = max(vec3(0.0), mix(vec3(l), c, uSat));
     c = c * (1.0 + c * 0.10) / (1.0 + c * 0.32); c = enc(clamp(c, 0.0, 1.0)); c = mix(c, c * c * (3.0 - 2.0 * c), uPunch); c = max(vec3(0.0), (c - uBlack) / (1.0 - uBlack));
     { float g = dot(c, vec3(0.3, 0.59, 0.11)); float skin = smoothstep(0.02, 0.12, c.r - c.g) * smoothstep(0.02, 0.12, c.g - c.b); c = clamp(mix(vec3(g), c, mix(uVib, 1.0 + (uVib - 1.0) * 0.25, skin)), 0.0, 1.0); c *= mix(uShadow, vec3(1.0), smoothstep(0.0, 0.6, g)); vec2 e = uv - 0.5; c *= 1.0 - uVig * smoothstep(0.15, 0.62, dot(e, e) * 1.5); }
+    #ifdef NEWER
+    if (uEdge > 0.0) { vec2 p0 = (px + 0.5) / uRes; float w0 = wAt(p0), a = wAt(p0 + vec2(tx.x, 0.0)) + wAt(p0 - vec2(tx.x, 0.0)), b = wAt(p0 + vec2(0.0, tx.y)) + wAt(p0 - vec2(0.0, tx.y)); c *= 1.0 - uEdge * smoothstep(0.03, 0.07, max(w0 - 0.5 * a, w0 - 0.5 * b) / w0) * smoothstep(uNF.x / 140.0, uNF.x / 50.0, w0); }
+    if (uInk > 0.0) { vec2 p0 = (px + 0.5) / uRes; vec3 a = texture2D(tLow, p0).rgb; float la = dot(a, vec3(0.3, 0.59, 0.11)), m = 0.0; for (int i = 0; i < 4; i++) { vec2 o = i == 0 ? vec2(tx.x, 0.0) : i == 1 ? vec2(-tx.x, 0.0) : i == 2 ? vec2(0.0, tx.y) : vec2(0.0, -tx.y); vec3 b = texture2D(tLow, p0 + o).rgb; float lb = dot(b, vec3(0.3, 0.59, 0.11)); m = max(m, step(la, lb) * length(a - b) / (length(a) + length(b) + 1e-3)); } c *= 1.0 - uInk * smoothstep(0.14, 0.26, m); }
+    if (uLevel > 0.0) { vec2 st = texture2D(tMeter, vec2(0.5)).rg; float sd = sqrt(max(st.y - st.x * st.x, 0.0)), lo = max(0.0, st.x - uLvK.x * sd), hi = max(min(1.0, st.x + uLvK.y * sd), lo + 0.2); c = mix(c, clamp((c - lo) / (hi - lo), 0.0, 1.0), uLevel); }
+    float q = pow(2.0, uBits) - 1.0;
+    if (uPalN > 0.5) {   // a machine with a palette: words and fades go through it too, as they did
+      c = mix(c, uFadeCol, uFade); float clear = 1.0;
+      if (uHudOn > 0.5) { vec2 gr = uRes * 2.0, g0 = floor(uv * gr) + 0.5; vec4 h = texture2D(tHud, g0 / gr); float a = smoothstep(0.15, 0.5, h.a), ring = 0.0;   // words: twice as fine as the picture, hard-edged, and on a ramp ringed with the darkest shade so they read on any ground
+        if (uRamp > 0.5) { for (int i = 0; i < 9; i++) ring = max(ring, texture2D(tHud, (g0 + vec2(float(i - (i / 3) * 3) - 1.0, float(i / 3) - 1.0)) / gr).a); ring = smoothstep(0.3, 0.6, ring) * (1.0 - a); }
+        vec3 hc = h.rgb / max(h.a, 1e-3); if (uRamp > 0.5) { float l = dot(hc, vec3(0.299, 0.587, 0.114)); hc = vec3(smoothstep(0.5, 0.9, l)); }   // four shades: panels go dark, letters go light
+        c = mix(mix(c, vec3(0.0), ring), hc, a); clear = 1.0 - max(a, ring); }
+      if (uRamp > 0.5) { float n = uPalN - 1.0, g = pow(clamp(dot(c, uMono), 0.0, 1.0), uGam); c = uPal[int(clamp(floor(g * n + 0.5 + bayer(px) * uDither * clear), 0.0, n))]; }
+      else { float d1 = 1e9, d2 = 1e9; vec3 c1 = c, c2 = c; for (int i = 0; i < 16; i++) { if (float(i) >= uPalN) break; vec3 e = c - uPal[i]; float d = dot(e * e, vec3(0.3, 0.5, 0.2)); if (d < d1) { d2 = d1; c2 = c1; d1 = d; c1 = uPal[i]; } else if (d < d2) { d2 = d; c2 = uPal[i]; } }
+        c = sqrt(d1) / (sqrt(d1) + sqrt(d2) + 1e-5) > 0.5 - 0.16 * uPalDither * clear && mod(px.x + px.y, 2.0) > 0.5 ? c2 : c1; }
+      if (uLcd > 0.0) { vec2 cell = uOut / uRes, f = fract(uv * uRes) * cell; c = mix(c, uPal[int(uPalN) - 1], max(step(f.x, 1.0), step(f.y, 1.0)) * uLcd * smoothstep(2.5, 5.0, min(cell.x, cell.y))); } }
+    else if (uChecker > 0.5) { vec3 v = c * q, f = fract(v); c = (floor(v) + mix(step(vec3(0.5), f), vec3(mod(px.x + px.y, 2.0)), step(vec3(0.3), f) * step(f, vec3(0.7)))) / q; }
+    else if (uGrainK > 0.0) c = floor(c * q + 0.5 + (bayer(px) + (h12(px + uFrame * 17.0) - 0.5) * uGrainK) * uDither) / q;
+    else c = floor(c * q + 0.5 + bayer(px) * uDither) / q;
+    if (uInter > 0.0) c *= 1.0 - uInter * 0.10 * step(1.0, mod(px.y, 2.0));
+    if (uPalN < 0.5) c = mix(c, uFadeCol, uFade);
+    if (uHudOn > 0.5 && uPalN < 0.5)
+    #else
     float q = pow(2.0, uBits) - 1.0; c = floor(c * q + 0.5 + bayer(px) * uDither) / q;
     if (uInter > 0.0) c *= 1.0 - uInter * 0.10 * step(1.0, mod(px.y, 2.0));
     c = mix(c, uFadeCol, uFade);
-    if (uHudOn > 0.5) { vec4 h = vec4(0.0); if (uNear > 0.5) { vec2 gr = uRes * (uRes.y < 300.0 || uRes.x < 300.0 ? 2.0 : 1.0), g0 = floor(uv * gr); for (int i = 0; i < 9; i++) h += texture2D(tHud, (g0 + (vec2(float(i - (i / 3) * 3), float(i / 3)) + 0.5) / 3.0) / gr) / 9.0; } else h = texture2D(tHud, uv); c = mix(c, h.rgb / max(h.a, 1e-3), h.a); }
+    if (uHudOn > 0.5)
+    #endif
+    { vec4 h = vec4(0.0); if (uNear > 0.5) { vec2 gr = uRes * (uRes.y < 300.0 || uRes.x < 300.0 ? 2.0 : 1.0), g0 = floor(uv * gr); for (int i = 0; i < 9; i++) h += texture2D(tHud, (g0 + (vec2(float(i - (i / 3) * 3), float(i / 3)) + 0.5) / 3.0) / gr) / 9.0; } else h = texture2D(tHud, uv); c = mix(c, h.rgb / max(h.a, 1e-3), h.a); }
     if (uCrt > 0.0) { vec2 o = floor(uv * uOut); c *= 1.0 - 0.16 * uCrt * (0.5 + 0.5 * cos(uv.y * uRes.y * 6.28318)); c *= mix(vec3(1.0), vec3(mod(o.x, 3.0) < 1.0 ? 1.1 : 0.94, mod(o.x, 3.0) >= 1.0 && mod(o.x, 3.0) < 2.0 ? 1.1 : 0.94, mod(o.x, 3.0) >= 2.0 ? 1.1 : 0.94), uCrt); vec2 q = uv * 2.0 - 1.0; c *= 1.0 - 0.35 * uCrt * pow(max(abs(q.x), abs(q.y)), 8.0); if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) c = vec3(0.0); }
     gl_FragColor = vec4(c, 1.0); }`;
 
 /* ---------- the stage ---------- */
 function createStage(canvas, settings = {}) {
   const opt = { console: 'pixel', time: 'noon', seconds: 14, lens: 48, wind: 1, seed: 1, bake: 24, tint: '#ffffff', ...settings };
+  opt.console = consoleKey(opt.console); if (opt.madeFor) opt.madeFor = consoleKey(opt.madeFor);   // 'gameboy' and 'Handheld' are 'handheld' from here on
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(1); renderer.autoClear = false; renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(opt.lens, 16 / 9, 0.08, 900), fxScene = new THREE.Scene(), fxCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; fxScene.add(quad);
@@ -563,16 +634,26 @@ function createStage(canvas, settings = {}) {
   const bright = pass('varying vec2 vUv; uniform sampler2D t; uniform float k; void main(){ vec3 c = texture2D(t, vUv).rgb; float l = mix(max(c.r, max(c.g, c.b)), dot(c, vec3(0.3, 0.59, 0.11)), 0.35); gl_FragColor = vec4(min(c, vec3(5.0)) * smoothstep(k, k + 0.7, l), 1.0); }', { t: { value: null }, k: { value: 0.62 } });
   const gauss = pass('varying vec2 vUv; uniform sampler2D t; uniform vec2 d; void main(){ vec3 c = texture2D(t, vUv).rgb * 0.227; c += (texture2D(t, vUv + d * 1.385).rgb + texture2D(t, vUv - d * 1.385).rgb) * 0.316; c += (texture2D(t, vUv + d * 3.231).rgb + texture2D(t, vUv - d * 3.231).rgb) * 0.0703; gl_FragColor = vec4(c, 1.0); }', { t: { value: null }, d: { value: new THREE.Vector2() } });
   const copyD = pass('varying vec2 vUv; uniform sampler2D t, d; void main(){ gl_FragColor = texture2D(t, vUv); gl_FragDepth = texture2D(d, vUv).r; }', { t: { value: null }, d: { value: null } }, { depthTest: true, depthWrite: true, depthFunc: THREE.AlwaysDepth });
-  const final = pass(FINAL_F, { tLow: { value: null }, tSoft: { value: null }, tB1: { value: null }, tB2: { value: null }, tB3: { value: null }, tDepth: { value: null }, tHud: { value: hudTex }, uRes: { value: new THREE.Vector2() }, uOut: { value: new THREE.Vector2() }, uSunUv: { value: new THREE.Vector2() }, uBloom: { value: 1 }, uSoft: { value: 0 }, uSat: { value: 1 }, uDither: { value: 1 }, uBits: { value: 6 }, uInter: { value: 0 }, uFlare: { value: 0 }, uHudOn: { value: 0 }, uFade: { value: 0 }, uFadeCol: { value: new THREE.Color(0, 0, 0) }, uNear: { value: 0 }, uExpo: { value: 1 }, uBlack: { value: 0 }, uPunch: { value: 0.42 }, uVib: { value: 1 }, uVig: { value: 0 }, uShadow: { value: new THREE.Vector3(1, 1, 1) }, uGrain: { value: 0 }, uFrame: { value: 0 }, uCrt: { value: 0 }, uSunCol: skyU.uSunCol, uTint: { value: new THREE.Color(opt.tint) } });
+  const meterA = mk(8, 8, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), meterB = mk(1, 1, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+  const meter = pass('varying vec2 vUv; uniform sampler2D t; uniform vec3 uTint; uniform float uExpo, uSat, uPunch, uBlack; void main(){ vec2 m = vec2(0.0); for (int j = 0; j < 6; j++) for (int i = 0; i < 6; i++) { vec3 c = texture2D(t, (floor(vUv * 8.0) + (vec2(float(i), float(j)) + 0.5) / 6.0) / 8.0).rgb * uTint * uExpo; float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = max(vec3(0.0), mix(vec3(l), c, uSat)); c = clamp(c * (1.0 + c * 0.10) / (1.0 + c * 0.32), 0.0, 1.0); c = mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); c = mix(c, c * c * (3.0 - 2.0 * c), uPunch); c = max(vec3(0.0), (c - uBlack) / (1.0 - uBlack)); float g = dot(c, vec3(0.3, 0.59, 0.11)); m += vec2(g, g * g); } gl_FragColor = vec4(m / 36.0, 0.0, 1.0); }', { t: { value: null }, uTint: null, uExpo: null, uSat: null, uPunch: null, uBlack: null });
+  const meter2 = pass('varying vec2 vUv; uniform sampler2D t; void main(){ vec2 m = vec2(0.0); for (int j = 0; j < 8; j++) for (int i = 0; i < 8; i++) m += texelFetch(t, ivec2(i, j), 0).rg; gl_FragColor = vec4(m / 64.0, 0.0, 1.0); }', { t: { value: null } });
+  const final = pass(FINAL_F, { tLow: { value: null }, tSoft: { value: null }, tB1: { value: null }, tB2: { value: null }, tB3: { value: null }, tDepth: { value: null }, tHud: { value: hudTex }, uRes: { value: new THREE.Vector2() }, uOut: { value: new THREE.Vector2() }, uSunUv: { value: new THREE.Vector2() }, uBloom: { value: 1 }, uSoft: { value: 0 }, uSat: { value: 1 }, uDither: { value: 1 }, uBits: { value: 6 }, uInter: { value: 0 }, uFlare: { value: 0 }, uHudOn: { value: 0 }, uFade: { value: 0 }, uFadeCol: { value: new THREE.Color(0, 0, 0) }, uNear: { value: 0 }, uExpo: { value: 1 }, uBlack: { value: 0 }, uPunch: { value: 0.42 }, uVib: { value: 1 }, uVig: { value: 0 }, uShadow: { value: new THREE.Vector3(1, 1, 1) }, uGrain: { value: 0 }, uFrame: { value: 0 }, uCrt: { value: 0 }, uSunCol: skyU.uSunCol, uTint: { value: new THREE.Color(opt.tint) },
+    tMeter: { value: meterB.texture }, uPal: { value: Array.from({ length: 16 }, () => new THREE.Vector3()) }, uPalN: { value: 0 }, uRamp: { value: 0 }, uPalDither: { value: 0 }, uLevel: { value: 0 }, uEdge: { value: 0 }, uChecker: { value: 0 }, uBlurX: { value: 0 }, uLcd: { value: 0 }, uGrainK: { value: 0 }, uGam: { value: 1 }, uInk: { value: 0 }, uMono: { value: new THREE.Vector3(0.3, 0.59, 0.11) }, uNF: { value: new THREE.Vector2(0.08, 900) }, uLvK: { value: new THREE.Vector2(1.7, 1.7) } });
+  for (const k of ['uTint', 'uExpo', 'uSat', 'uPunch', 'uBlack']) meter.uniforms[k] = final.uniforms[k];
+  const finalNew = pass(FINAL_F, final.uniforms, { defines: { NEWER: 1 } }), NEWER = ['palette', 'level', 'edge', 'ink', 'checker', 'blurx', 'lcd', 'grain'];   // the first five machines keep the last pass they always had, to the letter; the others get the one with the newer tricks in it
+  // a machine's palette as the colours the screen shows: a name, or a list of 2 to 16 colours. A ramp is put in order, dark to light
+  const paletteOf = (v, ramp) => { if (v == null) return []; const list = typeof v === 'string' ? PALETTES[v] : v; if (!Array.isArray(list) || list.length < 2 || list.length > 16) throw new Error('memory card: look.palette is ' + JSON.stringify(v) + '. Give one of ' + Object.keys(PALETTES).join(', ') + ', or a list of 2 to 16 colours'); const P = list.map((h) => { const x = new THREE.Color(h).getHex(THREE.SRGBColorSpace); return [(x >> 16 & 255) / 255, (x >> 8 & 255) / 255, (x & 255) / 255]; }); if (ramp) P.sort((a, b) => (a[0] * 0.3 + a[1] * 0.59 + a[2] * 0.11) - (b[0] * 0.3 + b[1] * 0.59 + b[2] * 0.11)); return P; };
+  // fog as this machine saw it: pulled in, darkened, or coloured like the sky. The scene's own fog is kept, and goes back on when the machine is changed
+  let fog0 = null; const fogFor = (p) => { const F = scene.fog; if (!p.fog && !fog0) return; fog0 ??= { c: F.color.clone(), near: F.near, far: F.far }; F.color.copy(fog0.c); F.near = fog0.near; F.far = fog0.far; const g = p.fog; if (!g) { fog0 = null; return; } F.near *= g.near ?? 1; F.far *= g.far ?? 1; if (g.sky) F.color.lerp(U.uSkyLow.value, g.sky); if (g.dark) { const l = F.color.r * 0.3 + F.color.g * 0.59 + F.color.b * 0.11; F.color.lerp(new THREE.Color(l, l, l * 1.1), 0.4).multiplyScalar(1 - g.dark); } };
   const draw = (m, target) => { quad.material = m; renderer.setRenderTarget(target); renderer.render(fxScene, fxCam); };
 
-  const ownConsole = opt.madeFor ?? (settings.console ? opt.console : 'pixel'), ownTime = opt.time;                                                             // settings.sky is for the scene's own hour; the other hours stay as they are
+  const ownConsole = opt.madeFor ?? (settings.console ? opt.console : 'pixel'), ownTime = opt.time, looks = Object.fromEntries(Object.entries(opt.looks ?? {}).map(([k, v]) => [consoleKey(k), v]));                                                             // settings.sky is for the scene's own hour; the other hours stay as they are
   const stage = {
     THREE, scene, camera, renderer, canvas, hud, options: opt, shots: {}, cuts: [], ticks: [], lamps: [], waters: [], solids: [], actors: [], overlays: [], t: 0, ready: false, error: null, U, sun, sky, mode: 'film', view: null, size: [W, H],
     get duration() { return opt.seconds; }, get hasFilm() { return stage.cuts.length > 0; }, get consoleName() { return opt.console; }, get timeName() { return opt.time; },
     get lines() { return [lw, lh]; },
-    /* the machine with this scene's own palette on it: settings.look = { vib, sat, expo, black, punch, shadow, vig, lines ... }. Only on the scene's own console, so the others stay themselves */
-    machine() { return { ...CONSOLES[opt.console], ...(opt.console === ownConsole ? opt.look : null) }; },
+    /* the machine with this scene's own palette on it: settings.look = { vib, sat, expo, black, punch, shadow, vig, lines ... }. Only on the scene's own console, so the others stay themselves; settings.looks = { n64: { expo: 0.6 }, hd: {...} } tunes any machine when it is the one shown */
+    machine() { return { ...CONSOLES[opt.console], ...(opt.console === ownConsole ? opt.look : null), ...looks[opt.console] }; },
     /* add(object, tick?): put something in the world. Things that never move get their light baked in; pass a tick, or { moves: true }, for the rest */
     add(o, tick, { moves = !!tick, solid = !moves } = {}) {
       if (!o?.isObject3D) throw new Error('memory card: stage.add() takes one thing to put in the world, and got ' + (o === undefined ? 'nothing' : Array.isArray(o) ? 'a list: add them one by one' : typeof o)); if (tick?.isObject3D) throw new Error('memory card: stage.add() takes one thing at a time: s.add(a); s.add(b)');
@@ -594,24 +675,25 @@ function createStage(canvas, settings = {}) {
     /* whole cycles per loop, so everything lines up at the seam */
     phase(every = 1, offset = 0) { return ((stage.t / opt.seconds) * Math.max(1, Math.round(opt.seconds / every)) + offset) * Math.PI * 2; },
     wave(every = 1, size = 1, offset = 0) { return Math.sin(stage.phase(every, offset)) * size; },
-    setConsole(n) { if (!CONSOLES[n]) throw new Error('memory card: no console "' + n + '". Consoles: ' + Object.keys(CONSOLES).join(', ')); opt.console = n; const p = CONSOLES[n]; if (CONTROL.nearest !== p.nearest) { CONTROL.nearest = p.nearest; for (const m of MATS) if (m.map) { m.map.magFilter = p.nearest ? THREE.NearestFilter : THREE.LinearFilter; m.map.minFilter = p.nearest ? THREE.NearestMipmapNearestFilter : THREE.LinearMipmapLinearFilter; m.map.needsUpdate = true; } } stage.resize(); stage.onLook?.(); },
+    setConsole(n) { n = consoleKey(n); opt.console = n; const p = CONSOLES[n], newer = NEWER_MAT.some((k) => stage.machine()[k]); if (CONTROL.newer !== newer) { CONTROL.newer = newer; for (const m of MATS) { if (newer) m.defines.NEWER = 1; else delete m.defines.NEWER; m.needsUpdate = true; } } if (CONTROL.nearest !== p.nearest) { CONTROL.nearest = p.nearest; for (const m of MATS) if (m.map) { m.map.magFilter = p.nearest ? THREE.NearestFilter : THREE.LinearFilter; m.map.minFilter = p.nearest ? THREE.NearestMipmapNearestFilter : THREE.LinearMipmapLinearFilter; m.map.needsUpdate = true; } } stage.resize(); stage.onLook?.(); },
     setTime(n, over = {}) { const base = TIMES[n]; if (!base) throw new Error('memory card: no time "' + n + '". Times: ' + Object.keys(TIMES).join(', ')); opt.time = n; const T = { ...base, ...(n === ownTime ? opt.sky ?? {} : {}), ...over }; stage.light = T; const col = (h) => new THREE.Color(h);
       U.uSkyTop.value.set(T.top); skyU.uSkyMid2.value.set(T.mid); U.uSkyLow.value.set(T.low); skyU.uCover.value = T.cloud; skyU.uBankK.value = T.bank ?? 1; skyU.uStars.value = T.stars ?? 0;
       const [az, el] = T.at.map((d) => d * Math.PI / 180); U.uSunDir.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)); sun.color.set(T.sun); sun.intensity = T.power; skyU.uSunCol.value.set(T.sun).multiplyScalar(Math.min(1.3, T.power * 0.4)); U.uSunCol.value.set(T.sun).multiplyScalar(T.power * 0.42);
       { const c = col(T.mid).lerp(col(T.top), 0.25), g = c.r * 0.3 + c.g * 0.59 + c.b * 0.11; c.lerp(new THREE.Color(g * 1.08, g, g * 0.94), 0.45 * (1 - 0.6 * (T.night ?? 0))); U.uSkyUp.value.copy(c).multiplyScalar(T.amb * 0.92); }   // part grey: a pure sky fill turns every shadow bright blue. The light from the side and from the ground (uSkyMid, uGround) stays as it is all day on purpose: tied to the hour, shade goes black at dusk
-      scene.fog.color.set(T.fog[0]); scene.fog.near = T.fog[1]; scene.fog.far = T.fog[2];
+      scene.fog.color.set(T.fog[0]); scene.fog.near = T.fog[1]; scene.fog.far = T.fog[2]; fog0 = null; fogFor(stage.machine());
       stage.night = T.night ?? 0; stage.glowOn();
       stage.lampsOn(); aimSun(); envMap(); stage.onLook?.(); if (stage.ready) { stage.bake(); stage.seek(stage.t); } },
     lampsOn() { const near = [...stage.lamps].map((l) => ({ l, d: l.at.distanceToSquared(stage.focus ?? camera.position) })).sort((a, b) => a.d - b.d).slice(0, 8); for (let i = 0; i < 8; i++) { const l = near[i]?.l, k = l ? (l.night ? stage.night ?? 0 : 1) * l.power : 0; if (l) U.uLampP.value[i].set(l.at.x, l.at.y, l.at.z, l.reach); U.uLampC.value[i].copy(l ? l.color : new THREE.Color(0, 0, 0)).multiplyScalar(k); } },
     resize(w = canvas.clientWidth || 1280, h = canvas.clientHeight || 720, exact = false) {
       if (stage.fixed && !exact) [w, h] = stage.fixed; const p = stage.machine(), dpr = exact || stage.fixed ? 1 : Math.min(2, window.devicePixelRatio || 1); W = Math.round(w * dpr); H = Math.round(h * dpr); renderer.setSize(W, H, false); stage.size = [W, H];
-      const k = p.lines / Math.min(W, H); lw = Math.round(W * k); lh = Math.round(H * k); const ss = Math.max(1, Math.min(p.ss, stage.quality ?? 9)), hw = Math.round(lw * ss), hh = Math.round(lh * ss);
+      const k = (p.native ? Math.min(2160, Math.max(360, Math.min(W, H))) : p.lines) / Math.min(W, H); lw = Math.round(W * k); lh = Math.round(H * k); const ss = Math.max(1, Math.min(p.ss, stage.quality ?? 9, p.native ? Math.sqrt(8.4e6 / (lw * lh)) : 9)), hw = Math.round(lw * ss), hh = Math.round(lh * ss);
       [rtA, rtB, low, ...blur.flat()].forEach((r) => r?.dispose()); rtA?.depthTexture?.dispose();
       const dt = new THREE.DepthTexture(hw, hh, THREE.UnsignedIntType); rtA = mk(hw, hh, { depthBuffer: true, depthTexture: dt }); rtB = mk(hw, hh, { depthBuffer: true }); low = mk(lw, lh, p.nearest ? { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter } : {});
       soft?.[0].dispose(); soft?.[1].dispose(); soft = [mk(lw / 3, lh / 3), mk(lw / 3, lh / 3)]; blur = [2, 5, 14].map((q) => [mk(lw / q, lh / q), mk(lw / q, lh / q)]);
-      hud.width = Math.round(lw * (p.nearest ? 1 : 2)); hud.height = Math.round(lh * (p.nearest ? 1 : 2)); hudTex.dispose(); stage.hudScale = hud.height / (480 * lh / Math.min(lw, lh)) ;
-      U.uSnap.value.set(p.snap ? lw / 2 : 0, p.snap ? lh / 2 : 0); U.uAffine.value = p.affine * 0.8; camera.aspect = W / H; camera.updateProjectionMatrix();
+      const hk = p.hud ?? (p.nearest ? 1 : 2); hud.width = Math.round(lw * hk); hud.height = Math.round(lh * hk); hudTex.dispose(); stage.hudScale = hud.height / ((p.hudLines ?? 480) * lh / Math.min(lw, lh)) ;
+      U.uSnap.value.set(p.snap ? lw / 2 * p.snap : 0, p.snap ? lh / 2 * p.snap : 0); U.uAffine.value = p.affine * 0.8; camera.aspect = W / H; camera.updateProjectionMatrix();
       const f = final.uniforms; f.uRes.value.set(lw, lh); f.uOut.value.set(W, H); f.uSat.value = p.sat; f.uDither.value = p.dither; f.uBits.value = p.bits; f.uInter.value = p.interlace ?? 0; f.uNear.value = p.nearest ? 1 : 0; f.uExpo.value = p.expo ?? 1; f.uBlack.value = p.black ?? 0; f.uPunch.value = p.punch ?? 0.42; f.uVib.value = p.vib ?? 1; f.uVig.value = p.vig ?? 0; f.uShadow.value.set(...(p.shadow ?? [1, 1, 1])); U.uTexel.value = p.texel ?? 0; U.uGrime.value = p.grime ?? 1; U.uShade.value = p.shade ?? 1; f.uSoft.value = p.soft; skyU.uHaze.value = p.haze;
+      { const P = paletteOf(p.palette, p.ramp); f.uPalN.value = P.length; P.forEach((c, i) => f.uPal.value[i].set(...c)); f.uRamp.value = p.ramp ? 1 : 0; f.uPalDither.value = p.paldither ?? 0; f.uLevel.value = p.level ?? 0; f.uLvK.value.set(...(p.levels ?? [1.7, 1.7])); f.uEdge.value = p.edge ?? 0; f.uChecker.value = p.checker ?? 0; f.uBlurX.value = p.blurx ?? 0; f.uLcd.value = p.lcd ?? 0; f.uGrainK.value = p.grain ?? 0; f.uGam.value = p.gamma ?? 1; f.uInk.value = p.ink ?? 0; f.uMono.value.set(...(p.mono ?? [0.3, 0.59, 0.11])); U.uFlat.value = p.flat ?? 0; U.uSmear.value = p.smear ?? 0; U.uBands.value = p.bands ?? 0; fogFor(p); }
       stage.onResize?.(W, H); if (stage.ready) stage.render(); },
     /* dim(0..1): the lights go down on the whole picture, for a closing time or a power cut. From a tick or a beat's function: s.dim(k) */
     dim(k = 0) { const e = clamp01(k), h = (v) => Math.round(255 * v).toString(16).padStart(2, '0'); stage.dimmed = e; opt.tint = e ? '#' + h(1 - 0.54 * e) + h(1 - 0.36 * e) + h(1 - 0.14 * e) : '#ffffff'; },
@@ -643,6 +725,8 @@ function createStage(canvas, settings = {}) {
       for (const w of stage.waters) if (!wet.includes(w)) w.visible = w.userData.shown ?? false;
       down.uniforms.t.value = rtB.texture; down.uniforms.px.value.set(1 / rtB.width, 1 / rtB.height); draw(down, low);
       const f = final.uniforms, bl = p.bloom * (stage.light?.bloom ?? 1) * (opt.bloom ?? 1); f.uBloom.value = bl;
+      if (p.level > 0) { f.uTint.value.set(opt.tint); meter.uniforms.t.value = low.texture; draw(meter, meterA); meter2.uniforms.t.value = meterA.texture; draw(meter2, meterB); }   // measured from this frame alone, so a film comes out the same every time
+      f.uFrame.value = Math.floor(stage.t * 15 + 1e-4); f.uNF.value.set(camera.near, camera.far);
       if (bl > 0) { bright.uniforms.t.value = low.texture; draw(bright, blur[0][0]); blur.forEach(([a, b], i) => { if (i) { down.uniforms.t.value = blur[i - 1][0].texture; down.uniforms.px.value.set(1 / blur[i - 1][0].width, 1 / blur[i - 1][0].height); draw(down, a); } for (let n = 0; n < 2; n++) { gauss.uniforms.t.value = a.texture; gauss.uniforms.d.value.set((1 + n) / a.width, 0); draw(gauss, b); gauss.uniforms.t.value = b.texture; gauss.uniforms.d.value.set(0, (1 + n) / a.height); draw(gauss, a); } }); }
       if (p.soft > 0) { down.uniforms.t.value = low.texture; down.uniforms.px.value.set(1 / lw * 1.5, 1 / lh * 1.5); draw(down, soft[0]); for (let n = 0; n < 2; n++) { gauss.uniforms.t.value = soft[0].texture; gauss.uniforms.d.value.set((1 + n) / soft[0].width, 0); draw(gauss, soft[1]); gauss.uniforms.t.value = soft[1].texture; gauss.uniforms.d.value.set(0, (1 + n) / soft[0].height); draw(gauss, soft[0]); } } f.tSoft.value = soft[0].texture;
       f.tLow.value = low.texture; f.tB1.value = blur[0][0].texture; f.tB2.value = blur[1][0].texture; f.tB3.value = blur[2][0].texture; f.tDepth.value = rtA.depthTexture;
@@ -651,7 +735,7 @@ function createStage(canvas, settings = {}) {
       const c = stage.mode === 'film' && stage.cuts.length ? stage.cutAt(stage.t) : null; if (c?.fade) { const u = (stage.t % opt.seconds) - c.from, d = c.fade === true ? 0.6 : c.fade; stage.fade = Math.max(1 - lin(0, d, u) * (c.fadeIn === false ? 0 : 1) - (c.fadeIn === false ? 0 : 0), c.fadeOut ? lin(c.seconds - d, c.seconds, u) : 0); if (c.fadeIn === false) stage.fade = c.fadeOut ? lin(c.seconds - d, c.seconds, u) : 0; }
       if (stage.drawHud) { g.save(); g.scale(stage.hudScale, stage.hudScale); used = stage.drawHud(g, hud.width / stage.hudScale, hud.height / stage.hudScale, stage.t, stage) !== false; g.restore(); }
       f.uHudOn.value = used ? 1 : 0; if (used) hudTex.needsUpdate = true; f.uFade.value = stage.fade; f.uCrt.value = opt.crt ? (opt.crt === true ? 1 : opt.crt) : 0; f.uTint.value.set(opt.tint);
-      draw(final, null); stage.onFrame?.(); },
+      draw(NEWER.some((k) => p[k]) ? finalNew : final, null); stage.onFrame?.(); },
     /* numbers for the checks */
     measure() { const c = document.createElement('canvas'); c.width = 160; c.height = 90; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(renderer.domElement, 0, 0, 160, 90); const d = g.getImageData(0, 0, 160, 90).data; let L = 0, S = 0, blown = 0, dark = 0; const hues = new Array(12).fill(0); for (let i = 0; i < d.length; i += 4) { const r = d[i] / 255, gg = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), l = r * 0.299 + gg * 0.587 + b * 0.114; L += l; S += mx ? (mx - mn) / mx : 0; if (mn > 0.97) blown++; if (mx < 0.06) dark++; if (mx - mn > 0.12) { const h = mx === r ? ((gg - b) / (mx - mn) + 6) % 6 : mx === gg ? (b - r) / (mx - mn) + 2 : (r - gg) / (mx - mn) + 4; hues[Math.min(11, Math.floor(h * 2))]++; } } const n = d.length / 4; let tris = 0, pieces = 0; scene.traverse((o) => { if (o.isMesh && o.geometry && o !== sky) { pieces += o.isInstancedMesh ? o.count : 1; const q = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; tris += q * (o.isInstancedMesh ? o.count : 1); } }); return { brightness: +(L / n).toFixed(2), saturation: +(S / n).toFixed(2), blownPct: +(blown / n * 100).toFixed(1), blackPct: +(dark / n * 100).toFixed(1), hueFamilies: hues.filter((x) => x > n * 0.03).length, pieces, triangles: Math.round(tris), bakeMs: stage.bakeMs }; },
     playing: false, clock: 0,
@@ -745,10 +829,11 @@ const path = (points, looks) => { const a = new THREE.CatmullRomCurve3(points.ma
 
 // Boot a page: build, bake, draw one frame, then play (unless ?hold, which capture.mjs uses).
 async function mount(canvas, scene, settings = {}) {
-  const q = new URLSearchParams(location.search), stage = createStage(canvas, { ...settings, madeFor: settings.console, ...(q.get('console') && { console: q.get('console') }), ...(q.get('time') && { time: q.get('time') }) }); window.__mc = stage;
+  let wrong = null; const key = (n) => { try { return n ? consoleKey(n) : undefined; } catch (e) { wrong ??= e; return undefined; } };
+  const q = new URLSearchParams(location.search), made = key(settings.console), asked = key(q.get('console')), stage = createStage(canvas, { ...settings, ...(made && { console: made }), madeFor: made, ...(asked && { console: asked }), ...(q.get('time') && { time: q.get('time') }) }); window.__mc = stage;
   const size = /^(\d+)x(\d+)$/.exec(q.get('size') ?? ''); if (size) stage.fixed = [+size[1], +size[2]];
   if (window.innerWidth < 800) stage.quality = 1.25;
-  try { const t0 = performance.now(); stage.building = true; stage.setTime(stage.options.time); await scene(stage); stage.glowOn(); stage.ticks.forEach((f) => f(0, stage)); stage.gather(); stage.bake(); stage.sortOverlays(); stage.aimSun(); stage.building = false; stage.resize(); stage.setConsole(stage.options.console); if (q.get('shot')) stage.use(q.get('shot')); stage.lampsOn(); stage.seek(0); stage.ready = true; stage.buildMs = Math.round(performance.now() - t0); addEventListener('resize', () => stage.resize()); if (!q.has('hold')) stage.play(); }
+  try { if (wrong) throw wrong; const t0 = performance.now(); stage.building = true; stage.setTime(stage.options.time); await scene(stage); stage.glowOn(); stage.ticks.forEach((f) => f(0, stage)); stage.gather(); stage.bake(); stage.sortOverlays(); stage.aimSun(); stage.building = false; stage.resize(); stage.setConsole(stage.options.console); if (q.get('shot')) stage.use(q.get('shot')); stage.lampsOn(); stage.seek(0); stage.ready = true; stage.buildMs = Math.round(performance.now() - t0); addEventListener('resize', () => stage.resize()); if (!q.has('hold')) stage.play(); }
   catch (e) { stage.error = String(e.stack || e); console.error(e); }
   return stage;
 }
@@ -765,7 +850,7 @@ function cloudBank(seed) {
 /* glow(object, k): how strongly something shines, live. A sign that flickers, a window that goes dark: s.tick((t) => glow(sign, t % 4 < 0.1 ? 0 : 1)) */
 const glow = (o, k) => o.traverse((m) => { const u = m.material?.userData?.own?.uGlow; if (u) u.value = k; });
 
-return { clamp01, smooth, FORMATS, CONSOLES, TIMES, U, mat, createStage, drift, pushIn, pullBack, orbit, crane, pan, sway, asFilmed, level, matched, seen, seenBox, follow, hand, path, mount, glow, THREE, rng, lin, lerp };
+return { clamp01, smooth, FORMATS, CONSOLES, PALETTES, ALIASES, consoleKey, TIMES, U, mat, createStage, drift, pushIn, pullBack, orbit, crane, pan, sway, asFilmed, level, matched, seen, seenBox, follow, hand, path, mount, glow, THREE, rng, lin, lerp };
 })();
 const m9 = (() => {
 // mc-shapes.js: the building blocks. Every shape is made of few, large polygons, cut into a coarse grid so baked light has corners
@@ -813,7 +898,7 @@ const wall = ([w, h], o = {}) => mesh(quad([-w / 2, 0, 0], [w, 0, 0], [0, h, 0],
 function archWall([w, h, t], o = {}) {
   const m = mOf(o), arches = [...(o.arches ?? [])].sort((a, b) => a.x - b.x), gs = [], z = t / 2; let x0 = -w / 2;
   const face = (x, y, ww, hh) => { if (ww < 0.01 || hh < 0.01) return; gs.push(quad([x, y, z], [ww, 0, 0], [0, hh, 0], m, [(x + w / 2) / m, y / m])); gs.push(quad([x + ww, y, -z], [-ww, 0, 0], [0, hh, 0], m, [-(x + ww) / m, y / m])); };
-  for (const a of arches) { const l = a.x - a.w / 2, r = a.x + a.w / 2, y = a.y ?? 0, round = a.round !== false, spring = round ? y + a.h - a.w / 2 : y + a.h, n = 8; face(x0, 0, l - x0, h); if (y > 0) { face(l, 0, a.w, y); gs.push(quad([l, y, z], [a.w, 0, 0], [0, 0, -t], m)); } const jamb = spring - y; if (jamb > 0.01) { gs.push(quad([l, y, z], [0, 0, -t], [0, jamb, 0], m)); gs.push(quad([r, y, -z], [0, 0, t], [0, jamb, 0], m)); }
+  for (const a of arches) { const l = a.x - a.w / 2, r = a.x + a.w / 2, y = a.y ?? 0, round = (a.round ?? o.round) !== false, spring = round ? y + a.h - a.w / 2 : y + a.h, n = 8; face(x0, 0, l - x0, h); if (y > 0) { face(l, 0, a.w, y); gs.push(quad([l, y, z], [a.w, 0, 0], [0, 0, -t], m)); } const jamb = spring - y; if (jamb > 0.01) { gs.push(quad([l, y, z], [0, 0, -t], [0, jamb, 0], m)); gs.push(quad([r, y, -z], [0, 0, t], [0, jamb, 0], m)); }
     if (!round) { face(l, spring, a.w, h - spring); gs.push(quad([l, spring, -z], [a.w, 0, 0], [0, 0, t], m)); }
     else for (let i = 0; i < n; i++) { const p = (k) => { const q = Math.PI * (1 - k / n); return [a.x + Math.cos(q) * a.w / 2, spring + Math.sin(q) * a.w / 2]; }, [ax, ay] = p(i), [bx, by] = p(i + 1), P = [], T = [], I = [], rows = Math.max(1, Math.round((h - spring) / 1.4)); for (const s of [1, -1]) { const base = P.length / 3; for (let j = 0; j <= rows; j++) { const k = j / rows; for (const [qx, qy] of [[ax, ay], [bx, by]]) { const yy = qy + (h - qy) * k; P.push(qx, yy, z * s); T.push((qx + w / 2) / m * s, yy / m); } } for (let j = 0; j < rows; j++) { const b = base + j * 2; s > 0 ? I.push(b, b + 1, b + 3, b, b + 3, b + 2) : I.push(b + 1, b, b + 2, b + 1, b + 2, b + 3); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); g.setIndex(I); g.computeVertexNormals(); gs.push(g); gs.push(quad([ax, ay, -z], [bx - ax, by - ay, 0], [0, 0, t], m)); }
     x0 = r; }
@@ -879,13 +964,15 @@ function motes(stage, { kind = 'pollen', box: B = [20, 6, 20], at = [0, 0, 0], n
 /* rain(stage, { box: [w, h, d], at, n, wind, splash, dry, color }): rain you can see. It stops at whatever is under it, so a roof keeps its room dry, and rings open where it lands. Glass roofs do not stop it: name those places in dry: [[x0, z0, x1, z1]] */
 function rain(stage, { box: B = [24, 8, 24], at = [0, 0, 0], n = 2000, wind = 0.06, splash = 1, dry = [], color = '#c4d8f6', see = 0.5, seed = 1 } = {}) {
   const r = rng('rain' + seed), top = at[1] + B[1], thin = (g, o) => new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: see * o, depthWrite: false, side: THREE.DoubleSide }), n);
-  const m = thin(new THREE.PlaneGeometry(0.016, 0.55), 1), rings = thin(new THREE.RingGeometry(0.72, 1, 9).rotateX(-Math.PI / 2), 0.8), P = [], d = new THREE.Object3D(), ray = new THREE.Raycaster(); let seenWorld = null;
+  const m = thin(new THREE.PlaneGeometry(0.016, 0.55), 1), rings = thin(new THREE.RingGeometry(0.72, 1, 9).rotateX(-Math.PI / 2), 0.8), P = [], d = new THREE.Object3D(), ray = new THREE.Raycaster(); let seenWorld = null, was = false; const DARK = new THREE.Color('#26304a'), PALE = new THREE.Color('#ffffff');
   while (P.length < n) { const x = at[0] + (r() - 0.5) * B[0], z = at[2] + (r() - 0.5) * B[2]; P.push({ x, z, ph: r(), k: r() < 0.5 ? 0 : 1, y: at[1], off: dry.some(([a, b, c, e]) => x > a && x < c && z > b && z < e) }); }
   for (const q of [m, rings]) { q.frustumCulled = false; q.userData = { nobake: true, solid: false }; q.name = 'rain'; stage.scene.add(q); stage.overlays.push(q); } rings.visible = splash > 0;
   const land = () => { seenWorld = stage.bvh; const wet = stage.waters.map((w) => new THREE.Box3().setFromObject(w)); ray.ray.direction.set(0, -1, 0); for (const p of P) { ray.ray.origin.set(p.x, top, p.z); const h = stage.bvh.raycastFirst(ray.ray, THREE.DoubleSide); p.y = h ? h.point.y : at[1]; for (const w of wet) if (p.x > w.min.x && p.x < w.max.x && p.z > w.min.z && p.z < w.max.z) p.y = Math.max(p.y, w.max.y); } };
   stage.tick(() => { if (stage.bvh && stage.bvh !== seenWorld) land(); const u = U.uLoop.value, turns = Math.max(1, Math.round(stage.duration * 8 / B[1])), c = stage.camera.position;
+    // a machine with a handful of colours (8bit, handheld) dithers a thin see-through streak away: there they are fewer, solid, at least a pixel and a half wide, light at night, and by day dark against the sky and light against the ground
+    const M = stage.machine(), few = !!M.palette, px = few ? 2.4 * Math.tan(stage.camera.fov * Math.PI / 360) / stage.lines[1] : 0; if (few !== was) { was = few; m.instanceColor = null; for (const [q, o] of [[m, 1], [rings, 0.8]]) { q.material.opacity = few ? 1 : see * o; q.material.color.set(few ? '#ffffff' : color); } }
     P.forEach((p, i) => { const v = u * (turns + p.k) + p.ph, f = v - Math.floor(v), y = top - f * B[1], under = p.y > top - 0.05 || p.off;
-      d.position.set(p.x + (y - p.y) * wind, y, p.z); d.rotation.set(0, Math.atan2(c.x - p.x, c.z - p.z), 0); d.scale.setScalar(under || y < p.y + 0.25 || Math.hypot(c.x - p.x, c.z - p.z) < 2.2 ? 1e-4 : 1); d.updateMatrix(); m.setMatrixAt(i, d.matrix);
+      d.position.set(p.x + (y - p.y) * wind, y, p.z); d.rotation.set(0, Math.atan2(c.x - p.x, c.z - p.z), 0); d.scale.setScalar(under || y < p.y + 0.25 || Math.hypot(c.x - p.x, c.z - p.z) < 2.2 ? 1e-4 : 1); if (few) { m.setColorAt(i, (stage.night ?? 0) < 0.3 && y > c.y ? DARK : PALE); m.instanceColor.needsUpdate = true; if (i % 4) d.scale.setScalar(1e-4); else d.scale.x *= Math.max(1, px * Math.hypot(c.x - p.x, c.z - p.z) / 0.016); } d.updateMatrix(); m.setMatrixAt(i, d.matrix);
       const since = (y < p.y ? p.y - y : 1e3) / 2.4; d.position.set(p.x, p.y + 0.025, p.z); d.rotation.set(0, 0, 0); d.scale.setScalar(under || since > 0.5 ? 1e-4 : 0.03 + since * 0.42 * splash); d.updateMatrix(); rings.setMatrixAt(i, d.matrix); });
     m.instanceMatrix.needsUpdate = rings.instanceMatrix.needsUpdate = true; });
   return m;
@@ -1315,7 +1402,7 @@ function emote(F, it, v, s) { const a = anchor(F, it.who); if (!a?.seen) return;
 
 return { pixWide, pix, anchor, WORDS, styleNames, sculptor, EMOTES, emote };
 })();
-const m20 = (() => {
+const m21 = (() => {
 // mc-plants.js: everything green. Each plant is a few bent cut-out cards over something solid and dark, so it has weight and is
 // never see-through. All of it sways with stage wind. Every plant takes { seed, scale, color, at, rot }; hue shifts the greens.
 const { THREE, rng, lerp, tex, TAU, PI, v3, range, pick, need, mixHex, art, skin, text, rr, grad, bx, beam, turn, cyl, ball, ring, loft, put, tube, box, shape, leaf, Cards, shaded, make, many, part, scatter } = m8;
@@ -2023,7 +2110,7 @@ function check(stage) { const S = stage.story; if (!S) return []; const N = [...
 
 return { THEMES, wrap, even, readTime, mini, PICKUPS, pickup, timeline, story, logo, MOVES, beats, SHAPES, shape, outline, check, WORDS, EMOTES };
 })();
-const m22 = (() => {
+const m23 = (() => {
 // mc-props-home.js: rooms, and what is in them. room({ stage }) builds a closed place you can walk about in and sets its light;
 // the rest is furniture and the things that make it somebody's. Sizes are real, in metres; a sofa is 2 m wide.
 //   const r = room({ stage: s, size: [4.6, 4], windows: [{ wall: 'back' }], view: 'garden' });   s.add(r);
@@ -2032,7 +2119,7 @@ const m22 = (() => {
 // A wall, floor or ceiling is one-sided: from behind it is not drawn, so a camera may stand outside and look in.
 const { THREE, rng, lerp, clamp01, tex, TAU, PI, v3, range, pick, need, mixHex, art, skin, text, rr, grad, bx, beam, turn, cyl, ball, ring, soup, loft, prism, round, put: put0, tube, Cards, leaf, make, part, live, puff, fract, hung } = m8;
 const { U, glow } = m0;
-const { fir } = m20;
+const { fir } = m21;
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), P2 = PI / 2, WHITE = '#f3efe4', OAK = '#a9743f', DARK = '#5a3a28', CHROME = 'chrome#dfe8ee';
 const sm = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); }, sin = Math.sin, cos = Math.cos;
@@ -2473,7 +2560,8 @@ function doorLight(o = {}) { const { w = 0.8, reach = 1.3, feet, color = '#ffb06
   const G = done('doorLight', o, [], { live: [spill, slit], solid: false, moves: true, tick }); set = bulb(G, [0, 0.2, 0.7], color, power, 2.6); tick(0); return G; }
 /* wetGlass({ w, h, n, color, power }): beads and runs of rain on the inside picture of a window. wetGlass(r.on('back', x, y, 0.03)), y the middle of the window. shine: how much light from outside it throws on the floor, 0 for none */
 function wetGlass(o = {}) { const { w = 1.2, h = 1.16, n = 15, color = '#9cb8dc', seed = 1 } = o, [g, t] = sheetOf(160, 160), r = rng('wet' + seed), B = range(170, () => [r() * 160, r() * 160, r() > 0.8 ? 2 : 1, 0.1 + r() * 0.22]), R = range(n, () => [r() * 160, r(), 2 + Math.floor(r() * 4), 26 + r() * 40]), rgb = new THREE.Color(color).getStyle().match(/[\d.]+/g).slice(0, 3).join(',');
-  const tick = (T, s) => { const u = s ? s.t / s.duration : 0; g.fillStyle = '#000'; g.fillRect(0, 0, 160, 160); for (const [x, y, q, k] of B) { g.fillStyle = `rgba(${rgb},${k})`; g.fillRect(x, y, q, q); } R.forEach(([x0, p, laps, L], i) => { const v = (u * laps + p) % 1, y = v * 230 - 30, x = x0 + sin(v * 14 + i) * 2.5; g.fillStyle = grad(g, 0, y - L, 0, y, `rgba(${rgb},0)`, `rgba(${rgb},.34)`); g.fillRect(x, y - L, 2, L); g.fillStyle = `rgba(${rgb},.7)`; g.fillRect(x, y - 2, 2, 3); }); t.needsUpdate = true; };
+  const tick = (T, s) => { const u = s ? s.t / s.duration : 0, few = !!s?.machine().palette;      // few: a machine with a handful of colours shows only what is big and bright
+     g.fillStyle = '#000'; g.fillRect(0, 0, 160, 160); for (const [x, y, q, k] of B) { g.fillStyle = `rgba(${rgb},${k})`; g.fillRect(x, y, q, q); } if (few) B.forEach(([x, y], i) => { if (i % 9) return; g.fillStyle = '#fff'; g.fillRect(x, y, 3, 3); }); R.forEach(([x0, p, laps, L], i) => { const v = (u * laps + p) % 1, y = v * 230 - 30, x = x0 + sin(v * 14 + i) * 2.5; g.fillStyle = grad(g, 0, y - L, 0, y, `rgba(${rgb},0)`, `rgba(${rgb},.34)`); g.fillRect(x, y - L, 2, L); g.fillStyle = `rgba(${rgb},.7)`; g.fillRect(x, y - 2, 2, 3); if (few && i % 2) { g.fillStyle = '#fff'; g.fillRect(x - 1, y - L * 0.5, 3, L * 0.5); } }); t.needsUpdate = true; };
   tick(0); return done('wetGlass', o, [], { live: [live(put(new THREE.PlaneGeometry(w, h), t, { additive: true, unlit: true, fit: [1, 1] }))], solid: false, moves: true, tick }); }
 /* blanketCave({ color, pattern, light, shut: [from, to], power }): covers pulled up over somebody who sits (sitFloor) at its at, open to the front, lit from inside. shut: the seconds in which it is a dark lump instead */
 function blanketCave(o = {}) { const { color = '#34519c', pattern = 'stars', color2 = '#f2d27a', light = '#7fe6ff', shut, power = 1 } = o, N = 12, M = 18, src = cloth(color, { pattern, color2 }).image, [a, map] = sheetOf(256, 256), [b, glo] = sheetOf(256, 256);
@@ -2497,12 +2585,12 @@ const HOME = {
 
 return { room, curtains, blinds, rug, sofa, armchair, beanBag, bed, table, desk, chair, bookcase, shelf, bookPile, wardrobe, drawers, bedside, framed, poster, wallMirror, wallClock, tableLamp, floorLamp, lavaLamp, paperGlobe, pendant, stringLights, candle, ceilingFan, tv, fireplace, kitchen, fridge, breakfast, mug, fruitBowl, bath, basin, toilet, computer, gameConsole, stereo, cdStack, phone, laundry, shoes, teddy, toys, backpack, guitar, skateboard, houseplant, staircase, wasteBin, xmasTree, present, presents, stocking, garland, cake, balloons, ceilingStars, doorLight, wetGlass, blanketCave, HOME };
 })();
-const m21 = (() => {
+const m22 = (() => {
 // mc-props-town.js: streets, roofs, railways and playgrounds. Windows and signs come on by themselves when the scene is at dusk or
 // night. Pass { stage } to things that light the ground (streetLamp, konbini, vendingMachine, phoneBox).
 const { THREE, mat, rng, lerp, clamp01, tex, TAU, PI, v3, range, pick, need, mixHex, art, skin, text, rr, grad, bx, beam, turn, cyl, ball, ring, soup, loft, loftGeo, prism, round, put, box, tube, shape, leaf, Cards, make, many, part, glowOnly, chromeMat, cycle, windowTex, doorway: doorPart, ruled, live, lampFor, spot, hang, hung, wrapUp, scatter } = m8;
 const { archWall, gable, hip, wall: sheet } = m9;
-const { ivy, pottedPlant, flowerBed } = m20;
+const { ivy, pottedPlant, flowerBed } = m21;
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), IRON = '#3b3f46', STEEL = '#aeb6bd', WHITE = '#eceae0';
 const cloth = { grime: 0.15, chips: 0, noise: 0.12, streak: 0.04, edge: 0.1 };
@@ -2908,6 +2996,172 @@ const TOWN = {
 
 return { house, apartment, tower, skyline, aircon, waterTank, vent, railing, antenna, dish, stairHut, clothesLine, rooftop, vendingMachine, phoneBox, streetLamp, streetLamps, bollard, trafficLight, bench, busStop, bicycle, car, scooter, train, track, overheadWires, powerPole, powerLine, billboard, neonSign, marketStall, shopFront, konbini, quarterPipe, halfPipe, bowl, grindRail, basketballHoop, chainFence, crates, barrel, trafficCone, trafficCones, pinwheels, kite, hotAirBalloon, blimp, windTurbine, platform, stationShelter, stationSign, platformClock, ticketGate, casement, frenchDoor, doorway, balcony, eave, wallLamp, houseNumber, mailbox, downpipe, terrace, washingLine, bunting, dogBowl, tramTracks, tram, TOWN };
 })();
+const m19 = (() => {
+// mc-machine.js: the sound belongs to the machine. The picture's console (stage.options.console) picks one of these, and mc-sound.js asks it three things:
+// how the scene's own score is played (the band as it is, the band from short low-rate samples, or four chip channels), what happens to ambience,
+// cues and voices (a crunchy sample channel, noise that follows the sea), and what the speaker does at the end (mono, a ceiling, a tiny speaker, an echo).
+// Consoles that are not listed here (pixel, ps2, cube, dream, and any name this file has never heard of) are left exactly as they were.
+// Nothing here is a real machine's music or a real game's tune: it is the scene's own score, played with an era's means.
+const { SR, TAU, hz, dB, filt, Bus, reverb, loudness } = m1;
+
+const FR = SR / 60, CPU = 1789773;                                   // chips change volume and pitch sixty times a second
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), near = (list, v) => list.reduce((a, b) => (Math.abs(Math.log(b / v)) < Math.abs(Math.log(a / v)) ? b : a));
+const four = (f) => [['lp', f, 0.54], ['lp', f, 1.31]], fourUp = (f) => [['hp', f, 0.54], ['hp', f, 1.31]];   // steep: a ceiling, a floor
+const TRI = Array.from({ length: 32 }, (_, i) => (i < 16 ? 15 - i : i - 16) / 7.5 - 1);                         // a triangle in sixteen steps
+const WAVE = Array.from({ length: 32 }, (_, i) => { const a = TAU * (i + 0.5) / 32; return Math.round(7.5 + 6.6 * (0.62 * Math.sin(a) + 0.3 * Math.sin(2 * a) + 0.14 * Math.sin(3 * a) + 0.06 * Math.sin(4 * a))) / 7.5 - 1; });   // a coarse wave with some edge, so a bass is still heard on a speaker with no bass
+
+/* ---------- the machines ---------- */
+// music: 'chip' four channels | 'samples' the band from short low-rate samples | 'clean' the band without its 2001 grit | (nothing) the band as it is
+// sample: what ambience, cues and voices are stored as (hertz, bits). all: the same, done to the whole mix. out: filters at the very end.
+const MACHINES = {
+  '8bit': { music: 'chip', dry: true, mono: true, sample: { rate: 12000, bits: 5 }, out: [['hp', 60, 0.6], ['ls', 260, 0.7, -3.5], ...four(11500), ...four(12000)],
+    chip: { pulse: (f) => CPU / (16 * (clamp(Math.round(CPU / (16 * f) - 1), 8, 2047) + 1)), low: (f) => CPU / (32 * (clamp(Math.round(CPU / (32 * f) - 1), 2, 2047) + 1)), table: TRI, floor: 36, duties: [0.125, 0.25, 0.5],
+      rates: [4, 8, 16, 32, 64, 96, 128, 160, 202, 254, 380, 508, 762, 1016, 2034, 4068].map((p) => CPU / p), turn: 93, kick: [196, 131, 87, 65, 52], lead: 14, second: 8, mix: { pulse: 1, low: 0.62, noise: 0.85 } } },
+  handheld: { music: 'chip', dry: true, mono: true, sample: { rate: 8000, bits: 5 }, out: [...fourUp(300), ['pk', 2100, 0.9, 5], ...four(6800), ...four(7400)],
+    chip: { pulse: (f) => 131072 / (2048 - clamp(Math.round(2048 - 131072 / f), 0, 2047)), low: (f) => 65536 / (2048 - clamp(Math.round(2048 - 65536 / f), 0, 2047)), table: WAVE, floor: 43, up: 12, duties: [0.25, 0.5], steps: true,
+      rates: [0.5, 1, 2, 3, 4, 5, 6, 7].flatMap((r) => Array.from({ length: 12 }, (_, s) => 524288 / r / 2 ** (s + 1))), turn: 93, kick: [392, 262, 175, 131], lead: 12, second: 7, soft: 0.75, mix: { pulse: 1, low: 0.85, noise: 0.65 } } },
+  '16bit': { music: 'samples', sample: { rate: 16000, bits: 8 }, all: { rate: 32000, bits: 10 }, out: [['lp', 11000, 0.6], ...four(14500)], verb: 0.4, echo: [0.128, 0.42, 4, 0.34], per: 48, lo: 11000, hi: 32000, drums: 22000 },
+  ps1: { all: { rate: 22050, bits: 8 }, out: four(7400) },
+  n64: { all: { rate: 16000, bits: 8 }, out: four(5200), room: { rt: 1.9, size: 1.15, damp: 0.5, hi: 3600, lo: 200, wet: 0.17 } },
+  hd: { music: 'clean' },
+};
+const machineOf = (name) => (typeof name === 'string' && Object.hasOwn(MACHINES, name) ? MACHINES[name] : null);
+
+/* ---------- sample memory: a lower rate held between its samples, and few bits ---------- */
+function crush(x, { rate = SR, bits = 0 } = {}, ring = false) {
+  const n = x.length; if (rate < SR) { filt(x, four(rate * 0.45), ring); const step = rate / SR; let ph = 1, held = 0; for (let i = 0; i < n; i++) { ph += step; if (ph >= 1) { ph -= 1; held = x[i]; } x[i] = held; } }
+  if (bits) { const q = 2 ** bits; for (let i = 0; i < n; i++) { const v = x[i], a = Math.round(Math.sqrt(Math.abs(v)) * q) / q; x[i] = v < 0 ? -a * a : a * a; } }       // grain that comes and goes with the sound, as in Bus.crunch
+  return x;
+}
+// a cue or a voice (mono, or [left, right]) as this machine would have stored it. A copy: the caller's sound is left alone
+const stored = (x, K) => (K?.sample ? (Array.isArray(x) ? x.map((c) => crush(c.slice(), K.sample)) : crush(x.slice(), K.sample)) : x);
+
+/* ---------- the end of the chain: what the machine's output and speaker do to everything. In place. short: a single cue, not a film ---------- */
+function chain(bus, K, { ring = true, short = false } = {}) {
+  if (!K || !(K.mono || K.all || K.room || K.out)) return []; const n = bus.n, loud = () => (short ? loudness(bus, { win: 0.1, most: true }) : loudness(bus)); let was = 0;
+  return [() => { was = loud(); }, K.mono && (() => { for (let i = 0; i < n; i++) bus.L[i] = bus.R[i] = (bus.L[i] + bus.R[i]) / 2; }), K.all && (() => crush(bus.L, K.all, ring)), K.all && (() => crush(bus.R, K.all, ring)), K.room && (() => bus.add(reverb(bus, { ...K.room, ring }), K.room.wet)),
+    K.out && (() => filt(bus.L, K.out, ring)), K.out && (() => filt(bus.R, K.out, ring)), () => { const g = was - loud(); if (was > -70 && Number.isFinite(g)) bus.gain(dB(clamp(g, -6, 6))); }].filter(Boolean);       // last: as loud as it was. A machine changes the colour, not the level
+}
+function colour(bus, K, o) { for (const f of chain(bus, K, o)) f(); return bus; }
+// the same in small steps with a breath between them (wait), so a long film does not hold up the picture
+async function colourSlowly(bus, K, wait, o) { for (const f of chain(bus, K, o)) { f(); await wait(); } return bus; }
+
+/* ---------- 16-bit: every note is a short sample kept at a low rate and played faster or slower, through a soft four-point curve ---------- */
+const one = (x) => { if (!Array.isArray(x)) return x; const o = new Float32Array(x[0].length); for (let i = 0; i < o.length; i++) o[i] = (x[0][i] + x[1][i]) / 2; return o; };
+function replay(x, fs, k) {
+  filt(x, four(fs * 0.42)); const st = SR / fs, L = Math.floor(x.length / st), s = new Float32Array(L + 3); for (let i = 0; i < L; i++) { const u = i * st, j = u | 0, f = u - j; s[i + 1] = x[j] * (1 - f) + (x[j + 1] ?? 0) * f; }
+  const step = k / st, n = Math.max(1, Math.floor((L - 1) / step)), o = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const u = i * step, j = u | 0, t = u - j, t2 = t * t, t3 = t2 * t; o[i] = (s[j] * (1 - 3 * t + 3 * t2 - t3) + s[j + 1] * (3 * t3 - 6 * t2 + 4) + s[j + 2] * (-3 * t3 + 3 * t2 + 3 * t + 1) + s[j + 3] * t3) / 6; }
+  return o;
+}
+// for perform({ via }): one sample an octave, moved up to a tritone either way; drums at one rate
+const sampler = (K) => (name, m, sec, q, r, make) => {
+  if (m == null) return replay(one(make(r, q)), K.drums, 1);
+  const ref = 12 * Math.round(m / 12), k = 2 ** ((m - ref) / 12); return replay(one(make(hz(ref), sec * k, q, r)), clamp(hz(ref) * K.per, K.lo, K.hi), k);
+};
+
+/* ---------- chips ---------- */
+// how each of the band's instruments is spoken by a pulse wave: [how much of the wave is up, frames to die away (0: it holds), frames to rise]
+const TIMBRE = { nylon: [0.125, 16], guitar: [0.125, 11], harp: [0.25, 22], pizz: [0.125, 6], marimba: [0.5, 9], vibes: [0.5, 30], musicbox: [0.25, 18], bell: [0.25, 34], piano: [0.25, 24], rhodes: [0.5, 22],
+  flute: [0.5, 0, 2], clarinet: [0.5, 0, 1], lead: [0.25, 0, 1], strings: [0.25, 0, 4], choir: [0.5, 0, 4], glass: [0.5, 0, 5], air: [0.25, 0, 5], warm: [0.5, 0, 4] };
+// drums on the noise channel: [hertz the noise is clocked at, loudness of 15, frames to die away, 1: the short buzzing loop, tuned to this pitch]. low: the bass channel drops under it
+const DRUM = { kick: [1760, 9, 2], thud: [1760, 6, 2], timp: [880, 5, 6], snare: [8800, 13, 8], clap: [14000, 11, 6], rim: [18600, 8, 2], brush: [9400, 5, 11], hat: [56000, 6, 2], shaker: [28000, 4, 3], open: [56000, 6, 14], ride: [112000, 4, 16], crash: [28000, 10, 36],
+  conga: [200, 7, 4, 1], tumba: [150, 7, 5, 1], block: [600, 6, 2, 1], triangle: [4800, 4, 12, 1] };
+const FIRST = { snare: 5, clap: 5, kick: 4, thud: 4, crash: 4, timp: 3, open: 3, rim: 3, conga: 3, tumba: 3, block: 3, brush: 2, ride: 2, hat: 1, shaker: 1, triangle: 1 }, LOW = { kick: 1, thud: 1, timp: 1 };
+const blep = (p, dt) => { if (p < dt) { const t = p / dt; return t + t - t * t - 1; } if (p > 1 - dt) { const t = (p - 1) / dt; return t * t + t + t + 1; } return 0; };
+
+// one note on one channel, written round the ring. o: { f(frame) hertz, vol(frame) 0 to 15, duty(frame) | table, gain }
+function tone(x, at, sec, o) {
+  const n = x.length, N = Math.max(1, Math.round(sec * SR)), T = N + 200; let j = ((Math.round(at * SR) % n) + n) % n, p = 0, a = 0, g = 0, dt = 0, d = 0.5;
+  for (let i = 0; i < T; i++, j++) {
+    if (j >= n) j -= n; if (i % FR === 0 && i < N) { const k = i / FR; g = o.vol(k) / 15; dt = o.f(k) / SR; if (o.duty) d = o.duty(k); } if (i === N) g = 0;
+    a += (g - a) * 0.03;                                                                                                  // a step, but not a click
+    x[j] += (o.table ? o.table[(p * 32) | 0] : (p < d ? 1 : -1) + blep(p, dt) - blep((p - d + 1) % 1, dt) - (2 * d - 1)) * a * o.gain; p += dt; if (p >= 1) p -= 1;
+  }
+}
+// noise: a shift register clocked at `rate`. st carries the register from hit to hit, as the chip does
+function hiss(x, at, sec, o, st) {
+  const n = x.length, N = Math.max(1, Math.round(sec * SR)), T = N + 200, step = o.rate / SR, tap = o.short ? 6 : 1; let j = ((Math.round(at * SR) % n) + n) % n, a = 0, g = 0;
+  for (let i = 0; i < T; i++, j++) {
+    if (j >= n) j -= n; if (i % FR === 0 && i < N) g = o.vol(i / FR) / 15; if (i === N) g = 0; a += (g - a) * 0.03;
+    st.ph += step; while (st.ph >= 1) { st.ph -= 1; const b = (st.l ^ (st.l >> tap)) & 1; st.l = (st.l >> 1) | (b << 14); st.v = st.l & 1 ? 1 : -1; } x[j] += st.v * a * o.gain;
+  }
+}
+
+// arrange(S, E, K): the band's notes (E, from perform({ tap })) shared out over four channels. What does not fit is dropped or becomes an arpeggio.
+// Returns { lead, second, low, noise } with times in seconds: notes are { at, sec, m | notes, in, v, kind }
+function arrange(S, E, K) {
+  const M = S.M, C = K.chip, total = S.bars * S.steps, st = S.len / total, sw = M.swing ?? 0, T = (s) => (s + (Math.floor(s) % 2 ? sw : 0)) * st, main = M.parts.length;
+  // one at a time: a note ends where the next begins, and the last one where the first comes round again
+  const mono = (list) => { const o = []; for (const e of [...list].sort((a, b) => a.s - b.s || b.m - a.m)) { const p = o[o.length - 1]; if (p && e.s < p.s + 0.01) continue; if (p && p.s + p.d > e.s) p.d = e.s - p.s; o.push({ ...e }); } if (o.length) { const z = o[o.length - 1]; z.d = Math.min(z.d, total + o[0].s - z.s); } return o; };
+  const lead = mono(E.filter((e) => e.i === main && e.m != null));
+  const bassPart = M.parts.findIndex((p) => p.play === 'bass'), low = mono(bassPart < 0 ? S.chords.map((c) => ({ s: c.at, d: c.n, m: c.low, v: 0.7, in: 'warm' })) : E.filter((e) => e.i === bassPart));
+  for (const e of low) { e.m += C.up ?? 0; while (e.m < C.floor) e.m += 12; }
+  // the second pulse: an arpeggio part as written, else chords chopped small, else long chords spread out. Whoever comes first keeps the channel
+  const H = [], rank = { arp: 0, comp: 1, pad: 2 };
+  for (const [i, P] of M.parts.map((p, i) => [i, p]).filter(([, p]) => p.play in rank).sort((a, b) => rank[a[1].play] - rank[b[1].play])) {
+    const G = new Map(); for (const e of E) if (e.i === i) { const g = G.get(e.s) ?? { s: e.s, d: 0, notes: [], in: e.in, v: e.v, kind: P.play }; g.d = Math.max(g.d, e.d); if (!g.notes.includes(e.m)) g.notes.push(e.m); G.set(e.s, g); }
+    for (const g of mono([...G.values()].map((g) => ({ ...g, m: 0 })))) {
+      let a = g.s, b = g.s + g.d, ok = true; for (const h of H) { if (h.s <= a + 0.01 && h.s + h.d > a + 0.01) { if (g.kind === 'pad') a = h.s + h.d; else ok = false; } } for (const h of H) if (h.s > a && h.s < b) b = h.s;
+      if (ok && b - a >= 1) H.push({ ...g, s: a, d: b - a, notes: g.notes.sort((p, q) => p - q) });
+    }
+  }
+  H.sort((a, b) => a.s - b.s); const second = [], step = near([1, 2, 4], 0.21 / st);
+  for (const g of H) {
+    if (g.kind === 'pad' && g.notes.length > 1) { const N = g.notes.slice(-4), pat = [...N.keys(), ...[...N.keys()].slice(1, -1).reverse()]; for (let k = 0; k * step < g.d - 0.5; k++) second.push({ s: g.s + k * step, d: Math.min(step, g.d - k * step), m: N[pat[k % pat.length]], in: 'harp', v: g.v, kind: 'spread' }); }
+    else if (g.notes.length > 1) second.push({ ...g, notes: g.notes.slice(-3), kind: 'chop' }); else second.push({ ...g, m: g.notes[0], notes: null, kind: 'note' });
+  }
+  if (!second.length) for (const e of lead) second.push({ ...e, s: e.s + 0.17 / st, v: e.v * 0.5, kind: 'echo' });       // nobody to play chords: the tune again, a moment later and softer
+  second.sort((a, b) => a.s - b.s); for (let i = second.length - 1; i > 0; i--) { const p = second[i - 1], e = second[i]; if (e.s < p.s + 0.01) second.splice(i, 1); else if (p.s + p.d > e.s) p.d = e.s - p.s; }                  // one channel: one thing at a time
+  const hits = []; for (const e of [...E.filter((q) => q.drum && DRUM[q.drum])].sort((a, b) => a.s - b.s || FIRST[b.drum] - FIRST[a.drum])) { const p = hits[hits.length - 1]; if (p && e.s < p.s + 0.01) { if (LOW[e.drum] && !p.low) p.low = e.drum; continue; } hits.push({ ...e, low: LOW[e.drum] ? e.drum : null }); }
+  const sec = (l) => l.map((e) => ({ ...e, at: T(e.s), sec: Math.max(0.02, e.d * st) }));
+  return { lead: sec(lead), second: sec(second), low: sec(low), noise: hits.map((e, i) => ({ ...e, at: T(e.s), sec: Math.min(DRUM[e.drum][2] / 60, hits[i + 1] ? T(hits[i + 1].s) - T(e.s) : 9) })), len: S.len };
+}
+// how many channels sound at once, forty times a second: [most, mean]
+function sounding(ch) { const n = Math.ceil(ch.len * 40), c = new Uint8Array(n); for (const l of [ch.lead, ch.second, ch.low, ch.noise]) { const on = new Uint8Array(n); for (const e of l) for (let k = Math.floor(e.at * 40); k < (e.at + e.sec) * 40; k++) on[k % n] = 1; for (let k = 0; k < n; k++) c[k] += on[k]; } return [Math.max(...c), c.reduce((a, b) => a + b, 0) / n]; }
+
+// chipMusic(S, E, n, K): the score on two pulses, a bass channel and noise => a Bus, mono, as loud as the band would have been. only: one channel at its own level, 'lead' | 'second' | 'low' | 'noise' (tests)
+async function chipMusic(S, E, n, K, wait = () => {}, only = null) {
+  const C = K.chip, ch = arrange(S, E, K); if (only) for (const c of ['lead', 'second', 'low', 'noise']) if (c !== only && !(c === 'noise' && only === 'low')) ch[c] = []; const k = (n / SR) / S.len, x = new Float32Array(n), soft = C.soft ?? 1;
+  const env = (name, top, frames) => {
+    const [duty, tau = 0, rise = 1] = TIMBRE[name] ?? [0.25, 0, 1], d = near(C.duties, duty), thin = near(C.duties, duty / 2);
+    return tau ? { vol: (f) => Math.max(Math.min(2, top), Math.round(top * Math.exp(-f / tau))), duty: (f) => (f < 2 ? thin : d), vib: 0 }
+      : { vol: (f) => Math.round(top * Math.min(1, (f + 1) / (rise * (C.soft ? 1.5 : 1))) * (f < rise + 3 ? 1 : 0.84) * clamp((frames - f) / 3, 0.34, 1)), duty: () => d, vib: frames > 26 ? 14 : 0 };
+  };
+  const pulse = (e, top) => {
+    const frames = Math.ceil(e.sec * k * 60), v = Math.round(clamp(top * (0.45 + 0.75 * e.v), 2, 15)), f0 = hz(clamp(e.m ?? 60, 33, 100));
+    if (e.kind === 'chop') { const F = e.notes.map((m) => C.pulse(hz(clamp(m, 33, 100)))), q = env(TIMBRE[e.in]?.[1] ? e.in : 'rhodes', v, frames); return tone(x, e.at * k, e.sec * k, { f: (f) => F[Math.floor(f / 3) % F.length], vol: q.vol, duty: q.duty, gain: C.mix.pulse }); }   // a chord on one channel: its notes in turn, twenty a second
+    const q = env(e.in, v, frames); tone(x, e.at * k, e.sec * k, { f: (f) => C.pulse(f0 * (q.vib && f > q.vib ? 1 + 0.0055 * Math.min(1, (f - q.vib) / 10) * Math.sin(TAU * 5.8 * f / 60) : 1)), vol: q.vol, duty: q.duty, gain: C.mix.pulse });
+  };
+  for (const e of ch.lead) pulse(e, C.lead); await wait(); for (const e of ch.second) pulse(e, e.kind === 'echo' ? C.second * 0.8 : C.second); await wait();
+  // the bass channel has one loudness (or three coarse ones), and steps aside for five frames when a drum needs its thump
+  const W = C.kick.length / 60, drops = ch.noise.filter((h) => h.low).map((h) => ({ at: h.at, drum: h.low, v: h.v })), parts = [];
+  for (const e of ch.low) { let a = e.at, b = e.at + e.sec; for (const d of drops) { if (d.at + W <= a || d.at >= b) continue; if (d.at > a + 0.02) parts.push({ ...e, at: a, sec: d.at - a }); a = d.at + W; } if (b - a > 0.02) parts.push({ ...e, at: a, sec: b - a }); }
+  const lv = (v) => (C.steps ? (v > 0.55 ? 15 : 7.5) : 15);
+  for (const e of parts) { const f = C.low(hz(e.m)); tone(x, e.at * k, e.sec * k, { f: () => f, vol: () => lv(e.v), table: C.table, gain: C.mix.low }); }
+  for (const d of drops) { const K2 = d.drum === 'timp' ? C.kick.map((f) => f * 0.56) : C.kick; tone(x, d.at * k, W * k, { f: (f) => C.low(K2[Math.min(f, K2.length - 1)]), vol: () => (d.drum === 'thud' && C.steps ? 7.5 : 15), table: C.table, gain: C.mix.low * (d.drum === 'kick' ? 1 : 0.8) }); } await wait();
+  const reg = { l: 1, ph: 0, v: 1 }; if (only !== 'low') for (const h of ch.noise) { const [f, top, dec, short] = DRUM[h.drum], v = top * (0.4 + 0.6 * h.v) * soft; hiss(x, h.at * k, h.sec * k, { rate: near(C.rates, short ? f * C.turn : f), short, vol: (q) => Math.round(v * Math.max(0, 1 - q / dec)), gain: C.mix.noise }, reg); } await wait();
+  const out = new Bus(n); out.L.set(x); out.R.set(x); if (only) return out; const g = dB((S.M.lufs ?? -17) - loudness(out)); if (Number.isFinite(g)) out.gain(g); return out;
+}
+
+// the weather on a chip: noise that follows how loud the sea, the rain or the crickets are, sixty times a second in sixteen steps of loudness. Four noises, clocked slow for
+// the rumble and fast for the hiss (a liberty: the chips had one), over what is left of the real thing after a few bits of sample memory. A => a new Bus, mono, as loud as A was
+async function noiseBed(A, K, wait = () => {}) {
+  const n = A.n, C = K.chip, m = new Float32Array(n), out = new Bus(n), was = loudness(A); if (was < -80) return out; for (let i = 0; i < n; i++) m[i] = (A.L[i] + A.R[i]) / 2;
+  const F = Math.ceil(n / FR), x = out.L, edge = [250, 1200, 5000], bands = [0, 1, 2, 3].map((q) => filt(m.slice(), [...(q ? fourUp(edge[q - 1]) : []), ...(q < 3 ? four(edge[q]) : [])], true));
+  const env = (y) => { const e = new Float32Array(F); for (let f = 0; f < F; f++) { let s = 0, c = 0; for (let i = f * FR; i < Math.min(n, (f + 1) * FR); i++, c++) s += y[i] * y[i]; e[f] = Math.sqrt(s / Math.max(1, c)); } return e.map((_, f) => (e[(f + F - 1) % F] + 2 * e[f] + e[(f + 1) % F]) / 4); };
+  const E = bands.map(env), top = E.flatMap((e) => [...e]).sort((a, b) => a - b)[Math.floor(F * E.length * 0.985)] || 1e-9, lvl = (v) => Math.round(15 * Math.min(1, v / top)) / 15 * top;
+  const KEEP = [[['lp', 500]], [['lp', 2400]], [['hp', 600], ['lp', 10000]], [['hp', 2500]]];                              // each noise kept to its own part of the range, so a rumble stays a rumble
+  for (const [q, e] of E.entries()) { await wait(); let l = 1 + q * 977, ph = 0, v = 1, g = lvl(e[F - 1]), a = g, pw = 0, ew = 0; const step = near(C.rates, [440, 1760, 8900, 56000][q]) / SR, y = new Float32Array(n); for (let i = 0; i < n; i++) { if (i % FR === 0) g = lvl(e[i / FR]); a += (g - a) * 0.01; ph += step; while (ph >= 1) { ph -= 1; const b = (l ^ (l >> 1)) & 1; l = (l >> 1) | (b << 14); v = l & 1 ? 1 : -1; } y[i] = v * a; ew += a * a; }
+    filt(y, KEEP[q], true); for (let i = 0; i < n; i++) pw += y[i] * y[i]; const k = pw > 0 ? Math.sqrt(ew / pw) : 0; for (let i = 0; i < n; i++) x[i] += y[i] * k; }
+  await wait();
+  crush(m, K.sample, true); for (let i = 0; i < n; i++) x[i] += m[i] * 0.5; out.R.set(x); const g = was - loudness(out); if (Number.isFinite(g)) out.gain(dB(clamp(g, -12, 12))); return out;
+}
+// ambience for the machines that keep everything as samples: the same bed out of sample memory. A copy
+async function storedBed(A, K, wait = () => {}) { const out = new Bus(A.n); out.L.set(A.L); out.R.set(A.R); if (K.sample) { const was = loudness(A); await wait(); crush(out.L, K.sample, true); await wait(); crush(out.R, K.sample, true); await wait(); const g = was - loudness(out); if (was > -80 && Number.isFinite(g)) out.gain(dB(clamp(g, -6, 6))); } return out; }
+
+return { MACHINES, machineOf, crush, stored, colour, colourSlowly, sampler, arrange, sounding, chipMusic, noiseBed, storedBed };
+})();
 const m18 = (() => {
 // mc-voice.js: how people talk in a memory card world. Never words, never a recording: either soft blips, one a syllable, tuned to the music, or a
 // babble, a made-up language spoken by a small throat worked out sample by sample. The text gives the syllables, their weight and the tune of the sentence.
@@ -3215,11 +3469,12 @@ function describe(S) {
 /* ---------- perform ---------- */
 const HIT = { X: 1, x: 0.75, o: 0.36 };
 // S from compose(); n: samples in the loop. wait(): let the page breathe between notes. only: play one part (tests)
-async function perform(S, n, { seed = 1, wait = () => {}, only = null } = {}) {
+// tap(event): do not play, only say what would be played (mc-machine.js arranges that for chips). via(name, midi, seconds, touch, r, make): another way to make each note and drum. clean: no 2001 grit at the end. verb: how much of the reverb
+async function perform(S, n, { seed = 1, wait = () => {}, only = null, tap = null, via = null, clean = false, verb = 1 } = {}) {
   const { M } = S, r = rng('band ' + S.name + seed), dry = new Bus(n), drums = new Bus(n), wet = new Bus(n), eko = new Bus(n), cache = new Map(), st = S.step * (n / SR) / S.len, swing = (s) => (Math.floor(s) % 2 ? (M.swing ?? 0) : 0);
   const sound = (kind, k, make) => { const id = kind + '|' + k; if (!cache.has(id)) cache.set(id, make()); return cache.get(id); };
   const place = (x, P, s, g, late = 0) => { const t = (s + swing(s)) * st + late + (r() - 0.5) * (P.play === 'beat' ? 0.004 : 0.011), v = g * dB(P.vol) * (0.92 + r() * 0.16); (P.play === 'beat' ? drums : dry).put(x, t, v, P.pan ?? 0); if (P.verb) wet.put(x, t, v * P.verb, (P.pan ?? 0) * 0.6); if (P.echo) eko.put(x, t, v * P.echo, 0); };
-  const note = (P, s, m, d, v, late) => { m += 12 * (P.oct ?? 0); const sec = Math.max(0.05, Math.round(d * st * 40) / 40), q = Math.max(1, Math.min(4, Math.round(v * 4))) / 4; const x = sound(P.in, `${m}|${sec}|${q}`, () => I[P.in](hz(m), sec, q, r)); place(x, P, s, (LEVEL[P.in] ?? 1) * (0.35 + 0.65 * v), late); };
+  const note = (P, s, m, d, v, late) => { m += 12 * (P.oct ?? 0); if (tap) { tap({ i: parts.indexOf(P), play: P.play, in: P.in, s, m, d, v }); return; } const sec = Math.max(0.05, Math.round(d * st * 40) / 40), q = Math.max(1, Math.min(4, Math.round(v * 4))) / 4; const x = sound(P.in, `${m}|${sec}|${q}`, () => (via ? via(P.in, m, sec, q, r, I[P.in]) : I[P.in](hz(m), sec, q, r))); place(x, P, s, (LEVEL[P.in] ?? 1) * (0.35 + 0.65 * v), late); };
   const parts = [...M.parts, { ...M.lead, play: 'lead' }, ...(M.lead.also ? [{ ...M.lead.also, play: 'lead' }] : [])];
   for (let pi = 0; pi < parts.length; pi++) {
     const P = parts[pi]; if (only != null && only !== pi) continue; const on = (sec) => !P.on || P.on === sec;
@@ -3233,16 +3488,17 @@ async function perform(S, n, { seed = 1, wait = () => {}, only = null } = {}) {
       if (what === 'a' && !c.scale.includes(((m % 12) + 12) % 12) && nx !== c) m = nx.low + (c.low > nx.low ? 1 : -1); note(P, g, m, Math.min(d, end - g), v); await wait();
       if (P.steps.length === 1 && c.n < S.steps) { const c2 = S.at(g + S.steps / 2); if (c2 !== c) note(P, g + S.steps / 2, c2.low, d / 2, v); }
     }
-    else if (P.play === 'beat') for (let b = 0; b < S.bars; b++) { const set = P.bars ? P.bars[(b + (seed === 1 ? 0 : 0)) % P.bars.length] : { ...P, ...(b % 2 ? P.alt : null), ...((b % 4 === 3 || b === S.bars - 1) && S.bars > 1 ? P.fill : null) }; for (const [k, pat] of Object.entries(set)) { if (!D[k]) continue; for (let s = 0; s < S.steps; s++) { const v = HIT[pat[s]]; if (!v) continue; const x = sound(k, (s * 7 + b) % 3 + '|' + v, () => D[k](r, v)); place(x, { ...P, pan: { hat: 0.22, open: 0.22, ride: -0.28, shaker: -0.35, rim: 0.2, conga: -0.3, tumba: -0.15, triangle: 0.4, block: 0.35, brush: -0.1 }[k] ?? 0 }, b * S.steps + s, v * (LEVEL[k] ?? 1)); } } await wait(); }
+    else if (P.play === 'beat') for (let b = 0; b < S.bars; b++) { const set = P.bars ? P.bars[(b + (seed === 1 ? 0 : 0)) % P.bars.length] : { ...P, ...(b % 2 ? P.alt : null), ...((b % 4 === 3 || b === S.bars - 1) && S.bars > 1 ? P.fill : null) }; for (const [k, pat] of Object.entries(set)) { if (!D[k]) continue; for (let s = 0; s < S.steps; s++) { const v = HIT[pat[s]]; if (!v) continue; if (tap) { tap({ play: 'beat', drum: k, s: b * S.steps + s, v }); continue; } const x = sound(k, (s * 7 + b) % 3 + '|' + v, () => (via ? via(k, null, 0, v, r, D[k]) : D[k](r, v))); place(x, { ...P, pan: { hat: 0.22, open: 0.22, ride: -0.28, shaker: -0.35, rim: 0.2, conga: -0.3, tumba: -0.15, triangle: 0.4, block: 0.35, brush: -0.1 }[k] ?? 0 }, b * S.steps + s, v * (LEVEL[k] ?? 1)); } } await wait(); }
   }
+  if (tap) return null;
   if (M.drums) { drums.drive(M.drums); drums.gain(0.62); } dry.add(drums); await wait(true);
   if (M.lead.echo || M.parts.some((p) => p.echo)) { const e = eko.echo(M.echo[0] * st, M.echo[1], 5); dry.add(e, 1.2); wet.add(e, 0.3); await wait(true); }
-  dry.add(reverb(wet, { ...M.verb, lo: 220 }), 0.8); await wait(true);
+  dry.add(reverb(wet, { ...M.verb, lo: 220 }), 0.8 * verb); await wait(true);
   if (M.hiss) { const h = filt(white(n, r), [['bp', 3200, 0.4]], true), h2 = h.slice().reverse(); for (let i = 0; i < n; i++) { dry.L[i] += h[i] * M.hiss; dry.R[i] += h2[i] * M.hiss; } }
   if (M.tape) dry.wobble(M.tape, 0.45, r); await wait(true);
   dry.filt([['hp', 32], ['pk', 300, 0.7, -1.2], ['hs', 4200, 0.7, M.air ?? 3.5]]); if (only != null) return dry;                    // one part, at its own level: for checking the balance
   const w = M.width ?? 0.8, a = (1 + w) / 2, c = (1 - w) / 2; for (let i = 0; i < n; i++) { const l = dry.L[i], q = dry.R[i]; dry.L[i] = l * a + q * c; dry.R[i] = q * a + l * c; }       // a little narrower: it has to survive a phone's one speaker
-  const g = dB((M.lufs ?? -17) - loudness(dry)); if (Number.isFinite(g)) dry.gain(g); dry.crunch(M.bits, M.top); return dry;
+  const g = dB((M.lufs ?? -17) - loudness(dry)); if (Number.isFinite(g)) dry.gain(g); if (!clean) dry.crunch(M.bits, M.top); return dry;
 }
 
 return { setLevels, INSTRUMENTS, noteName, MUSIC, fit, keyOf, compose, describe, perform };
@@ -3560,21 +3816,21 @@ function director(stage, { onClose, root = document.body } = {}) {
 
 return { FADES, written, clean, apply, people, place, put, lift, keepCast, onSaved, remember, restore, director, clamp01, PICKUPS };
 })();
-const m19 = (() => {
+const m20 = (() => {
 // mc-props.js: things to put in a place. Import everything from here: plants (mc-plants.js), town (mc-props-town.js), and below the
 // seaside and garden pieces and the shiny things of the year 2000.
 //   import { palm, fountain, house, savePoint, palms, PROPS } from './lib/mc-props.js';   s.add(palm({ seed: 3, at: [4, 0, -2] }));
 // Every prop is name(opts) => object, stands on y = 0, in metres, faces +z. All take at, rot, scale, name, color, seed, and snow: 0..1.
 // Hung things (awning, ivy, neonSign, vines) have their back at z = 0. Parts that move already know how: s.add() runs them.
 const { THREE, mat, rng, lerp, clamp01, tex, TAU, PI, v3, range, pick, need, mixHex, art, skin, text, rr, grad, bx, beam, turn, cyl, ball, ring, soup, loft, loftGeo, prism, round, put, box, tube, shape, leaf, Cards, make, many, part, glowOnly, chromeMat, windowTex, doorway, puff, ruled, hang, live, lampFor, cycle, spot, wrapUp } = m8;
-const { potShape, PLANTS } = m20;
-const { TOWN } = m21;
-const { HOME } = m22;
+const { potShape, PLANTS } = m21;
+const { TOWN } = m22;
+const { HOME } = m23;
 const { toCreasedNormals } = x1;
 const { stairs } = m9;
-const _from_m20 = m20;
 const _from_m21 = m21;
 const _from_m22 = m22;
+const _from_m23 = m23;
 const _from_m8 = m8;
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), CREAM = '#e6d8b8', IRON = '#3b3f46', WHITE = '#f2f1ea', CHROME = '#dfe8ee';
@@ -3804,14 +4060,14 @@ function farHills(o = {}) { const { kind = 'round', seed = 1, snow = 0, layers =
 const r_ = (fn, size, opts) => ({ fn, group: 'resort', size, opts }), y_ = (fn, size, opts) => ({ fn, group: 'y2k', size, opts }), n_ = (fn, size, opts) => ({ fn, group: 'snow', size, opts });
 const PROPS = { ...PLANTS,
   balustrade: r_(balustrade, [4, 1.5, 0.5], 'len, h, posts; along x'), fountain: r_(fountain, [4.2, 2.8, 4.2], 'r, tiers'), pot: r_(pot, [0.7, 1, 0.7], "kind: 'pot' | 'urn' | 'amphora' | 'bowl'"), awning: r_(awning, [3, 2.8, 1.3], 'w, d, y, drop, color, color2; on a wall at z = 0'), parasol: r_(parasol, [3, 2.6, 3], 'r, h, color, color2'), cafeTable: r_(cafeTable, [2.9, 2.6, 2.9], 'chairs, parasol, color, color2, metal'), sunLounger: r_(sunLounger, [0.8, 1, 2], 'color, color2, towel'),
-  rowingBoat: r_(rowingBoat, [1.4, 0.8, 3.3], 'len, title, color, color2, rock; y = water level'), jetty: r_(jetty, [2, 1.2, 6], 'len, w, h, deep; along z'), rubberDuck: r_(rubberDuck, [0.5, 0.5, 0.6], 'size, bob'), beachBall: r_(beachBall, [0.9, 1, 0.9], 'r, colors, roll'), swimRing: r_(swimRing, [1.1, 0.3, 1.1], 'r, colors'), poolLadder: r_(poolLadder, [0.6, 2, 0.6], 'h; edge at y = 0, steps go down on +z'), waterSlide: r_(waterSlide, [5, 4.6, 11], 'points: [[x, y, z]], r, color, color2, tower, supports'), divingBoard: r_(divingBoard, [0.8, 1.9, 3.5], 'h; over +z'),
+  rowingBoat: r_(rowingBoat, [1.4, 0.8, 3.3], 'len, title, color, color2, rock; y = water level'), jetty: r_(jetty, [2, 1.2, 6], 'len, w, h, deep; along z'), rubberDuck: r_(rubberDuck, [0.5, 0.5, 0.6], 'size, bob'), beachBall: r_(beachBall, [0.6, 0.6, 0.6], 'r, colors, roll'), swimRing: r_(swimRing, [1.1, 0.3, 1.1], 'r, colors'), poolLadder: r_(poolLadder, [0.6, 2, 0.6], 'h; edge at y = 0, steps go down on +z'), waterSlide: r_(waterSlide, [5, 4.6, 11], 'points: [[x, y, z]], r, color, color2, tower, supports'), divingBoard: r_(divingBoard, [0.8, 1.9, 3.5], 'h; over +z'),
   lighthouse: r_(lighthouse, [4.4, 12.5, 4.4], 'h, color, color2, bands, turn: seconds'), archBridge: r_(archBridge, [8.6, 2.6, 3], 'len, w, h, wall; along x'), stoneSteps: r_(stoneSteps, [3.2, 1.9, 3.3], 'w, h, d, n, walls; climbs to -z'), well: r_(well, [2.1, 2.7, 1.7], 'roof'), sundial: r_(sundial, [0.8, 1.2, 0.8], ''), statue: r_(statue, [1, 2.8, 1], "kind: 'lady' | 'cat' | 'dolphin'; plinth"), windmill: r_(windmill, [5.4, 7, 4], 'h, sail, trim, turn: seconds'),
   ...TOWN, ...HOME,
   snowGround: n_(snowGround, [60, 1, 40], 'size: [w, d], hills: metres | (x, z) => y, flat, prints: [[x, z], ...]; prop.heightAt(x, z)'), snowman: n_(snowman, [1.15, 1.4, 0.7], "h, balls: 2 | 3, hat: 'bucket' | 'top' | 'none', scarf, color"), icicles: n_(icicles, [3, 0.4, 0.1], 'len, drop, n; hangs down from its place'), farHills: n_(farHills, [240, 44, 60], "kind: 'round' | 'mountain', w, h, layers, snow: 0..1; 60 to 150 m away"),
   chromeBlob: y_(chromeBlob, [1.8, 2.3, 1.8], "kind: 'blob' | 'rings' | 'knot' | 'drop' | 'star'; r, plinth"), capsule: y_(capsule, [1.9, 2.6, 1.9], 'label, h, r'), atrium: y_(atrium, [16.4, 6.6, 16.4], 'r, h, ribs, rows, door'), bubbleChair: y_(bubbleChair, [1.3, 2.4, 1.6], 'color'), orbs: y_(orbs, [4, 3, 3], 'n, size: [w, h, d], colors, r'), crt: y_(crt, [0.9, 1.2, 0.7], 'screen: texture | draw(g, w, h, t, stage); stand'), boombox: y_(boombox, [0.72, 0.6, 0.22], 'beat'), handheld: y_(handheld, [0.09, 0.13, 0.03], 'screen as crt'), discCase: y_(discCase, [0.135, 0.19, 0.02], 'title, cover: texture | draw(g, w, h)'),
   savePoint: y_(savePoint, [1.9, 1.9, 1.9], 'color, color2, stage (lights the floor)'), collectible: y_(collectible, [0.6, 0.9, 0.6], "kind: 'coin' | 'star' | 'key' | 'gem' | 'heart' | 'ring'; size, y, spin"), chest: y_(chest, [1, 0.8, 0.7], 'open: 0..1; prop.open(k) moves the lid'), warpPad: y_(warpPad, [2.2, 2, 2.2], 'color, color2, r, stage') };
 
-return { ...m20, ...m21, ...m22, many: m8.many, snowCap: m8.snowCap, pour, balustrade, fountain, pot, awning, parasol, cafeTable, sunLounger, rowingBoat, jetty, rubberDuck, beachBall, swimRing, poolLadder, waterSlide, divingBoard, lighthouse, archBridge, stoneSteps, well, sundial, statue, windmill, chromeBlob, capsule, atrium, bubbleChair, orbs, crt, boombox, handheld, discCase, savePoint, collectible, chest, warpPad, snowGround, snowman, icicles, farHills, PROPS };
+return { ...m21, ...m22, ...m23, many: m8.many, snowCap: m8.snowCap, pour, balustrade, fountain, pot, awning, parasol, cafeTable, sunLounger, rowingBoat, jetty, rubberDuck, beachBall, swimRing, poolLadder, waterSlide, divingBoard, lighthouse, archBridge, stoneSteps, well, sundial, statue, windmill, chromeBlob, capsule, atrium, bubbleChair, orbs, crt, boombox, handheld, discCase, savePoint, collectible, chest, warpPad, snowGround, snowman, icicles, farHills, PROPS };
 })();
 const m16 = (() => {
 // mc-sound.js: everything a memory card world sounds like, made from arithmetic (mc-synth.js), a band (mc-music.js) and a small throat (mc-voice.js).
@@ -3826,6 +4082,7 @@ const m16 = (() => {
 const { SR, TAU, dB, rng, white, filt, sweep, osc, modes, envelope, curve, Bus, Clip, reverb, loudness, limit, wav } = m1;
 const { MUSIC, compose, perform, describe, keyOf } = m17;
 const { speak, charTimes, VOICES, STYLES } = m18;
+const { MACHINES, machineOf, colour, colourSlowly, stored, sampler, chipMusic, noiseBed, storedBed } = m19;
 
 
 /* ---------- spaces: the air a sound hangs in. An ambience brings its own, and cues and footsteps share it ---------- */
@@ -4004,31 +4261,44 @@ function breather(ms = 10) { let last = performance.now(); const ch = typeof Mes
 function gate(n, { from = 0, to = Infinity, fade = 1 }) { const len = n / SR; if (from <= 0 && to >= len) return null; const o = new Float32Array(n), f = Math.max(0.01, fade); for (let i = 0; i < n; i++) { const t = i / SR; o[i] = Math.max(0, Math.min(1, (t - from) / f, (Math.min(to, len) - t) / f)); } return o; }
 
 /* ---------- the sound of one stage ---------- */
-function sound(stage, { space = null, auto = true, seed = 1 } = {}) {
+function sound(stage, { space = null, auto = true, seed = 1, machine = undefined } = {}) {
   const amb = [], cues = [], lines = [], off = []; let tune = null, version = 0, volume = 1, muted = false, live = null, wanted = false, turn = 0; const cache = new Map(), shots = new Map(), listen = [];
   const len = () => stage.duration, touch = () => { version++; listen.forEach((f) => f()); return api; }, room = () => SPACES[space ?? (amb[0] ? AMBIENCES[amb[0].name].space : 'room')];
   const score = (natural) => (tune ? compose(tune.name, { len: len(), key: tune.key, tempo: tune.tempo, seed: tune.seed, natural }) : null), major = () => (tune ? score(false).major : 0), shift = () => 2 ** (((major() + 5) % 12 - 5) / 12);
+  // which machine's sound: what was set in code (sound.machine = ...), else ?machine= in the address, else sound(s, { machine }), else settings.sound.machine, else the picture's console.
+  // false or 'off': none. A console this file does not know sounds as it always did ('' here)
+  let forced; const query = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('machine') : null, asked = () => (forced !== undefined ? forced : query ?? machine ?? stage.options?.sound?.machine);
+  const isOff = (w) => w === false || w === 'off' || w === 'false' || w === '0', mkey = () => { let w = asked(); if (isOff(w)) return ''; if (w == null || w === true || w === 'auto' || w === 'true') w = stage.options?.console; return machineOf(w) ? w : ''; };
   const keep = (k, make, max) => { if (!cache.has(k)) { cache.set(k, make()); const old = [...cache.keys()].filter((q) => q[0] === k[0]); if (old.length > max) cache.delete(old[0]); cache.get(k).catch(() => cache.delete(k)); } return cache.get(k); };
 
   // the part that never stops: ambience and music, each kept apart so that a voice can push them back. natural: a longer cut for walking around in
-  const beds = (natural) => keep(`B${natural}|${natural ? 0 : len()}|${JSON.stringify([amb, tune])}`, async () => {
+  const airs = (natural) => keep(`A${natural}|${natural ? 0 : len()}|${JSON.stringify([amb, tune])}`, async () => {
     const wait = breather(), S = score(natural), n = Math.round((natural ? S?.len ?? 32 : len()) * SR), A = new Bus(n), solo = tune ? 0 : 7;
     for (const [i, a] of amb.entries()) {
       const M = AMBIENCES[a.name], b = new Bed(n, rng(a.name + i + seed)); M.make(b, a); await wait(); const w = SPACES[M.space]; b.bus.add(reverb(b.wet, { ...w }), 0.7); await wait(); b.bus.filt([['hp', 40], ['ls', 190, 0.7, -5]]);
       const g = dB(-27 + solo + (M.lv ?? 0) - loudness(b.bus)) * a.gain; A.add(b.bus, Number.isFinite(g) ? g : 0, natural ? null : gate(n, a)); await wait();
     }
-    let M = null; if (S) { M = await perform(S, n, { seed: tune.seed ?? 1, wait }); M.gain(tune.gain); const e = natural ? null : gate(n, tune); if (e) { const x = new Bus(n); x.add(M, 1, e); M = x; } } return { n, amb: A, music: M };
+    return { n, S, amb: A };
   }, natural ? 1 : 2);
-  const film = () => keep(`F${version}|${len()}|${stage.cuts?.length}`, async () => {
-    const { n, amb: A, music: M } = await beds(false), wait = breather(), out = new Bus(n), dry = new Bus(n), wet = new Bus(n), R = room(), k = shift();
+  // mk: the machine (mc-machine.js). One with its own band or its own sample memory gets its own beds; the others share the plain ones
+  const beds = (natural, mk = '') => { const K = machineOf(mk), own = K?.music || K?.sample ? mk : ''; return keep(`B${own}|${natural}|${natural ? 0 : len()}|${JSON.stringify([amb, tune])}`, async () => {
+    const { n, S, amb: A0 } = await airs(natural), wait = breather(), A = !own ? A0 : K.music === 'chip' ? await noiseBed(A0, K, wait) : K.sample ? await storedBed(A0, K, wait) : A0; await wait();
+    let M = null; if (S) { const P = { seed: tune.seed ?? 1, wait };
+      if (!own || !K.music) M = await perform(S, n, P); else if (K.music === 'chip') { const E = []; await perform(S, n, { ...P, tap: (e) => E.push(e) }); M = await chipMusic(S, E, n, K, wait); } else M = await perform(S, n, { ...P, clean: true, ...(K.music === 'samples' && { via: sampler(K), verb: K.verb ?? 1 }) });
+      if (own && K.echo) { M.add(M.echo(K.echo[0], K.echo[1], K.echo[2]), K.echo[3]); await wait(); }
+      M.gain(tune.gain); const e = natural ? null : gate(n, tune); if (e) { const x = new Bus(n); x.add(M, 1, e); M = x; } } return { n, amb: A, music: M };
+  }, 3); };
+  const film = (mk = mkey()) => keep(`F${version}|${len()}|${stage.cuts?.length}|${mk}`, async () => {
+    const K = machineOf(mk), { n, amb: A, music: M } = await beds(false, mk), wait = breather(), out = new Bus(n), dry = new Bus(n), wet = new Bus(n), R = room(), k = shift();
     const duck = lines.length ? new Float32Array(n).fill(1) : null; if (duck) for (const q of lines) { const a = q.at - 0.18, b = q.at + q.seconds + 0.45; for (let i = Math.floor(a * SR); i < b * SR; i++) { const t = i / SR, v = 1 - 0.52 * Math.max(0, Math.min(1, (t - a) / 0.18, (b - t) / 0.45)), j = ((i % n) + n) % n; if (v < duck[j]) duck[j] = v; } }
     const half = duck && duck.map((v) => 0.4 + 0.6 * v); out.add(A, 1, half); if (M) out.add(M, 1, duck); await wait();
-    for (const [i, q] of cues.entries()) { const D = CUES[q.name]; let x = cueSound(q.name, i, q.pitch * (D.tuned ? k : 1), q.seconds); if (q.flip && Array.isArray(x)) x = [x[1], x[0]]; dry.put(x, q.at, q.gain, q.pan); wet.put(x, q.at, q.gain * R.wet * (D.wet ?? 1), q.pan * 0.6); await wait(); }
-    for (const q of lines) { const x = voiceOf(q); dry.put(x, q.at, q.gain, q.pan); wet.put(x, q.at, q.gain * R.wet * 0.7, q.pan * 0.6); await wait(); }
-    if (cues.length || lines.length) { out.add(dry); out.add(reverb(wet, R)); await wait(); }
+    for (const [i, q] of cues.entries()) { const D = CUES[q.name]; let x = stored(cueSound(q.name, i, q.pitch * (D.tuned ? k : 1), q.seconds), K); if (q.flip && Array.isArray(x)) x = [x[1], x[0]]; dry.put(x, q.at, q.gain, q.pan); wet.put(x, q.at, q.gain * R.wet * (D.wet ?? 1), q.pan * 0.6); await wait(); }
+    for (const q of lines) { const x = stored(voiceOf(q), K); dry.put(x, q.at, q.gain, q.pan); wet.put(x, q.at, q.gain * R.wet * 0.7, q.pan * 0.6); await wait(); }
+    if (cues.length || lines.length) { out.add(dry); if (!K?.dry) out.add(reverb(wet, R)); await wait(); }
+    await colourSlowly(out, K, wait);                                                       // the machine's output and speaker. Nothing at all for a console with no sound of its own
     return toBuffer(limit(out, 0.8));
-  }, 1);
-  const roam = () => keep(`P${JSON.stringify([amb, tune])}`, async () => { const { n, amb: A, music: M } = await beds(true), out = new Bus(n).add(A); if (M) out.add(M); return toBuffer(limit(out, 0.8)); }, 1);
+  }, 3);
+  const roam = (mk = mkey()) => keep(`P${mk}|${JSON.stringify([amb, tune])}`, async () => { const { n, amb: A, music: M } = await beds(true, mk), out = new Bus(n).add(A); if (M) out.add(M); await colourSlowly(out, machineOf(mk), breather()); return toBuffer(limit(out, 0.8)); }, 2);
   const voiceOf = (q) => { const x = speak(q.text, q.seconds, { voice: q.voice, style: q.style, pitch: q.pitch, times: q.times, tonic: major() }), g = dB((q.style === 'blip' || q.style === 'chime' || q.style === 'robot' ? -18.5 : -16.5) - loudness(x, { win: 0.1, most: true })); for (let i = 0; i < x.length; i++) x[i] *= g; return x; };
   const toBuffer = (b) => { const o = new AudioBuffer({ numberOfChannels: 2, length: b.n, sampleRate: SR }); o.copyToChannel(b.L, 0); o.copyToChannel(b.R, 1); return o; };
 
@@ -4039,13 +4309,16 @@ function sound(stage, { space = null, auto = true, seed = 1 } = {}) {
   async function follow() {
     if (!wanted) return; requestAnimationFrame(follow); if (live.busy) return;
     if (!stage.playing || document.hidden) { hush(0.08); return; }
-    const play = stage.mode === 'play', id = play ? 'P' + version : 'F' + version + '|' + len(); if (!amb.length && !tune && (play || (!cues.length && !lines.length))) { hush(0.3); return; }
+    const mk = mkey(), play = stage.mode === 'play', base = play ? 'P' + version : 'F' + version + '|' + len(), id = base + '|' + mk; if (!amb.length && !tune && (play || (!cues.length && !lines.length))) { hush(0.3); return; }
     const L = len(), pos = ((stage.t % L) + L) % L, s = live.src; if (s && s.id === id) { if (play) return; const at = (s.off + live.ac.currentTime - s.t0) % L, d = Math.abs(at - pos); if (Math.min(d, L - d) < 0.2) return; }
-    live.busy = true; try { const buf = await (play ? roam() : film()); if (!wanted) return; const slow = s && s.id !== id ? 0.7 : 0.05; hush(slow); const node = live.ac.createBufferSource(), g = live.ac.createGain(), t = live.ac.currentTime, off = play ? 0 : ((stage.t % L) + L) % L; node.buffer = buf; node.loop = true; g.gain.value = 0; node.connect(g).connect(live.bed); node.start(t, off); live.src = { node, g, id, t0: t, off }; ramp(g.gain, 1, slow); } catch (e) { console.error(e); wanted = false; } finally { live.busy = false; }
+    live.busy = true; try { const buf = await (play ? roam(mk) : film(mk)); if (!wanted) return;
+      // only the machine changed: the new sound comes in under the old one at the very same place, so the music never doubles or jumps. (If the picture fell far behind while this was made, go to the picture at once instead: one small skip, not two)
+      const t = live.ac.currentTime, now = ((stage.t % L) + L) % L, old = s && s === live.src && s.id !== id && s.base === base && s.node.buffer.length === buf.length ? (s.off + t - s.t0) % buf.duration : null, far = old != null && !play && Math.min(Math.abs(old - now), L - Math.abs(old - now)) > 0.2, same = old != null && !far;
+      const slow = same ? 0.35 : far ? 0.08 : s && s.id !== id ? 0.7 : 0.05, node = live.ac.createBufferSource(), g = live.ac.createGain(), off = same ? old : play ? 0 : now; hush(slow); node.buffer = buf; node.loop = true; g.gain.value = 0; node.connect(g).connect(live.bed); node.start(t, off); live.src = { node, g, id, base, t0: t, off }; ramp(g.gain, 1, slow); } catch (e) { console.error(e); wanted = false; } finally { live.busy = false; }
   }
   const shoot = (x, { gain = 1, pan = 0 } = {}) => { const a = open(); if (a.ac.state === 'suspended') a.ac.resume(); const s = a.ac.createBufferSource(), g = a.ac.createGain(), p = a.ac.createStereoPanner(); s.buffer = x; g.gain.value = gain; p.pan.value = Math.max(-1, Math.min(1, pan)); s.connect(g).connect(p).connect(a.out); s.start(); return s; };
   // a sound with the room already on it
-  const placed = (x, wetness) => { const R = room(), st = Array.isArray(x) ? x : [x, x], b = new Bus(st[0].length + Math.round(R.rt * SR)); b.put(x, 0, 1, 0, false); const w = new Bus(b.n).add(b); b.add(reverb(w, { ...R, ring: false }), R.wet * wetness); return toBuffer(limit(b, 0.8)); };
+  const placed = (x, wetness) => { const K = machineOf(mkey()), R = room(); x = stored(x, K); const st = Array.isArray(x) ? x : [x, x], b = new Bus(st[0].length + Math.round((R.rt + (K?.room?.rt ?? 0) / 2) * SR)); b.put(x, 0, 1, 0, false); if (!K?.dry) { const w = new Bus(b.n).add(b); b.add(reverb(w, { ...R, ring: false }), R.wet * wetness); } colour(b, K, { ring: false, short: true }); return toBuffer(limit(b, 0.8)); };
   const num = (v, what) => { if (typeof v === 'string' && stage.story?.when) v = stage.story.when(v); if (!Number.isFinite(v)) throw new Error(`memory card: ${what} needs a number of seconds, not ${JSON.stringify(v)}`); return v; };
 
   // when a person's feet come down, read from their pose through the whole film: a foot that was swinging and now stands still. After who.act() and stage.film()
@@ -4066,8 +4339,8 @@ function sound(stage, { space = null, auto = true, seed = 1 } = {}) {
     voice(at, seconds, text, o = {}) { const q = { voice: 'girl', style: 'blip', pitch: 1, gain: 1, pan: 0, ...o, at: num(at, 'voice(at, seconds, text)'), seconds: num(seconds, 'voice(at, seconds, text)'), text: String(text) }; if (typeof q.voice === 'string') need(VOICES, q.voice, 'voice'); if (!STYLES.includes(q.style)) throw new Error(`memory card: no voice style "${q.style}". There are: ${STYLES.join(', ')}`); lines.push(q); return touch(); },
     // train({ arrive, leave }): the sounds of train({ stop }), given the same object: it brakes from the start of the film, its doors open and shut, it goes. from: 1 if it comes from the right of the picture
     train({ arrive, leave, from = -1, gain = 1 } = {}) {
-      const D = len(); if (!(arrive > 0.5 && leave >= arrive + 2 && leave <= D)) throw new Error(`memory card: sound train({ arrive, leave }) needs the same seconds as the train's stop: arrive after 0.5, leave at least 2 later and inside the film (${D} s)`);
-      const o = { gain, pan: 0, pitch: 1, flip: from > 0 }; cues.push({ ...o, at: 0, name: 'train-stop', seconds: arrive }, { ...o, at: arrive + 0.38, name: 'train-doors' }, { ...o, at: leave - 1.32, name: 'train-doors' }); if (D - leave > 0.8) cues.push({ ...o, at: leave, name: 'train-leave', seconds: D - leave }); return touch();
+      const D = len(); if (!(arrive >= 0 && leave >= arrive + 2 && leave <= D)) throw new Error(`memory card: sound train({ arrive, leave }) needs the same seconds as the train's stop: arrive 0 or later, leave at least 2 later and inside the film (${D} s)`);
+      const o = { gain, pan: 0, pitch: 1, flip: from > 0 }; if (arrive > 0.5) cues.push({ ...o, at: 0, name: 'train-stop', seconds: arrive }); cues.push({ ...o, at: arrive + 0.38, name: 'train-doors' }, { ...o, at: leave - 1.32, name: 'train-doors' }); if (D - leave > 0.8) cues.push({ ...o, at: leave, name: 'train-leave', seconds: D - leave }); return touch();
     },
     // steps(who | [seconds, ...] | { from, to, every 0.5 }, surface, { gain, pan, pitch }): left, right, left, never twice the same. who: a person from mc-cast, heard whenever a foot comes down
     steps(times, surface = 'tile', o = {}) { if (!SURFACES.includes(surface)) throw new Error(`memory card: no surface "${surface}". There are: ${SURFACES.join(', ')}`); const T = Array.isArray(times) ? times : times?.isObject3D ? footfalls(times) : Array.from({ length: Math.max(0, Math.floor((num(times.to, 'steps({ from, to, every })') - (times.from ?? 0)) / (times.every ?? 0.5) + 1e-6) + 1) }, (_, i) => (times.from ?? 0) + i * (times.every ?? 0.5)), r = rng('steps' + cues.length); T.forEach((t, i) => cues.push({ at: num(t, 'steps'), name: 'step-' + surface, pan: (o.pan ?? 0) + (i % 2 ? 0.08 : -0.08), pitch: (o.pitch ?? 1) * (0.94 + r() * 0.12) * (i % 2 ? 1.03 : 1), gain: (o.gain ?? 1) * (0.82 + r() * 0.3) })); return touch(); },
@@ -4090,8 +4363,12 @@ function sound(stage, { space = null, auto = true, seed = 1 } = {}) {
     get position() { const s = live?.src; return s ? (s.off + live.ac.currentTime - s.t0) % s.node.buffer.duration : null; },
     get active() { return !!(amb.length || cues.length || lines.length || tune); }, get names() { return { ambience: Object.keys(AMBIENCES), music: Object.keys(MUSIC), cues: Object.keys(CUES), voices: Object.keys(VOICES), styles: STYLES, surfaces: SURFACES }; }, get plan() { return { ambience: amb, music: tune, cues, voices: lines }; },
     onChange(f) { listen.push(f); return api; },
+    // machine: whose sound this is. Left alone it follows the picture's console: 8bit and handheld play the score on chip channels, 16bit from short samples with an echo, ps1 and n64 darker,
+    // and pixel, ps2, cube and dream are untouched. Set false for none of that, a name for that one whatever the picture, true to follow the console (even in a scene that asked for none), null for what the scene asked. It changes while the sound plays.
+    // Reading it gives false when it is off, else the name in force ('clean' when the console has no sound of its own). machines: the names there are
+    set machine(v) { forced = v == null ? undefined : v === true || v === 'auto' ? true : isOff(v) ? false : String(v); listen.forEach((f) => f()); }, get machine() { return isOff(asked()) ? false : mkey() || 'clean'; }, get machines() { return Object.keys(MACHINES); },
     // live(name, { gain, pan, pitch }): now. Four takes of each, in turn, in the scene's own room and the music's key
-    live(name, { pitch = 1, ...o } = {}) { const D = need(CUES, name, 'cue'), k = pitch * (D.tuned ? shift() : 1), id = `${name}|${k.toFixed(3)}|${turn++ % 4}|${room().rt}`; if (!shots.has(id)) { if (shots.size > 160) shots.clear(); shots.set(id, placed(cueSound(name, turn, k), D.wet ?? 1)); } return shoot(shots.get(id), o); },
+    live(name, { pitch = 1, ...o } = {}) { const D = need(CUES, name, 'cue'), k = pitch * (D.tuned ? shift() : 1), id = `${name}|${k.toFixed(3)}|${turn++ % 4}|${room().rt}|${mkey()}`; if (!shots.has(id)) { if (shots.size > 160) shots.clear(); shots.set(id, placed(cueSound(name, turn, k), D.wet ?? 1)); } return shoot(shots.get(id), o); },
     // talk(text, { seconds, ... as voice() }): a line spoken now, for dialogue boxes in play mode. The band steps back. Returns { seconds, stop() }
     talk(text, { seconds = Math.max(0.4, [...text].length * 0.045), ...o } = {}) { const q = { voice: 'girl', style: 'blip', pitch: 1, gain: 1, pan: 0, ...o, seconds, text }, s = shoot(placed(voiceOf(q), 0.7), q); api.duck(seconds); return { seconds, stop: () => { try { s.stop(); } catch { /* it had finished */ } api.duck(0); } }; },
     // duck(seconds, to 0.48): turn music and ambience down for a while, live
@@ -4341,16 +4618,21 @@ function actor(who, rig, opts) {
   who.userData.moves = true; who.userData.actor = true; who.userData.solid = false; who.talking = 0; who.rig = rig; who.driven = null; who.position.copy(home.p); who.rotation.y = home.h; who.scale.setScalar(k);
 
   const headOf = (face, p) => (typeof face === 'number' ? face : face == null ? null : Math.atan2(vec(aimAt(face, 0)).x - p.x, vec(aimAt(face, 0)).z - p.z));
-  function aimAt(q, t, stage) { if (q == null) return null; if (Array.isArray(q) || q.isVector3) return vec(q); if (typeof q === 'function') return vec(q(t)); if (q === 'camera') { if (!stage) return V(0, 1.5, 9); if (stage.mode !== 'play') stage.aim(t); return stage.camera.position.clone(); } if (q.whereAt) { const w = stage?.mode === 'play' ? { p: q.position } : q.whereAt(t); return w.p.clone().add(V(0, q.rig?.eye ?? 0.3, 0)); } if (q.isObject3D) return q.getWorldPosition(V()); throw new Error('memory card: look at a point [x, y, z], an object, another character or "camera"'); }
+  function aimAt(q, t, stage) { if (q == null) return null; if (Array.isArray(q) || q.isVector3) return vec(q); if (typeof q === 'function') return vec(q(t)); if (q === 'camera') { if (!stage) return V(0, 1.5, 9); if (stage.mode !== 'play') stage.aim(t); return stage.camera.position.clone(); } if (q.whereAt) { const w = stage?.mode === 'play' ? { p: q.position } : q.whereAt(t, stage ?? undefined); return w.p.clone().add(V(0, q.rig?.eye ?? 0.3, 0)); } if (q.isObject3D) return q.getWorldPosition(V()); throw new Error('memory card: look at a point [x, y, z], an object, another character or "camera"'); }
   const gaitOf = (name, v) => { const g = rig.gaits[name], sp = v ?? g.speed * k; return { ...g, v: sp, S: g.stride * k * clamp((sp / (g.speed * k)) ** 0.5, 0.6, 1.6) }; };
   const travel = (D, v, wait, by) => { let r = Math.min(0.4, D / v); if (by) { r = Math.min(0.4, by * 0.3); v = D / Math.max(0.1, by - r); } const T = D / v + r; return { T: T + wait, v, at: (u) => { u -= wait; if (u <= 0) return 0; if (u >= T) return D; if (u < r) return v * u * u / (2 * r); if (u > T - r) return D - v * (T - u) ** 2 / (2 * r); return v * (u - r / 2); }, v0: (u) => { u -= wait; return u <= 0 || u >= T ? 0 : v * Math.min(1, u / r, (T - u) / r); } }; };
 
   /* act([{ at, do, ... }]): see CASTING.acts. `to` moves, `face` turns (radians, or a point to face), `at3` is what a look, point or reach is aimed at */
+  // moving about on something that moves: the way is worked out in that thing's own space (local), and aboard() carries it along
+  const ridden = (e, B, t1, walks) => { const S = segs.at(-1), same = S?.o.on === e.on, p0 = same ? (S.local ? S.p1 : vec(S.o.to ?? [0, 0, 0])) : null, h0 = same ? (S.local ? S.h1 : typeof S.o.face === 'number' ? S.o.face : 0) : null, faced = (h) => (typeof e.face === 'number' ? h + wrapA(e.face - h) : h);
+    const stay = (B, t0, p0, p1, h0, h1) => segs.push({ do: B === rig.base[e.do] ? e.do : e.then ?? 'idle', B, o: { ...e, to: null }, local: true, t0, t1, p0, p1, h0, h1, turn: 0.35 + Math.abs(h1 - h0) * 0.3, cut: !!e.cut && t0 === e.at }); if (!walks) { stay(B, e.at, e.cut && e.to ? vec(e.to) : p0, e.to ? vec(e.to) : p0, h0, faced(h0)); return; }
+    if (!e.to && !e.path) throw new Error(`memory card: "${e.do}" needs to: [x, y, z], or several points`); const a = e.from ? vec(e.from) : p0, q = Array.isArray((e.to ?? e.path)[0]) ? (e.to ?? e.path) : [e.to], pts = a ? [a, ...q] : q; if (pts.length < 2) throw new Error(`memory card: "${e.do}" with on: starts where? Put them on it first ({ at, do: 'idle', on, to }), or give from: a place on it`);
+    const w = way(pts), G = gaitOf(B.gait, e.speed), tr = travel(w.len, G.v, 0, e.by && e.by - e.at), H = e.from || h0 == null ? w.head(0) : h0, s = { do: e.do, B, o: { ...e, to: null }, local: true, t0: e.at, t1: Math.min(t1, e.at + tr.T), way: w, tr, G: { ...G, v: tr.v, S: w.len / Math.max(0.5, Math.round(2 * w.len / G.S) / 2) }, h0: H, hEnd: w.head(w.len), turn: 0.3 + 0.12 * Math.abs(wrapA(w.head(0) - H)), cut: !!(e.cut || e.from || !same) }, E = placeIn(s, s.t1); s.p1 = E.p; s.h1 = E.h; segs.push(s); if (s.t1 < t1 - 0.02) stay(rig.base[e.then ?? 'idle'], s.t1, E.p, E.p, E.h, faced(E.h)); };
   who.act = (list) => {
-    lap = null; segs = []; overs = []; looks = []; moods = []; cuts = []; const L = [...list].map((e, i) => { if (typeof e.at !== 'number') throw new Error(`memory card: act entry ${i + 1} (${e.do}) needs at: seconds`); if (!e.do && e.mood) e = { ...e, do: 'mood' }; const n = e.do; if (!rig.base[n] && !rig.over[n] && !['look', 'mood', 'turn'].includes(n)) throw new Error(`memory card: ${opts.name ?? opts.kind ?? 'this character'} cannot "${n}". Choose from: ${known()}`); if (e.mood) pick(MOODS, e.mood, 'mood'); rig.base[n]?.check?.(e); return e; }).sort((a, b) => a.at - b.at);
+    lap = null; segs = []; overs = []; looks = []; moods = []; cuts = []; const L = [...list].map((e, i) => { if (typeof e.at !== 'number') throw new Error(`memory card: act entry ${i + 1} (${e.do}) needs at: seconds`); if (!e.do && e.mood) e = { ...e, do: 'mood' }; const n = e.do; if (!rig.base[n] && !rig.over[n] && !['look', 'mood', 'turn'].includes(n)) throw new Error(`memory card: ${opts.name ?? opts.kind ?? 'this character'} cannot "${n}". Choose from: ${known()}`); if (e.mood) pick(MOODS, e.mood, 'mood'); rig.base[n]?.check?.(e); if (e.then != null && (!rig.base[e.then] || (rig.base[e.then].gait && !rig.base[e.then].still))) throw new Error(`memory card: ${opts.name ?? opts.kind ?? 'this character'}: then: "${e.then}" after "${n}" cannot be. ${rig.over[e.then] ? `"${e.then}" happens once, on top of something else, so give it an entry of its own: { at: seconds, do: '${e.then}' }` : `then takes something to stay in: ${Object.keys(rig.base).filter((q) => !rig.base[q].gait || rig.base[q].still).join(', ')}`}`); return e; }).sort((a, b) => a.at - b.at);
     const moves = L.filter((e) => rig.base[e.do] || e.do === 'turn'); let cur = { p: home.p.clone(), h: home.h }, last = 'idle';
     if (!moves.length || moves[0].at > 0) moves.unshift({ at: 0, do: 'idle' });
-    moves.forEach((e, i) => { const until = moves[i + 1]?.at ?? 1e9, B = e.do === 'turn' ? { ...rig.base[last] } : rig.base[e.do], cut = !!(e.cut || e.from); let t0 = e.at; if (e.from) cur = { ...cur, p: vec(e.from) };
+    moves.forEach((e, i) => { const until = moves[i + 1]?.at ?? 1e9, B = e.do === 'turn' ? { ...rig.base[last] } : rig.base[e.do], cut = !!(e.cut || e.from); let t0 = e.at; const walks = e.on && B.gait && !B.still && e.do !== 'turn'; if (walks || (e.on && segs.at(-1)?.local && segs.at(-1).o.on === e.on)) { ridden(e, B, until, walks); last = walks ? e.then ?? 'idle' : e.do === 'turn' ? last : e.do; return; } if (e.from) cur = { ...cur, p: vec(e.from) };
       if (B.gait && e.do !== 'turn' && !(B.still && !Array.isArray((e.to ?? e.path)?.[0]))) { if (!e.to && !e.path) throw new Error(`memory card: "${e.do}" needs to: [x, y, z], or several points`); const pts = Array.isArray((e.to ?? e.path)[0]) ? (e.to ?? e.path) : [e.to], on = B.still && pts.length > 1 && cur.p.clone().sub(vec(pts[0])), w = way(on ? pts : [cur.p, ...pts]), G = gaitOf(B.gait, e.speed), hs = w.head(0), dh = wrapA(hs - cur.h), wait = Math.abs(dh) > 1.7 && !cut ? 0.3 : 0, tr = travel(w.len, G.v, wait, e.by && e.by - e.at), S = w.len / Math.max(0.5, Math.round(2 * w.len / G.S) / 2);
         const s = { do: e.do, B, o: e, t0, t1: Math.min(until, t0 + tr.T), way: w, tr, G: { ...G, v: tr.v, S }, h0: cur.h, hEnd: w.head(w.len), turn: 0.3 + 0.12 * Math.abs(dh) }; if (on && t0 > 0 && !cut) s.off = on; if (cut || (on && t0 <= 0)) s.h0 = w.head(0); s.cut = cut; /* a ride begins at its first point: they get on */ segs.push(s); cur = placeIn(s, s.t1); t0 += tr.T; last = 'idle'; if (t0 < until - 0.02) { const h = headOf(e.face, cur.p) ?? cur.h, s2 = { do: 'idle', B: rig.base[e.then ?? 'idle'], o: { ...e, to: null }, t0, t1: until, p0: cur.p, p1: cur.p, h0: cur.h, h1: cur.h + wrapA(h - cur.h) }; s2.turn = 0.35 + Math.abs(s2.h1 - s2.h0) * 0.3; segs.push(s2); cur = placeIn(s2, until); } return; }
       if (B.leap && e.to) { const p1 = vec(e.to), far = p1.distanceTo(cur.p), T = e.for ?? 0.42 + Math.sqrt(far) * 0.22, h = cur.h + wrapA((headOf(e.face, cur.p) ?? Math.atan2(p1.x - cur.p.x, p1.z - cur.p.z)) - cur.h), s = { do: e.do, B, o: e, t0, t1: Math.min(until, t0 + T), p0: cur.p, p1, h0: cur.h, h1: h, turn: 0.2, leap: e.h ?? 0.16 + far * 0.14 + Math.max(0, p1.y - cur.p.y) * 0.35, T }; segs.push(s); cur = { p: p1, h }; if (t0 + T < until - 0.02) segs.push({ do: 'idle', B: rig.base[e.then ?? 'idle'], o: { ...e, to: null }, t0: t0 + T, t1: until, p0: p1, p1, h0: h, h1: h, turn: 0.3 }); last = e.then ?? 'idle'; return; }
@@ -4370,8 +4652,8 @@ function actor(who, rig, opts) {
   let stageNow = null;
   /* whereAt(t) -> { p, h }: where this one stands and faces at second t */
   // on: somewhere that moves. `to` is then a place on it, and it is asked to move first
-  const aboard = (s, t, stage) => { const on = s.o.on; on.tick?.(t, stage); on.updateWorldMatrix(true, false); on.matrixWorld.decompose(tp, tq, ts); return vec(s.o.to ?? [0, 0, 0]).applyMatrix4(on.matrixWorld); };
-  who.whereAt = (t) => (lap ? lapAt(t, stageNow) : segs.length && segs[segAt(t)].o?.on ? { p: aboard(segs[segAt(t)], t, stageNow), h: 0, d: 0, v: 0 } : segs.length ? placeIn(segs[segAt(t)], t) : { p: home.p.clone(), h: home.h, d: 0, v: 0 });
+  const aboard = (s, t, stage, p = s.local ? placeIn(s, t).p : s.o.to) => { const on = s.o.on; on.tick?.(t, stage); on.updateWorldMatrix(true, false); on.matrixWorld.decompose(tp, tq, ts); return vec(p ?? [0, 0, 0]).applyMatrix4(on.matrixWorld); };
+  who.whereAt = (t, st = stageNow) => (lap ? lapAt(t, st) : segs.length && segs[segAt(t)].o?.on ? { p: aboard(segs[segAt(t)], t, st), h: 0, d: 0, v: 0 } : segs.length ? placeIn(segs[segAt(t)], t) : { p: home.p.clone(), h: home.h, d: 0, v: 0 });
 
   // world -> the character's own space
   const own = (p, w) => { const x = (p.x - w.p.x) / k, z = (p.z - w.p.z) / k, c = C(-w.h), s = S(-w.h); return [x * c + z * s, (p.y - w.p.y) / k, z * c - x * s]; };
@@ -4382,7 +4664,7 @@ function actor(who, rig, opts) {
   function poseSeg(s, t, now, stage, u = Math.max(0, t - s.t0)) {
     const c = { t, u, stage, k, o: s.o ?? {}, who, now, B: s.B, feet: {}, air: s.leap ? clamp01((u / s.T - 0.22) / 0.78) : 0.5, wind: s.leap ? S(clamp01(u / s.T / 0.3) * Math.PI) : 0 };
     if (s.G) { const w = s.way, D = s.closed || s.straight ? Infinity : w.len, d = s.d ?? s.tr.at(Math.min(t, s.t1) - s.t0), at = (x) => (s.straight ? null : { p: w.at(x), h: !s.closed && x < 1e-4 ? s.h0 : !s.closed && x > D - 1e-4 ? s.hEnd : w.head(x) }); c.d = d; c.ph = d / s.G.S; c.v = s.v ?? s.tr.v0(Math.min(t, s.t1) - s.t0); c.go = clamp01(c.v / s.G.v); c.G = s.G; c.slope = s.straight || !w ? 0 : w.slope(d); c.bank = s.straight || !w ? 0 : wrapA(w.head(d + 0.35 * k) - w.head(d - 0.35 * k));
-      for (const f in rig.feet) { const q = (s.closed || s.straight ? endless : step)(d, s.G.S, s.G.phase[f], s.G.duty, D), e = q.u * q.u * (3 - 2 * q.u); let a; if (s.straight) { const z = (lerp(q.a, q.b, e) - d) / k; a = [rig.feet[f][0], 0, rig.feet[f][2] + z]; if (feels && s.B.air !== true) { const W = stand(now.p, now.h, a); a[1] = (groundAt(stage, W.x, now.p.y, W.z) - now.p.y) / k; } } else { const A = at(q.a), Bp = q.u > 0 ? at(q.b) : A, pa = stand(A.p, A.h, rig.feet[f]), pb = q.u > 0 ? stand(Bp.p, Bp.h, rig.feet[f]) : pa; pa.y = floor(stage, pa, s.B); if (pb !== pa) pb.y = floor(stage, pb, s.B); a = own(pa.lerp(pb, e), now); } c.feet[f] = { at: a, ...q }; } }
+      for (const f in rig.feet) { const q = (s.closed || s.straight ? endless : step)(d, s.G.S, s.G.phase[f], s.G.duty, D), e = q.u * q.u * (3 - 2 * q.u); let a; if (s.straight) { const z = (lerp(q.a, q.b, e) - d) / k; a = [rig.feet[f][0], 0, rig.feet[f][2] + z]; if (feels && s.B.air !== true) { const W = stand(now.p, now.h, a); a[1] = (groundAt(stage, W.x, now.p.y, W.z) - now.p.y) / k; } } else { const A = at(q.a), Bp = q.u > 0 ? at(q.b) : A, pa = stand(A.p, A.h, rig.feet[f]), pb = q.u > 0 ? stand(Bp.p, Bp.h, rig.feet[f]) : pa; if (!s.local) pa.y = floor(stage, pa, s.B); if (pb !== pa && !s.local) pb.y = floor(stage, pb, s.B); a = own(pa.lerp(pb, e), now); } c.feet[f] = { at: a, ...q }; } }
     else for (const f in rig.feet) { const r = rig.feet[f], i = Object.keys(rig.feet).indexOf(f), n = Object.keys(rig.feet).length; let at = [r[0], 0, r[2]], air = 0; const T = s.turn, dh = s.h1 - s.h0;       // turning on the spot: one small step for each foot
       if (Math.abs(dh) > 0.2 && u < T && !s.o?.to) { const e = smooth(0.1 + 0.4 * i / n, 0.5 + 0.4 * i / n, u / T); at = own(stand(now.p, lerp(s.h0, s.h1, e), r), now); air = S(e * Math.PI); } if (feels && !s.o?.on && s.B.air !== true && !s.B.seat) { const W = stand(now.p, now.h, at); at[1] = (groundAt(stage, W.x, now.p.y, W.z) - now.p.y) / k; } c.feet[f] = { at, stance: air === 0, q: 0.3, u: 0, air }; }
     c.ownTo = (q) => own(aimAt(q, t, stage), now); const P = rig.rest(c); s.B.pose(P, c); rig.fit?.(P); return P;
@@ -4393,7 +4675,7 @@ function actor(who, rig, opts) {
   let rests = null; function glance(P, t, now, stage) {
     if (rig.kind !== 'person' || P.faceK > 0 || P.open < 0.2) return; const T = stage.duration, n = Math.max(2, Math.round(T / 2.9)); if (rests?.T !== T) { const r = rng('gaze' + seedN); rests = { T, at: Array.from({ length: n }, (_, i) => ({ t: (i + 0.1 + 0.5 * r()) * T / n, x: r() < 0.4 ? 0 : (r() - 0.5) * 1.3, y: (r() - 0.6) * 0.5, who: r() })) }; }
     const u = ((t % T) + T) % T; let i = rests.at.length - 1; while (i >= 0 && rests.at[i].t > u) i--; const cur = rests.at[(i + n) % n], old = rests.at[(i - 1 + n) % n], since = i < 0 ? u + T - cur.t : u - cur.t;
-    const near = []; for (const a of stage.actors ?? []) { if (a === who || !a.visible || !a.whereAt || near.length > 3) continue; const q = a.driven ? a.position : a.whereAt(t).p, d = own(q.clone().add(V(0, a.rig?.eye ?? 0.3, 0)), now), far = hyp(d[0], d[2]) * k; if (far > 0.4 && far < 3.6 && d[2] > 0 && Math.abs(d[0]) < d[2] * 1.3) near.push([Math.atan2(d[0], d[2]) / D, Math.atan2(d[1] - (rig.eye ?? 1.5), hyp(d[0], d[2])) / D]); }
+    const near = []; for (const a of stage.actors ?? []) { if (a === who || !a.visible || !a.whereAt || near.length > 3) continue; const q = a.driven ? a.position : a.whereAt(t, stage).p, d = own(q.clone().add(V(0, a.rig?.eye ?? 0.3, 0)), now), far = hyp(d[0], d[2]) * k; if (far > 0.4 && far < 3.6 && d[2] > 0 && Math.abs(d[0]) < d[2] * 1.3) near.push([Math.atan2(d[0], d[2]) / D, Math.atan2(d[1] - (rig.eye ?? 1.5), hyp(d[0], d[2])) / D]); }
     const aim = (s) => (near.length && s.who < 0.62 ? near[Math.floor(s.who / 0.62 * near.length)] : [s.x * 14, s.y * 14]), a = aim(old), b = aim(cur), e = smooth(0, 0.11, since), h = smooth(0.04, 0.6, since), y = lerp(a[0], b[0], h), p = lerp(a[1], b[1], h), hy = clamp(y * 0.4, -16, 16), hp = clamp(p * 0.35, -9, 7);
     P.hd[1] += hy; P.hd[0] -= hp; P.gx = clamp((P.gx ?? 0) + (lerp(a[0], b[0], e) - hy) / 20, -0.9, 0.9); P.gy = clamp((P.gy ?? 0) + (lerp(a[1], b[1], e) - hp) / 20, -0.8, 0.8);
   }
@@ -4418,7 +4700,7 @@ function actor(who, rig, opts) {
   /* play: { at, rot, do, act, path, look, loop, hide } is what this one does while somebody is playing. Its seconds count from the moment play begins. The film's list waits, and comes back untouched */
   function turnTo(which, stage) {
     script = which; if (which === 'film') { ({ segs, overs, looks, moods, lap, cuts } = film); held = film.held; Object.assign(home, film.home); if (film.hid) who.visible = true; return; }
-    const q = opts.play, w = who.whereAt(0); film = { segs, overs, looks, moods, lap, cuts, held, home: { ...home }, hid: q.hide }; for (const h of held) if (!h.inside) { h.o.position.copy(h.p0); h.o.quaternion.copy(h.q0); }
+    const q = opts.play, w = who.whereAt(0, stage); film = { segs, overs, looks, moods, lap, cuts, held, home: { ...home }, hid: q.hide }; for (const h of held) if (!h.inside) { h.o.position.copy(h.p0); h.o.quaternion.copy(h.q0); }
     held = held.filter((h) => h.inside && h.from <= 0).map((h) => ({ ...h, from: -1e9, until: 1e9 })); began = stage.clock ?? 0; home.p = q.at ? vec(q.at) : w.p.clone(); home.h = q.rot ?? w.h; who.act(q.act ?? [{ at: 0, do: q.do ?? 'idle' }]); if (q.path) who.path(q.path); if (q.look) who.look(q.look); if (q.mood) who.mood(q.mood); if (q.hide) who.visible = false;
   }
   who.tick = (t, stage) => {
@@ -4428,7 +4710,7 @@ function actor(who, rig, opts) {
     else { if (!segs.length) who.act([{ at: 0, do: opts.do ?? 'idle' }]); const i = segAt(t), s = segs[i]; now = placeIn(s, t); if (feels && !s.o?.on && s.B.air !== true && !s.B.seat) { const f = [-0.2, 0, 0.2].map((z) => floor(stage, stand(now.p, now.h, [0, 0, s.G ? z / k : 0]), s.B)); now.p.y = (f[0] + f[1] + f[2]) / 3; }
       P = poseSeg(s, t, now, stage); for (let j = i, u = t; j > 0 && j > i - 2 && !segs[j].cut; j--) { const b = Math.max(segs[j].B.blend ?? 0.25, segs[j - 1].B.leave ?? 0), q = u - segs[j].t0; if (q >= b) break; P = mixP(poseSeg(segs[j - 1], t, now, stage), P, smooth(0, b, q)); } }
     const S0 = !lap && segs[segAt(t)], on = S0 && S0.o?.on; who.rotation.set(0, now.h, 0);
-    if (on) { const w = aboard(S0, t, stage), e = S0.t0 > 0 && !S0.cut ? smooth(0, S0.turn, t - S0.t0) : 1, Q = tq.clone().multiply(ry(typeof S0.o.face === 'number' ? S0.o.face / D : 0)); now.p.copy(S0.p0).lerp(w, e); who.quaternion.slerp(Q, e); const f = V(0, 0, 1).applyQuaternion(who.quaternion); now.h = Math.atan2(f.x, f.z); }
+    if (on) { const w = aboard(S0, t, stage), e = S0.t0 > 0 && !S0.cut && !S0.local ? smooth(0, S0.turn, t - S0.t0) : 1, Q = tq.clone().multiply(ry(S0.local ? now.h / D : typeof S0.o.face === 'number' ? S0.o.face / D : 0)); now.p.copy(S0.p0 ?? w).lerp(w, e); who.quaternion.slerp(Q, e); const f = V(0, 0, 1).applyQuaternion(who.quaternion); now.h = Math.atan2(f.x, f.z); }
     who.position.copy(now.p); finishPose(P, t, stage, now, overs);
   };
   /* for play mode: the pose follows the player instead of the list. m: { p, h, move, d, v, since, over } */
@@ -5266,7 +5548,7 @@ const CASTING = {
 
 return { groundAt, OUTFITS, person, COATS, BREEDS, animal, describe, fromCard, icon, CASTING };
 })();
-const m23 = (() => {
+const m24 = (() => {
 // mc-play.js: walk around in it. The hero is moved by keys, a gamepad or a thumb; the camera follows from behind and never goes through a wall.
 //   const player = play(stage, hero, { start: [0, 0, 4], camera: { distance: 3.6 } });   player.start()
 //   const player = walker(stage, { start: [0, 0, 4] });                                   nobody to follow: seen through your own eyes
@@ -5308,7 +5590,7 @@ function world(stage) {
     const e = Array.from({ length: 16 }, (_, i) => { const a = i / 16 * Math.PI * 2; for (let d = 0.1; d < 5; d += 0.1) if (free(q.x + Math.sin(a) * d, q.z + Math.cos(a) * d)) return d; return 0; }); return e.some((d) => d) ? e : null; }
   const o2 = V();
   // small things (a pot, a post, a chair) never push the camera in: it looks past them, and they fade. Each baked piece knows the biggest small thing it belongs to
-  let small = null; function pieces() { if (small) return small; small = []; const list = []; stage.scene.updateMatrixWorld(true); const walk = (o) => { if (o.userData.nobake) return; if (o.isMesh && o.material?.userData?.mc && !o.isSkinnedMesh && o.geometry.attributes.bake) list.push(o); o.children.forEach(walk); }; stage.scene.children.forEach(walk);
+  let small = null, smallOf = null; function pieces() { if (small && smallOf === stage.bvhInfo) return small; smallOf = stage.bvhInfo; small = []; const list = []; stage.scene.updateMatrixWorld(true); const walk = (o) => { if (o.userData.nobake || o.userData.away) return; if (o.isMesh && o.material?.userData?.mc && !o.isSkinnedMesh && o.geometry.attributes.bake) list.push(o); o.children.forEach(walk); }; stage.scene.children.forEach(walk);
     const size = new Map(), fits = (o) => { if (!size.has(o)) { const b = new THREE.Box3().setFromObject(o); size.set(o, Math.max(b.max.x - b.min.x, b.max.z - b.min.z) < 1.35 && b.max.y - b.min.y < 4.5 ? b : null); } return size.get(o); };
     for (const o of list) { const see = o.material.transparent || (o.material.alphaTest > 0 && !o.userData.shade); if (see) continue; let top = null; if (!o.isInstancedMesh) for (let q = o; q && q !== stage.scene && fits(q); q = q.parent) top = q; for (let i = o.isInstancedMesh ? (o.count * (o.geometry.index?.count ?? 0) < 90000 ? o.count : 0) : 1; i > 0; i--) small.push(top && { top, box: size.get(top) }); }
     if (small.length !== stage.bvhInfo?.tint.length) small = Array(stage.bvhInfo?.tint.length ?? 0).fill(null); return small; }
@@ -5395,7 +5677,7 @@ function engine(stage, o) {
   let on = false, held = false, begun = false, coyote = 0, want = 0, falling = 0, dying = 0, fidget = 0, bored = false, before = null, driver = null, mine = null, safeAt = 0, useNow = false, dt0 = 0; tip.onclick = () => { useNow = true; I.touch(); };
   const say = (move) => { if (M.move !== move) { M.move = move; M.since = stage.clock; } };
   /* put the hero somewhere: at [x, y, z], facing h */
-  function set({ at, face: h, yaw, pitch, distance } = {}) { if (at) { M.p.set(...(at.isVector3 ? at.toArray() : at)); const f = W.floor(M.p, 1, 3); if (f && !o.fishy) M.p.y = Math.max(f.y, M.p.y - 3); M.v.set(0, 0, 0); M.y = M.p.y; safe.copy(M.p); C.at.copy(M.p); C.at.y += cam.height; } if (h != null) { M.h = h; C.yaw = h + Math.PI; } if (yaw != null) C.yaw = yaw; if (pitch != null) C.pitch = pitch * D; if (distance != null) cam.distance = distance; return api; }
+  function set({ at, face: h, yaw, pitch, distance, pals: all } = {}) { if (at) { M.p.set(...(at.isVector3 ? at.toArray() : at)); const f = W.floor(M.p, 1, 3); if (f && !o.fishy) M.p.y = Math.max(f.y, M.p.y - 3); M.v.set(0, 0, 0); M.y = M.p.y; safe.copy(M.p); C.at.copy(M.p); C.at.y += cam.height; } if (h != null) { M.h = h; C.yaw = h + Math.PI; } if (yaw != null) C.yaw = yaw; if (pitch != null) C.pitch = pitch * D; if (distance != null) cam.distance = distance; if (all && at) for (const q of pals) q.place(V(M.p.x + Math.cos(M.h) * 0.5, M.p.y, M.p.z - Math.sin(M.h) * 0.5), M.h);   /* pals: true brings whoever follows along (another chapter of an album) */ return api; }
   /* ride(points, { seconds, do, arms, then }): carried along, sitting, from the first point to the last. The points are where the seat is. Then the player has the hero back */
   let trip = null; function ride(points, { seconds, do: pose = 'ride', arms, then } = {}) { if (!Array.isArray(points) || points.length < 2) throw new Error('memory card: ride() needs at least two points, [[x, y, z], [x, y, z]]'); const c = new THREE.CatmullRomCurve3(points.map((p) => (p.isVector3 ? p.clone() : V(...p))), false, 'centripetal'), len = c.getLength(), B = hero?.rig.base ?? {}; trip = { c, len, T: seconds ?? Math.max(1, len / 3.4), u: 0, then, pose: B[pose] ? pose : B.sit ? 'sit' : 'idle', o: { free: true, arms: arms ?? 'up', tilt: 0 } }; M.v.set(0, 0, 0); fidget = 0; return api; }
   function carried(dt) { const q = trip, was = M.p.clone(); q.u += dt; const k = clamp01(q.u / q.T), e = k * (0.5 + 0.5 * k), p = q.c.getPointAt(e), d = q.c.getTangentAt(clamp(e, 0.001, 0.999)); M.p.copy(p); M.y = p.y; if (hypot(d.x, d.z) > 0.05) M.h = wrap(M.h + wrap(Math.atan2(d.x, d.z) - M.h) * (1 - Math.exp(-12 * dt))); q.o.tilt = -Math.asin(clamp(d.y, -1, 1)) / (Math.PI / 180); M.real = was.distanceTo(p) / Math.max(dt, 1e-4); M.d += was.distanceTo(p); M.ground = true; say(q.pose); if (k >= 1) { trip = null; const v = q.len / q.T * 1.4; M.v.set(d.x * v, Math.min(0, d.y * v), d.z * v); M.ground = false; falling = 0; coyote = 0; q.then?.(stage, api); } }
@@ -5493,7 +5775,7 @@ const { box, floor, archWall, gable, water, motes, stairs } = m9;
 const { person, animal } = m11;
 const { beats } = m4;
 const { sound } = m16;
-const { palm, cypress, bougainvillea, ivy, vines, flowerBed, pottedPlant, bush, lilyPads, balustrade, fountain, pot, awning, cafeTable, sunLounger, rowingBoat, swimRing, beachBall, poolLadder, statue, phoneBox, lighthouse, savePoint } = m19;
+const { palm, cypress, bougainvillea, ivy, vines, flowerBed, pottedPlant, bush, lilyPads, balustrade, fountain, pot, awning, cafeTable, sunLounger, rowingBoat, swimRing, beachBall, poolLadder, statue, phoneBox, lighthouse, savePoint } = m20;
 
 const settings = { time: 'noon', console: 'cube', look: { vib: 1.5, shadow: [0.8, 0.9, 1.3] }, seconds: 16, lens: 50, shadowReach: 34 };
 
@@ -5601,6 +5883,7 @@ const CSS = `
 .mc-show h2{font:300 32px/1.2 ${'"MC Slot Wide"'},sans-serif}.mc-show p{max-width:380px;min-height:46px;color:var(--ice);font-size:17px}
 .mc-dock{position:absolute;right:18px;top:18px;bottom:18px;width:344px;padding:20px;pointer-events:auto;display:flex;flex-direction:column;gap:16px;animation:mc-side .22s ease-out}.mc-dock .mc-top{margin:0;min-height:44px;gap:10px}.mc-dock .mc-top h1{font-size:25px}.mc-dock .body{display:grid;gap:14px;align-content:start;min-height:0;padding:2px 4px}@keyframes mc-side{from{opacity:0;transform:translateX(24px)}}
 .mc-dock .mc-step,.mc-form .mc-step,.mc-box .mc-step{display:flex;justify-content:space-between;width:100%}.mc-dock .note{color:var(--dim);font-size:14px;min-height:38px}
+.mc-machs{display:grid;gap:7px}.mc-machs>header{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px}.mc-machs>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:6px}.mc-machs .mc-b{justify-content:space-between;min-height:38px;padding:6px 12px 6px 15px;border-radius:19px;font-size:15px;gap:6px}.mc-machs .mc-b small{font-size:11px;letter-spacing:.05em;opacity:.72;font-variant-numeric:tabular-nums}.mc-machs+.note{min-height:40px;margin-top:-6px;padding:0 4px}
 .mc-cams{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mc-cam{appearance:none;border:0;padding:0;cursor:pointer;border-radius:14px;overflow:hidden;position:relative;aspect-ratio:16/10;background:#1c4aa6 center/cover no-repeat;box-shadow:inset 0 0 0 1.5px rgba(200,232,255,.5)}.mc-cam::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 34%,transparent 55%,rgba(2,16,70,.8));border-radius:14px}.mc-cam span{position:absolute;left:10px;bottom:7px;font-size:14px;text-shadow:0 1px 3px #001040}.mc-cam[aria-pressed=true]{box-shadow:inset 0 0 0 3px #fff,var(--glow)}.mc-cam:focus-visible{outline:3px solid #fff3a8;outline-offset:2px}
 .mc-bar{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(940px,calc(100% - 28px));padding:14px 18px;pointer-events:auto;display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:center;animation:mc-in .22s}.mc-bar.mc-photo{width:min(1080px,calc(100% - 28px))}.mc-bar .mc-row{flex:1 1 110px;max-width:210px}.mc-shut{appearance:none;border:0;cursor:pointer;width:64px;height:64px;border-radius:50%;flex:none;background:radial-gradient(circle at 36% 26%,#fff,#e3f4ff 40%,#93cfff 74%,#e8f8ff);box-shadow:0 0 0 4px rgba(10,46,142,.85),0 0 0 6.5px rgba(230,246,255,.95),var(--glow)}.mc-shut:active{transform:scale(.94)}.mc-shut:focus-visible{outline:3px solid #fff3a8;outline-offset:8px}
 .mc-flash{position:absolute;inset:0;background:#fff;animation:mc-flash .4s forwards}@keyframes mc-flash{to{opacity:0}}
@@ -5669,6 +5952,7 @@ function ui(stage, { player = null, playable = !!player, idle = 40 } = {}) {
       ['Continue', 'play', 'marble', base === 'play' ? 'Back to where you were standing.' : 'Back to the film.', '', () => U.close()],
       playable && stage.hasFilm && (base === 'play' ? ['Watch the film', 'film', 'disc', `${Math.round(stage.duration)} seconds, ${stage.cuts.length} cuts.`, `${Math.round(stage.duration)} s`, () => { U.close(); mode('film'); }] : ['Play', 'person', 'star', 'Walk around in it yourself.', '', () => { U.close(); mode('play'); }]),
       !playable && stage.hasFilm && base === 'shot' && ['Watch the film', 'film', 'disc', `${Math.round(stage.duration)} seconds, ${stage.cuts.length} cuts.`, `${Math.round(stage.duration)} s`, () => { U.close(); mode('film'); }],
+      stage.album?.chapters.length > 1 && ['Chapters', 'film', 'book', 'The places of this memory, in order. Go to any of them.', String(stage.album.chapters.length), () => U.go(() => stage.album.menu(U))],
       ['Memory card', 'card', 'card', 'People and places you have kept. Bring one of them here.', '', () => U.go(() => cardScreen(U))],
       ['Look', 'look', 'gem', 'The machine it runs on, the time of day, the glow and the wind.', cap(stage.timeName), () => U.go(look)],
       ['Cameras', 'camera', 'shell', 'Stand at any of the scene\u2019s cameras and look around.', String(Object.keys(stage.shots).length), () => U.go(cameras)],
@@ -5685,8 +5969,12 @@ function ui(stage, { player = null, playable = !!player, idle = 40 } = {}) {
   /* ---------- how it looks: changed while you watch ---------- */
   const first = { console: stage.options.console, time: stage.options.time, crt: !!stage.options.crt, bloom: stage.options.bloom ?? 1, wind: stage.options.wind ?? 1, theme: stage.story?.themeName, words: stage.story?.wordsName };
   function look() {
-    const o = stage.options, note = el('p', { class: 'note' }, CONSOLES[o.console].note ?? ''), put = (fn) => { fn(); U.keepLook(); if (!stage.playing) stage.seek(stage.t); };
-    U.dock('look', 'Look', [stepper('Machine', Object.entries(CONSOLES).map(([k, v]) => [k, v.label ?? cap(k)]), o.console, (v) => put(() => { stage.setConsole(v); note.textContent = CONSOLES[v].note ?? ''; })), note, stepper('Time of day', Object.keys(TIMES).map((k) => [k, cap(k)]), o.time, (v) => put(() => stage.setTime(v))), stage.story?.items.some((q) => q.text && !q.added) && stepper('Words', [['off', 'None'], ...Object.entries(WORDS).map(([k, v]) => [k, v.label])], stage.story.wordsName, (v) => { if (first.words === 'off') { const u = new URL(location.href); u.searchParams.set('words', v); location.href = u.href; return; } stage.story.words(v); look(); if (!stage.playing) stage.seek(stage.t); }), stage.story?.wordsName === 'menu' && stepper('Text boxes', Object.entries(THEMES).map(([k, v]) => [k, v.label]), stage.story.themeName, (v) => { stage.story.theme(v); stage.seek(stage.t); }), slider('Glow', { max: 2, step: 0.05, value: o.bloom ?? 1, show: (v) => Math.round(v * 100) + '%', on: (v) => put(() => { o.bloom = v; }) }), slider('Wind', { max: 3, step: 0.05, value: o.wind ?? 1, show: (v) => (v < 0.05 ? 'Still' : v < 0.7 ? 'Light' : v < 1.5 ? 'Breeze' : 'Strong'), on: (v) => put(() => { o.wind = v; stage.U.uWind.value = v; }) }), toggle('Television tube', !!o.crt, (v) => put(() => { o.crt = v; })), button('As the scene was made', () => { o.bloom = first.bloom; o.wind = first.wind; o.crt = first.crt; stage.U.uWind.value = first.wind; if (first.words) stage.story?.words(first.words); if (first.theme) stage.story?.theme(first.theme); if (o.console !== first.console) stage.setConsole(first.console); if (o.time !== first.time) stage.setTime(first.time); if (stage.direction) { delete stage.direction.look; remember(stage); } look(); }, { ic: 'reset' })].filter(Boolean));
+    const o = stage.options, put = (fn) => { fn(); U.keepLook(); if (!stage.playing) stage.seek(stage.t); };
+    // every machine at once, oldest first: its name, its year, and one line about whichever is under the finger or the cursor
+    const machines = (value, on) => { let v = value; const note = el('p', { class: 'note', 'aria-live': 'polite' }), cur = el('span', { class: 'mc-stepv' }), grid = el('div', { role: 'radiogroup', 'aria-label': 'Machine' }), name = (k) => CONSOLES[k].label ?? cap(k), say = (k = v) => { note.textContent = CONSOLES[k].note ?? ''; cur.textContent = name(v); };
+      const all = Object.entries(CONSOLES).map(([k, c]) => { const b = el('button', { type: 'button', class: 'mc-b', role: 'radio', 'aria-checked': String(k === v), 'aria-label': name(k) + (c.era ? ', ' + c.era : '') + '. ' + (c.note ?? '') }, el('span', {}, name(k)), c.era && el('small', {}, c.era)); b._k = k; if (k === v) b.setAttribute('data-first', ''); b.onclick = () => { v = k; all.forEach((q) => q.setAttribute('aria-checked', String(q === b))); blip('ok'); say(); on(k); }; b.onfocus = b.onpointerenter = () => say(k); b.onblur = b.onpointerleave = () => say(grid.contains(document.activeElement) && document.activeElement !== b ? document.activeElement._k : v); return b; });
+      grid.append(...all); say(); return [el('div', { class: 'mc-machs on' }, el('header', {}, el('span', { class: 'mc-cap' }, 'Machine'), cur), grid), note]; };
+    U.dock('look', 'Look', [...machines(o.console, (v) => put(() => stage.setConsole(v))), stepper('Time of day', Object.keys(TIMES).map((k) => [k, cap(k)]), o.time, (v) => put(() => stage.setTime(v))), stage.story?.items.some((q) => q.text && !q.added) && stepper('Words', [['off', 'None'], ...Object.entries(WORDS).map(([k, v]) => [k, v.label])], stage.story.wordsName, (v) => { if (first.words === 'off') { const u = new URL(location.href); u.searchParams.set('words', v); location.href = u.href; return; } stage.story.words(v); look(); if (!stage.playing) stage.seek(stage.t); }), stage.story?.wordsName === 'menu' && stepper('Text boxes', Object.entries(THEMES).map(([k, v]) => [k, v.label]), stage.story.themeName, (v) => { stage.story.theme(v); stage.seek(stage.t); }), slider('Glow', { max: 2, step: 0.05, value: o.bloom ?? 1, show: (v) => Math.round(v * 100) + '%', on: (v) => put(() => { o.bloom = v; }) }), slider('Wind', { max: 3, step: 0.05, value: o.wind ?? 1, show: (v) => (v < 0.05 ? 'Still' : v < 0.7 ? 'Light' : v < 1.5 ? 'Breeze' : 'Strong'), on: (v) => put(() => { o.wind = v; stage.U.uWind.value = v; }) }), toggle('Television tube', !!o.crt, (v) => put(() => { o.crt = v; })), button('As the scene was made', () => { o.bloom = first.bloom; o.wind = first.wind; o.crt = first.crt; stage.U.uWind.value = first.wind; if (first.words) stage.story?.words(first.words); if (first.theme) stage.story?.theme(first.theme); if (o.console !== first.console) stage.setConsole(first.console); if (o.time !== first.time) stage.setTime(first.time); if (stage.direction) { delete stage.direction.look; remember(stage); } look(); }, { ic: 'reset' })].filter(Boolean));
   }
 
   /* ---------- cameras ---------- */
@@ -5731,7 +6019,8 @@ function ui(stage, { player = null, playable = !!player, idle = 40 } = {}) {
 
   /* ---------- sound ---------- */
   const heard = store.get('memory-card:sound', { volume: 1, menu: 0.8 }); blipVolume(heard.menu); if (stage.sound) stage.sound.setVolume?.(heard.volume);
-  function sound() { const X = stage.sound, keep = () => store.set('memory-card:sound', heard); U.dock('sound', 'Sound', [X ? slider('World', { max: 1.5, step: 0.05, value: X.volume, show: (v) => Math.round(v * 100) + '%', on: (v) => { heard.volume = v; X.setVolume(v); keep(); } }) : el('p', { class: 'note' }, 'This scene has no sound of its own.'), X && toggle('World sound', !X.muted, (v) => { X.muted = !v; if (v) X.start?.(); }), slider('Menu', { step: 0.05, value: heard.menu, show: (v) => (v ? Math.round(v * 100) + '%' : 'Off'), on: (v) => { heard.menu = v; blipVolume(v); keep(); }, done: () => blip('ok') }), X && el('p', { class: 'note' }, [X.plan?.ambience.map((a) => cap(a.name)).join(', '), X.plan?.music && 'Music: ' + cap(X.plan.music.name)].filter(Boolean).join('. '))].filter(Boolean)); }
+  function sound() { const X = stage.sound, keep = () => store.set('memory-card:sound', heard); U.dock('sound', 'Sound', [X ? slider('World', { max: 1.5, step: 0.05, value: X.volume, show: (v) => Math.round(v * 100) + '%', on: (v) => { heard.volume = v; X.setVolume(v); keep(); } }) : el('p', { class: 'note' }, 'This scene has no sound of its own.'), X && X.machines?.includes(stage.options.console) && toggle('Sound of the machine', X.machine !== false, (v) => { X.machine = v ? null : false; }),
+      X && toggle('World sound', !X.muted, (v) => { X.muted = !v; if (v) X.start?.(); }), slider('Menu', { step: 0.05, value: heard.menu, show: (v) => (v ? Math.round(v * 100) + '%' : 'Off'), on: (v) => { heard.menu = v; blipVolume(v); keep(); }, done: () => blip('ok') }), X && el('p', { class: 'note' }, [X.plan?.ambience.map((a) => cap(a.name)).join(', '), X.plan?.music && 'Music: ' + cap(X.plan.music.name)].filter(Boolean).join('. '))].filter(Boolean)); }
 
   /* ---------- hands ---------- */
   let down = null; c.addEventListener('pointerdown', (e) => { if (woken()) return; wake(); down = [e.clientX, e.clientY]; }); c.addEventListener('pointerup', () => { down = null; });
@@ -5762,7 +6051,7 @@ const boot = document.getElementById('boot');
 const stage = await mount(document.getElementById('stage'), async (s) => { await scene(s); await restore(s); }, settings);
 if (stage.error) { if (boot) { boot.className = 'bad'; boot.lastElementChild.textContent = 'This scene could not be read.\n' + stage.error.split('\n')[0]; } }
 else if (boot) {
-  let player = null; if (stage.hero) { try { const { play } = await Promise.resolve(m23); player = stage.player = await play(stage, stage.hero, stage.heroOptions ?? {}); } catch (e) { console.warn('memory card: this scene can be watched, not played', e); } }
+  let player = null; if (stage.hero) { try { const { play } = await Promise.resolve(m24); player = stage.player = await play(stage, stage.hero, stage.heroOptions ?? {}); } catch (e) { console.warn('memory card: this scene can be watched, not played', e); } }
   document.title = stage.options.title ?? stage.story?.items.find((q) => q.kind === 'titleScreen' || q.kind === 'title')?.text ?? 'Memory Card';
   ui(stage, { player }); boot.classList.add('gone'); setTimeout(() => boot.remove(), 800);
 }

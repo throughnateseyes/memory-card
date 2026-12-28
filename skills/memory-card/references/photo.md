@@ -4,9 +4,61 @@ Do this before you build anything. If the camera is right, every spot you read o
 
 You read a few edges off the picture. `match.mjs` works out the camera and turns spots into metres.
 
+
+**In ten lines.**
+
+1. `node <skill>/scripts/from.mjs my-place photo.jpg` (or a clip, with `--start` and `--end`) writes a first `scene.js` with the camera, light and ground, and `refs/NAME-grid.jpg`: the picture with a grid of tenths over it.
+2. Get the camera right before you build. `node <skill>/scripts/match.mjs my-place` draws what it found in `refs/NAME-match.jpg`: the white grid must lie flat on the floor and run with the walls.
+3. Read two or three straight edges of each kind off the grid: `z=u,v:u,v` runs away from you, `x=` across, `y=` upright. A spot is `u,v`, shares of the picture from the top left.
+4. Give one size you know: `tall.door=FOOT:TOP@2.05`. Do what every CHECK line says, then paste the `matched(...)` camera it prints.
+5. Place things by reading the grid: named spots given to `match.mjs` come back in metres, or `at(0.7, 0.62)` in the scene is the floor under that spot.
+6. Build far to near, big to small, and match the count of things people would count: windows, posts, chairs.
+7. A still photo has to become a place where something is going on: move everything that would move in life.
+8. Compare at the same moments (`capture.mjs my-place compare`), fix the biggest difference, three rounds at least.
+9. Take the place, the light and the camera. People become people of your own; leave out faces, plates, brands and logos.
+10. The user's own photos can become the textures of a level: `crush.mjs`, at the end of this page.
+
+One section, not the file: `node <skill>/scripts/find.mjs --section photo WORDS-OF-ITS-HEADING`. Without a shell, the headings below are the `## ` lines of this file, in this order.
+
+| Section | Read it when |
+|---|---|
+| From a picture or a video: the whole way | first: the six steps from a picture to a scene that lives, small pans that loop, what to take and what to leave |
+| The steps | you run `match.mjs`: what to read off the grid, in order |
+| Places | you give `match.mjs` named spots, walls, sizes and boxes |
+| One, start to end | you want to see a whole `match.mjs` call and what it prints |
+| Which picture belongs to which camera | a shot should know its picture (`ref`), for `compare` |
+| When it says CHECK | `match.mjs` printed a CHECK line |
+| Places that are not a level floor | a street that climbs, the sea, a straightened picture, inside a car, nothing straight |
+| Videos | the reference is a clip |
+| Their place as a level | the user's own photos become textures: `crush.mjs`, `photo()` |
+
+## From a picture or a video: the whole way
+
+```bash
+node <skill>/scripts/from.mjs my-place photo.jpg                        # a picture: gets a small pan that loops
+node <skill>/scripts/from.mjs my-place clip.mp4 --start 4 --end 12      # a video: its cuts and camera move are read and replayed
+node <skill>/scripts/match.mjs my-place                                 # draws the camera it found over the photo
+node <skill>/scripts/album.mjs my-day lane.jpg stop.jpg pool.jpg        # several pictures: album.md
+```
+
+`from.mjs` writes a first `scene.js` with the camera, light and ground, and `refs/NAME-grid.jpg`: the frames with a grid of tenths over them. Then:
+
+1. **Open the grid.** Decide what the place is, and list what is in it from far to near.
+2. **Get the camera right before you build.** "The steps", below, is how. Read a few straight edges and one known size off the grid, and give them to `match.mjs`: `z=u,v:u,v` runs away from you, `x=` across, `y=` upright, `tall.door=FOOT:TOP@2.05`. Open `refs/NAME-match.jpg`: the white grid must lie flat on the floor and run with the walls. Do what every CHECK line says. Paste the `matched(...)` camera it prints.
+3. **Place by reading the grid.** Give `match.mjs` named spots and it prints metres, or do it in the scene: `at(0.7, 0.62)` is the floor under that spot, `at(u, v, { wall: { z: -4 } })` is on a wall, `at(u, v, { y: 0.75 })` on a table, `at(u, v, { far: 60 })` far away. In a later frame of a video, add how far the camera had turned: `at(u, v, { turn: 17.5 })`; the script prints it.
+4. **Far to near, big to small:** sky, skyline, walls, ground, then props. Match the count of things people would count: windows, posts, chairs.
+5. **Make it live.** Name everything in the picture that would move in life, and move it: water, leaves, cloth, clouds, traffic, people. For a video, do what it does. A still photo has to become a place where something is going on.
+6. **Compare, at the same moments.** The script prints the `compare` line. Fix the biggest difference, then the next. Three rounds at least.
+
+Small pans: `sway(5, 0.6)` goes there and back and ends where it began. Keep it under about 8 degrees, or it stops being a photo that breathes. `asFilmed(keys)` replays the clip's move; `back: true` makes it return so that it loops, `size: 0.5` calms it down.
+
+What to take, and what to leave: take the place, the light and the camera. People become people of your own, in clothes that suit the scene; never a likeness of someone in the picture. Leave out faces, plates, adverts, brands and logos. If the picture is from a game or a film, law 6 holds: take how it is lit and framed, and build a different place. The pictures stay in `refs/` and are never shipped, unless they are the user's own photos and they want them as textures.
+
+The reading is good for pans, tilts and moving in or out. A clip that is very dark, very fast or full of moving people can fool it: look at the frames, not only at the numbers.
+
 ## The steps
 
-**1. Start.** `node <skill>/scripts/from.mjs my-place photo.jpg` makes the project and `refs/NAME-grid.jpg`. It looks for straight edges by itself and says how sure it is.
+**1. Start.** `node <skill>/scripts/from.mjs my-place photo.jpg` makes the project and `refs/NAME-grid.jpg`. It looks for straight edges by itself and says how sure it is. `--as lane` names it `lane` in place of the file's name. Several pictures at once start an album, of one place or of many: [album.md](album.md).
 
 **2. Look at what it found.** `node <skill>/scripts/match.mjs my-place` draws `refs/NAME-match.jpg`. Open it. It is right when:
 
@@ -95,6 +147,10 @@ place    rug      [-1.22, 0, -2.35]  box([1.82, height?, 1.45], rot 0.36)  ±0 m
 
 The room was really built with a 70° lens, 1.5 m up, turned 22°, tilted 2.5°, with the wall at -6.62 and the ceiling at 2.6. The table is truly 0.9 deep, not 1.06, and stands square: its near corner was read a hair low. Read numbers are a start. Round them to what such a thing would be.
 
+## Which picture belongs to which camera
+
+`ref: 'refs/NAME-1.jpg'` on a shot says which picture it was matched to: `s.shot('ref', { ...matched({ ... }), ref: 'refs/kitchen-1.jpg' })`. Then `node <skill>/scripts/capture.mjs my-place compare`, with nothing after it, puts every such picture beside its shot, each in the picture's own shape, as `frames/compare-SHOT.jpg`. With several pictures that is the way to check them all in one go. It is taken at 0 seconds, so what moves should be where the picture shows it at the start; `compare=refs/kitchen-1.jpg@ref@3` compares at 3 seconds (2 if you leave it out). The picture itself is only read by `compare`: it is never packed into a bundle.
+
 ## When it says CHECK
 
 - **"z2 looks like it runs along x."** You named it the wrong way round.
@@ -106,10 +162,24 @@ The room was really built with a 70° lens, 1.5 m up, turned 22°, tilted 2.5°,
 
 - **A street that climbs.** The far ground is above the eye line, and that is right. Do not use kerbs or the foot of the walls as z edges: they climb too. Sills, lintels and balconies are level, so use those. Set the scale with one door near you, `tall.door=FOOT:TOP@2.05`: height 0 is then that doorstep, and the camera height it prints is above the doorstep, not above your feet. The floor grid only holds around that door. Read the rest on its wall (`wall.left=z:` through the same doorstep, then `@left`), and build the ground to rise and meet it.
 - **By the sea or a pool.** `sea=u,v:u,v` along a sea horizon gives the eye line exactly. Height 0 is whatever your floor spots are on: with the water as the floor, `eye=` is your height above the water.
-- **A straightened picture.** In many photos of buildings the walls were made upright afterwards. The uprights stay parallel right to the edges although the eye line is far above or below the middle. No tilted camera sees that, so no lens fits. Use `level(1.6, 0.8, 70)` with the eye line you see and a lens of 65 to 75, place things by hand along the street, and judge it with `compare`. Rooflines will lean in a little more than in the photo.
+- **A straightened picture.** In many photos of buildings the walls were made upright afterwards. The uprights stay parallel right to the edges although the eye line is far above or below the middle. No tilted camera sees that, so no lens fits. Use `level(1.6, 0.8, 70)`: eye height, eye line, lens. Work the first two out from **two things whose heights you know**, one near and one far, both standing on the same ground (a door 2.05, a person 1.7). For each read how far down the picture its foot `f` and its top `t` are, 0 to 1, and take `a = height / (f - t)`. Then eye line `= (a1 * f1 - a2 * f2) / (a1 - a2)`, and eye height `= a1 * (f1 - eye line)`. A door from 0.755 to 0.96 gives a1 = 10, a person from 0.795 to 0.88 gives a2 = 20: eye line 0.8, eye height 1.6. If the two `a` are nearly equal they stand equally far away: choose another pair. Take a lens of 65 to 75, place things by hand along the street, and judge it with `compare`. Rooflines will lean in a little more than in the photo.
 - **Close up, or inside a car.** No floor and no standing eye. Take the tilt and the lens from what is straight (a dashboard, a door top, a seat edge), set the scale with one thing you know (`wide.phone=A:B@0.15`, a cat's head is 0.1 wide, a head rest 0.28), and place the rest by eye with `compare`. See "Small and close" in scene.md.
 - **Nothing straight** (a wood, a beach, a face). Say where the eye line should be: `level(1.6, 0.45, 60)`. Heads of standing people are a good guide.
 
 ## Videos
 
 `from.mjs` solves the first frame of every shot, and the camera move starts from there. To make one exact, name that frame: `match.mjs my-place clip-1 z=...`, then put the `matched(...)` it prints in that shot, in place of the one that is there, and leave its `move` alone. Frames are numbered as in the grid, left to right.
+
+## Their place as a level
+
+```bash
+node <skill>/scripts/crush.mjs my-place street.jpg wall=0.1,0.2,0.3,0.3 door=0.5,0.4,0.12,0.3 --tile wall
+```
+
+Each `name=x,y,w,h` is a crop in shares of the photo. Look at `tex/street-sheet.jpg`: a crop must be square-on, free of people and hard shadows. Then build the real layout (which side the door is on, how many windows, what is across the street) and dress it in those textures with `photo('tex/wall.png')`. Being recognisable matters more than being accurate: get the three things they would point at right. Then put the photo beside your shot, and keep going until somebody who lives there would know it:
+
+```bash
+node $S my-place compare=street.jpg@wide
+```
+
+Leave out faces, number plates, house numbers and street names unless they ask for them.

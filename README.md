@@ -25,6 +25,8 @@ All have sound except the text styles.
 - The Lower Courtyard (21 s): [vertical](https://github.com/throughnateseyes/memory-card/releases/download/v0.1.0/courtyard-tall.mp4), [wide](https://github.com/throughnateseyes/memory-card/releases/download/v0.1.0/courtyard-wide.mp4)
 - The Upper Town (22 s): [vertical](https://github.com/throughnateseyes/memory-card/releases/download/v0.1.0/rooftop-tall.mp4), [wide](https://github.com/throughnateseyes/memory-card/releases/download/v0.1.0/rooftop-wide.mp4)
 - Open All Night (23 s): [vertical](https://github.com/throughnateseyes/memory-card/releases/download/v0.1.0/night-tall.mp4), [wide](https://github.com/throughnateseyes/memory-card/releases/download/v0.1.0/night-wide.mp4)
+- A day somewhere warm, one story from three photos (15 s): [vertical](https://github.com/throughnateseyes/memory-card/releases/download/v0.2.0/album-a-day-tall.mp4), [wide](https://github.com/throughnateseyes/memory-card/releases/download/v0.2.0/album-a-day-wide.mp4), [on the handheld](https://github.com/throughnateseyes/memory-card/releases/download/v0.2.0/album-a-day-handheld-tall.mp4)
+- The six new places, vertical: [School Morning](https://github.com/throughnateseyes/memory-card/releases/download/v0.2.0/kitchen-tall.mp4), [Nearly Home](https://github.com/throughnateseyes/memory-card/releases/download/v0.2.0/backseat-tall.mp4), [Make a Wish](https://github.com/throughnateseyes/memory-card/releases/download/v0.2.0/birthday-tall.mp4), [Last Swim](https://github.com/throughnateseyes/memory-card/releases/download/v0.2.0/beach-tall.mp4), [Home Time](https://github.com/throughnateseyes/memory-card/releases/download/v0.2.0/corridor-tall.mp4), [The 7:40](https://github.com/throughnateseyes/memory-card/releases/download/v0.2.0/platform-tall.mp4)
 - [Every text style](https://github.com/throughnateseyes/memory-card/releases/download/v0.1.0/every-text-style.mp4), all ten of them (44 s, wide)
 
 ## Install
@@ -59,6 +61,10 @@ Ask in plain words:
 
 > Put Juno from the night shop into my new level and give them something to find.
 
+> Here are five photos from our trip. Make one little story out of them, and make it look like a Game Boy game.
+
+> Pack it as a gift for Mum, from me, "Christmas 2026".
+
 Your agent plans the place, builds it, looks at its own pictures and fixes them, then hands you:
 
 - **a film**, 10 to 15 seconds, wide or tall, that loops, with music and ambience made in the browser;
@@ -73,10 +79,45 @@ Point it at a picture and it works out where the camera stood, reads the light a
 spot, in motion. For a video it follows the camera move too. It is rebuilt from shapes and props, not converted, and your picture is not used
 in the scene.
 
+## Ten machines
+
+![The same courtyard on ten machines, from 8-bit to a clean remaster](gallery/machines.jpg)
+
+The same place on every machine, oldest to newest: 8-bit, a four-green handheld, 16-bit, the default, a wobbling 32-bit, a foggy 64-bit, two
+from the early 2000s, a dream and a clean remaster. Ask for one by name ("like a Game Boy game", "N64"), or change it in the level's menu. The
+sound follows: on the oldest machines the scene's own tune comes out of a few beeping channels. Nobody has judged those by ear yet.
+
+## Several photos, one story
+
+![Six cuts of one film: a lane in the morning, a tram stop at noon, a rooftop pool at dusk](gallery/album.jpg)
+
+Give it an album. Photos of different places become chapters of one film and one level, with the same people all the way through and
+something carried from the first chapter to the last. Photos of the same place become one scene, with a camera where each photo was taken.
+
+## Start from a finished place
+
+| | | |
+|---|---|---|
+| ![A kitchen at breakfast](gallery/kitchen.jpg) | ![The back seat on a wet night](gallery/backseat.jpg) | ![A birthday in the garden](gallery/birthday.jpg) |
+| **School Morning.** Toast goes under the table. | **Nearly Home.** The long drive back. | **Make a Wish.** Just before the candles. |
+| ![The end of a beach day](gallery/beach.jpg) | ![A school corridor after the bell](gallery/corridor.jpg) | ![A country platform at dusk](gallery/platform.jpg) |
+| **Last Swim.** The dog waits for the light. | **Home Time.** One kid left, tying a shoe. | **The 7:40.** It comes, it goes, she is still there. |
+
+Nine finished scenes ship with the skill. Your agent starts from the nearest one and changes it, which is quicker and cheaper than starting
+from bare ground.
+
+## Give it to somebody
+
+<img src="gallery/gift.jpg" width="360" alt="A memory card that says For Mum, Christmas 2026, From Sam">
+
+A level packs into one file with a cover: who it is for, who it is from, a line of your own. They press once, the film plays, and then they
+can walk in. Before it builds anything personal your agent asks up to three quick questions (who is in it, one small true thing, who it is
+for), and the answers turn up on the things you find in the level.
+
 ## What makes it look right
 
 - **Console limits, on purpose.** Low-resolution picture, small textures, light baked into the corners of each shape, 16-bit colour, and
-  shadows, cracks and folds painted into everything. Five looks: `pixel`, `cube`, `ps2`, `ps1`, and `dream` for the soft, clean one.
+  shadows, cracks and folds painted into everything. Ten machines, with `pixel` the default.
 - **Always moving.** Water, washing, dust, neon, a blimp. Even the still is a frame of something.
 - **One strange thing** in each place, played straight.
 - **Rooms too.** Over 190 props, 65 of them for indoors: furniture, lamps, rain on the glass, light under the door.
@@ -109,12 +150,20 @@ agent that had only the skill and the request:
 
 The bedroom film shown here is a second version, rebuilt after that run with parts it had led us to add.
 
+Since those runs the skill has learnt to be cheaper: a search for props and options in place of reading whole guides, one review picture a
+round in place of three, and finished scenes to start from. On one trial that cut what an agent reads from about 122,000 characters to
+35,000. Two later runs with only part of that in place still took about 295,000 and 366,000 tokens (a laundromat on two machines; a
+three-photo story), so treat a scene as a big job until more runs say otherwise.
+
 ## Honest limits
 
 - It has been built and tested in Claude Code on one Mac. Other agents, Windows, Linux, Safari, phones and real gamepads are untried.
 - Working out a photo's camera is least sure when it looks straight down a street or straight at a wall.
 - Children can look like stern teenagers, and dogs a little sausage-like when they lie down.
 - Voices are synthetic babble, not speech. With words off there are none.
+- The chip sound of the oldest machines was tuned by measurement only. A scene or the menu can turn it off.
+- In an album the cameras are set by eye from each photo, close but not exact.
+- A gift file was tried in Chrome at desktop and phone size, not on a real phone or in Safari.
 - A Mac is kept awake while something renders. Closing the lid still puts it to sleep, and the render may have to be started again.
 - It makes places and small scenes, not whole games: there is no combat, no inventory, no saving your progress.
 - It borrows an era, not a franchise. Ask for a famous character and you get an original one.

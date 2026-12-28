@@ -10,6 +10,7 @@
 import { SR, TAU, dB, rng, white, filt, sweep, osc, modes, envelope, curve, Bus, Clip, reverb, loudness, limit, wav } from './mc-synth.js';
 import { MUSIC, compose, perform, describe, keyOf } from './mc-music.js';
 import { speak, charTimes, VOICES, STYLES } from './mc-voice.js';
+import { MACHINES, machineOf, colour, colourSlowly, stored, sampler, chipMusic, noiseBed, storedBed } from './mc-machine.js';
 export { charTimes, describe };
 
 /* ---------- spaces: the air a sound hangs in. An ambience brings its own, and cues and footsteps share it ---------- */
@@ -188,31 +189,44 @@ function breather(ms = 10) { let last = performance.now(); const ch = typeof Mes
 function gate(n, { from = 0, to = Infinity, fade = 1 }) { const len = n / SR; if (from <= 0 && to >= len) return null; const o = new Float32Array(n), f = Math.max(0.01, fade); for (let i = 0; i < n; i++) { const t = i / SR; o[i] = Math.max(0, Math.min(1, (t - from) / f, (Math.min(to, len) - t) / f)); } return o; }
 
 /* ---------- the sound of one stage ---------- */
-export function sound(stage, { space = null, auto = true, seed = 1 } = {}) {
+export function sound(stage, { space = null, auto = true, seed = 1, machine = undefined } = {}) {
   const amb = [], cues = [], lines = [], off = []; let tune = null, version = 0, volume = 1, muted = false, live = null, wanted = false, turn = 0; const cache = new Map(), shots = new Map(), listen = [];
   const len = () => stage.duration, touch = () => { version++; listen.forEach((f) => f()); return api; }, room = () => SPACES[space ?? (amb[0] ? AMBIENCES[amb[0].name].space : 'room')];
   const score = (natural) => (tune ? compose(tune.name, { len: len(), key: tune.key, tempo: tune.tempo, seed: tune.seed, natural }) : null), major = () => (tune ? score(false).major : 0), shift = () => 2 ** (((major() + 5) % 12 - 5) / 12);
+  // which machine's sound: what was set in code (sound.machine = ...), else ?machine= in the address, else sound(s, { machine }), else settings.sound.machine, else the picture's console.
+  // false or 'off': none. A console this file does not know sounds as it always did ('' here)
+  let forced; const query = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('machine') : null, asked = () => (forced !== undefined ? forced : query ?? machine ?? stage.options?.sound?.machine);
+  const isOff = (w) => w === false || w === 'off' || w === 'false' || w === '0', mkey = () => { let w = asked(); if (isOff(w)) return ''; if (w == null || w === true || w === 'auto' || w === 'true') w = stage.options?.console; return machineOf(w) ? w : ''; };
   const keep = (k, make, max) => { if (!cache.has(k)) { cache.set(k, make()); const old = [...cache.keys()].filter((q) => q[0] === k[0]); if (old.length > max) cache.delete(old[0]); cache.get(k).catch(() => cache.delete(k)); } return cache.get(k); };
 
   // the part that never stops: ambience and music, each kept apart so that a voice can push them back. natural: a longer cut for walking around in
-  const beds = (natural) => keep(`B${natural}|${natural ? 0 : len()}|${JSON.stringify([amb, tune])}`, async () => {
+  const airs = (natural) => keep(`A${natural}|${natural ? 0 : len()}|${JSON.stringify([amb, tune])}`, async () => {
     const wait = breather(), S = score(natural), n = Math.round((natural ? S?.len ?? 32 : len()) * SR), A = new Bus(n), solo = tune ? 0 : 7;
     for (const [i, a] of amb.entries()) {
       const M = AMBIENCES[a.name], b = new Bed(n, rng(a.name + i + seed)); M.make(b, a); await wait(); const w = SPACES[M.space]; b.bus.add(reverb(b.wet, { ...w }), 0.7); await wait(); b.bus.filt([['hp', 40], ['ls', 190, 0.7, -5]]);
       const g = dB(-27 + solo + (M.lv ?? 0) - loudness(b.bus)) * a.gain; A.add(b.bus, Number.isFinite(g) ? g : 0, natural ? null : gate(n, a)); await wait();
     }
-    let M = null; if (S) { M = await perform(S, n, { seed: tune.seed ?? 1, wait }); M.gain(tune.gain); const e = natural ? null : gate(n, tune); if (e) { const x = new Bus(n); x.add(M, 1, e); M = x; } } return { n, amb: A, music: M };
+    return { n, S, amb: A };
   }, natural ? 1 : 2);
-  const film = () => keep(`F${version}|${len()}|${stage.cuts?.length}`, async () => {
-    const { n, amb: A, music: M } = await beds(false), wait = breather(), out = new Bus(n), dry = new Bus(n), wet = new Bus(n), R = room(), k = shift();
+  // mk: the machine (mc-machine.js). One with its own band or its own sample memory gets its own beds; the others share the plain ones
+  const beds = (natural, mk = '') => { const K = machineOf(mk), own = K?.music || K?.sample ? mk : ''; return keep(`B${own}|${natural}|${natural ? 0 : len()}|${JSON.stringify([amb, tune])}`, async () => {
+    const { n, S, amb: A0 } = await airs(natural), wait = breather(), A = !own ? A0 : K.music === 'chip' ? await noiseBed(A0, K, wait) : K.sample ? await storedBed(A0, K, wait) : A0; await wait();
+    let M = null; if (S) { const P = { seed: tune.seed ?? 1, wait };
+      if (!own || !K.music) M = await perform(S, n, P); else if (K.music === 'chip') { const E = []; await perform(S, n, { ...P, tap: (e) => E.push(e) }); M = await chipMusic(S, E, n, K, wait); } else M = await perform(S, n, { ...P, clean: true, ...(K.music === 'samples' && { via: sampler(K), verb: K.verb ?? 1 }) });
+      if (own && K.echo) { M.add(M.echo(K.echo[0], K.echo[1], K.echo[2]), K.echo[3]); await wait(); }
+      M.gain(tune.gain); const e = natural ? null : gate(n, tune); if (e) { const x = new Bus(n); x.add(M, 1, e); M = x; } } return { n, amb: A, music: M };
+  }, 3); };
+  const film = (mk = mkey()) => keep(`F${version}|${len()}|${stage.cuts?.length}|${mk}`, async () => {
+    const K = machineOf(mk), { n, amb: A, music: M } = await beds(false, mk), wait = breather(), out = new Bus(n), dry = new Bus(n), wet = new Bus(n), R = room(), k = shift();
     const duck = lines.length ? new Float32Array(n).fill(1) : null; if (duck) for (const q of lines) { const a = q.at - 0.18, b = q.at + q.seconds + 0.45; for (let i = Math.floor(a * SR); i < b * SR; i++) { const t = i / SR, v = 1 - 0.52 * Math.max(0, Math.min(1, (t - a) / 0.18, (b - t) / 0.45)), j = ((i % n) + n) % n; if (v < duck[j]) duck[j] = v; } }
     const half = duck && duck.map((v) => 0.4 + 0.6 * v); out.add(A, 1, half); if (M) out.add(M, 1, duck); await wait();
-    for (const [i, q] of cues.entries()) { const D = CUES[q.name]; let x = cueSound(q.name, i, q.pitch * (D.tuned ? k : 1), q.seconds); if (q.flip && Array.isArray(x)) x = [x[1], x[0]]; dry.put(x, q.at, q.gain, q.pan); wet.put(x, q.at, q.gain * R.wet * (D.wet ?? 1), q.pan * 0.6); await wait(); }
-    for (const q of lines) { const x = voiceOf(q); dry.put(x, q.at, q.gain, q.pan); wet.put(x, q.at, q.gain * R.wet * 0.7, q.pan * 0.6); await wait(); }
-    if (cues.length || lines.length) { out.add(dry); out.add(reverb(wet, R)); await wait(); }
+    for (const [i, q] of cues.entries()) { const D = CUES[q.name]; let x = stored(cueSound(q.name, i, q.pitch * (D.tuned ? k : 1), q.seconds), K); if (q.flip && Array.isArray(x)) x = [x[1], x[0]]; dry.put(x, q.at, q.gain, q.pan); wet.put(x, q.at, q.gain * R.wet * (D.wet ?? 1), q.pan * 0.6); await wait(); }
+    for (const q of lines) { const x = stored(voiceOf(q), K); dry.put(x, q.at, q.gain, q.pan); wet.put(x, q.at, q.gain * R.wet * 0.7, q.pan * 0.6); await wait(); }
+    if (cues.length || lines.length) { out.add(dry); if (!K?.dry) out.add(reverb(wet, R)); await wait(); }
+    await colourSlowly(out, K, wait);                                                       // the machine's output and speaker. Nothing at all for a console with no sound of its own
     return toBuffer(limit(out, 0.8));
-  }, 1);
-  const roam = () => keep(`P${JSON.stringify([amb, tune])}`, async () => { const { n, amb: A, music: M } = await beds(true), out = new Bus(n).add(A); if (M) out.add(M); return toBuffer(limit(out, 0.8)); }, 1);
+  }, 3);
+  const roam = (mk = mkey()) => keep(`P${mk}|${JSON.stringify([amb, tune])}`, async () => { const { n, amb: A, music: M } = await beds(true, mk), out = new Bus(n).add(A); if (M) out.add(M); await colourSlowly(out, machineOf(mk), breather()); return toBuffer(limit(out, 0.8)); }, 2);
   const voiceOf = (q) => { const x = speak(q.text, q.seconds, { voice: q.voice, style: q.style, pitch: q.pitch, times: q.times, tonic: major() }), g = dB((q.style === 'blip' || q.style === 'chime' || q.style === 'robot' ? -18.5 : -16.5) - loudness(x, { win: 0.1, most: true })); for (let i = 0; i < x.length; i++) x[i] *= g; return x; };
   const toBuffer = (b) => { const o = new AudioBuffer({ numberOfChannels: 2, length: b.n, sampleRate: SR }); o.copyToChannel(b.L, 0); o.copyToChannel(b.R, 1); return o; };
 
@@ -223,13 +237,16 @@ export function sound(stage, { space = null, auto = true, seed = 1 } = {}) {
   async function follow() {
     if (!wanted) return; requestAnimationFrame(follow); if (live.busy) return;
     if (!stage.playing || document.hidden) { hush(0.08); return; }
-    const play = stage.mode === 'play', id = play ? 'P' + version : 'F' + version + '|' + len(); if (!amb.length && !tune && (play || (!cues.length && !lines.length))) { hush(0.3); return; }
+    const mk = mkey(), play = stage.mode === 'play', base = play ? 'P' + version : 'F' + version + '|' + len(), id = base + '|' + mk; if (!amb.length && !tune && (play || (!cues.length && !lines.length))) { hush(0.3); return; }
     const L = len(), pos = ((stage.t % L) + L) % L, s = live.src; if (s && s.id === id) { if (play) return; const at = (s.off + live.ac.currentTime - s.t0) % L, d = Math.abs(at - pos); if (Math.min(d, L - d) < 0.2) return; }
-    live.busy = true; try { const buf = await (play ? roam() : film()); if (!wanted) return; const slow = s && s.id !== id ? 0.7 : 0.05; hush(slow); const node = live.ac.createBufferSource(), g = live.ac.createGain(), t = live.ac.currentTime, off = play ? 0 : ((stage.t % L) + L) % L; node.buffer = buf; node.loop = true; g.gain.value = 0; node.connect(g).connect(live.bed); node.start(t, off); live.src = { node, g, id, t0: t, off }; ramp(g.gain, 1, slow); } catch (e) { console.error(e); wanted = false; } finally { live.busy = false; }
+    live.busy = true; try { const buf = await (play ? roam(mk) : film(mk)); if (!wanted) return;
+      // only the machine changed: the new sound comes in under the old one at the very same place, so the music never doubles or jumps. (If the picture fell far behind while this was made, go to the picture at once instead: one small skip, not two)
+      const t = live.ac.currentTime, now = ((stage.t % L) + L) % L, old = s && s === live.src && s.id !== id && s.base === base && s.node.buffer.length === buf.length ? (s.off + t - s.t0) % buf.duration : null, far = old != null && !play && Math.min(Math.abs(old - now), L - Math.abs(old - now)) > 0.2, same = old != null && !far;
+      const slow = same ? 0.35 : far ? 0.08 : s && s.id !== id ? 0.7 : 0.05, node = live.ac.createBufferSource(), g = live.ac.createGain(), off = same ? old : play ? 0 : now; hush(slow); node.buffer = buf; node.loop = true; g.gain.value = 0; node.connect(g).connect(live.bed); node.start(t, off); live.src = { node, g, id, base, t0: t, off }; ramp(g.gain, 1, slow); } catch (e) { console.error(e); wanted = false; } finally { live.busy = false; }
   }
   const shoot = (x, { gain = 1, pan = 0 } = {}) => { const a = open(); if (a.ac.state === 'suspended') a.ac.resume(); const s = a.ac.createBufferSource(), g = a.ac.createGain(), p = a.ac.createStereoPanner(); s.buffer = x; g.gain.value = gain; p.pan.value = Math.max(-1, Math.min(1, pan)); s.connect(g).connect(p).connect(a.out); s.start(); return s; };
   // a sound with the room already on it
-  const placed = (x, wetness) => { const R = room(), st = Array.isArray(x) ? x : [x, x], b = new Bus(st[0].length + Math.round(R.rt * SR)); b.put(x, 0, 1, 0, false); const w = new Bus(b.n).add(b); b.add(reverb(w, { ...R, ring: false }), R.wet * wetness); return toBuffer(limit(b, 0.8)); };
+  const placed = (x, wetness) => { const K = machineOf(mkey()), R = room(); x = stored(x, K); const st = Array.isArray(x) ? x : [x, x], b = new Bus(st[0].length + Math.round((R.rt + (K?.room?.rt ?? 0) / 2) * SR)); b.put(x, 0, 1, 0, false); if (!K?.dry) { const w = new Bus(b.n).add(b); b.add(reverb(w, { ...R, ring: false }), R.wet * wetness); } colour(b, K, { ring: false, short: true }); return toBuffer(limit(b, 0.8)); };
   const num = (v, what) => { if (typeof v === 'string' && stage.story?.when) v = stage.story.when(v); if (!Number.isFinite(v)) throw new Error(`memory card: ${what} needs a number of seconds, not ${JSON.stringify(v)}`); return v; };
 
   // when a person's feet come down, read from their pose through the whole film: a foot that was swinging and now stands still. After who.act() and stage.film()
@@ -250,8 +267,8 @@ export function sound(stage, { space = null, auto = true, seed = 1 } = {}) {
     voice(at, seconds, text, o = {}) { const q = { voice: 'girl', style: 'blip', pitch: 1, gain: 1, pan: 0, ...o, at: num(at, 'voice(at, seconds, text)'), seconds: num(seconds, 'voice(at, seconds, text)'), text: String(text) }; if (typeof q.voice === 'string') need(VOICES, q.voice, 'voice'); if (!STYLES.includes(q.style)) throw new Error(`memory card: no voice style "${q.style}". There are: ${STYLES.join(', ')}`); lines.push(q); return touch(); },
     // train({ arrive, leave }): the sounds of train({ stop }), given the same object: it brakes from the start of the film, its doors open and shut, it goes. from: 1 if it comes from the right of the picture
     train({ arrive, leave, from = -1, gain = 1 } = {}) {
-      const D = len(); if (!(arrive > 0.5 && leave >= arrive + 2 && leave <= D)) throw new Error(`memory card: sound train({ arrive, leave }) needs the same seconds as the train's stop: arrive after 0.5, leave at least 2 later and inside the film (${D} s)`);
-      const o = { gain, pan: 0, pitch: 1, flip: from > 0 }; cues.push({ ...o, at: 0, name: 'train-stop', seconds: arrive }, { ...o, at: arrive + 0.38, name: 'train-doors' }, { ...o, at: leave - 1.32, name: 'train-doors' }); if (D - leave > 0.8) cues.push({ ...o, at: leave, name: 'train-leave', seconds: D - leave }); return touch();
+      const D = len(); if (!(arrive >= 0 && leave >= arrive + 2 && leave <= D)) throw new Error(`memory card: sound train({ arrive, leave }) needs the same seconds as the train's stop: arrive 0 or later, leave at least 2 later and inside the film (${D} s)`);
+      const o = { gain, pan: 0, pitch: 1, flip: from > 0 }; if (arrive > 0.5) cues.push({ ...o, at: 0, name: 'train-stop', seconds: arrive }); cues.push({ ...o, at: arrive + 0.38, name: 'train-doors' }, { ...o, at: leave - 1.32, name: 'train-doors' }); if (D - leave > 0.8) cues.push({ ...o, at: leave, name: 'train-leave', seconds: D - leave }); return touch();
     },
     // steps(who | [seconds, ...] | { from, to, every 0.5 }, surface, { gain, pan, pitch }): left, right, left, never twice the same. who: a person from mc-cast, heard whenever a foot comes down
     steps(times, surface = 'tile', o = {}) { if (!SURFACES.includes(surface)) throw new Error(`memory card: no surface "${surface}". There are: ${SURFACES.join(', ')}`); const T = Array.isArray(times) ? times : times?.isObject3D ? footfalls(times) : Array.from({ length: Math.max(0, Math.floor((num(times.to, 'steps({ from, to, every })') - (times.from ?? 0)) / (times.every ?? 0.5) + 1e-6) + 1) }, (_, i) => (times.from ?? 0) + i * (times.every ?? 0.5)), r = rng('steps' + cues.length); T.forEach((t, i) => cues.push({ at: num(t, 'steps'), name: 'step-' + surface, pan: (o.pan ?? 0) + (i % 2 ? 0.08 : -0.08), pitch: (o.pitch ?? 1) * (0.94 + r() * 0.12) * (i % 2 ? 1.03 : 1), gain: (o.gain ?? 1) * (0.82 + r() * 0.3) })); return touch(); },
@@ -274,8 +291,12 @@ export function sound(stage, { space = null, auto = true, seed = 1 } = {}) {
     get position() { const s = live?.src; return s ? (s.off + live.ac.currentTime - s.t0) % s.node.buffer.duration : null; },
     get active() { return !!(amb.length || cues.length || lines.length || tune); }, get names() { return { ambience: Object.keys(AMBIENCES), music: Object.keys(MUSIC), cues: Object.keys(CUES), voices: Object.keys(VOICES), styles: STYLES, surfaces: SURFACES }; }, get plan() { return { ambience: amb, music: tune, cues, voices: lines }; },
     onChange(f) { listen.push(f); return api; },
+    // machine: whose sound this is. Left alone it follows the picture's console: 8bit and handheld play the score on chip channels, 16bit from short samples with an echo, ps1 and n64 darker,
+    // and pixel, ps2, cube and dream are untouched. Set false for none of that, a name for that one whatever the picture, true to follow the console (even in a scene that asked for none), null for what the scene asked. It changes while the sound plays.
+    // Reading it gives false when it is off, else the name in force ('clean' when the console has no sound of its own). machines: the names there are
+    set machine(v) { forced = v == null ? undefined : v === true || v === 'auto' ? true : isOff(v) ? false : String(v); listen.forEach((f) => f()); }, get machine() { return isOff(asked()) ? false : mkey() || 'clean'; }, get machines() { return Object.keys(MACHINES); },
     // live(name, { gain, pan, pitch }): now. Four takes of each, in turn, in the scene's own room and the music's key
-    live(name, { pitch = 1, ...o } = {}) { const D = need(CUES, name, 'cue'), k = pitch * (D.tuned ? shift() : 1), id = `${name}|${k.toFixed(3)}|${turn++ % 4}|${room().rt}`; if (!shots.has(id)) { if (shots.size > 160) shots.clear(); shots.set(id, placed(cueSound(name, turn, k), D.wet ?? 1)); } return shoot(shots.get(id), o); },
+    live(name, { pitch = 1, ...o } = {}) { const D = need(CUES, name, 'cue'), k = pitch * (D.tuned ? shift() : 1), id = `${name}|${k.toFixed(3)}|${turn++ % 4}|${room().rt}|${mkey()}`; if (!shots.has(id)) { if (shots.size > 160) shots.clear(); shots.set(id, placed(cueSound(name, turn, k), D.wet ?? 1)); } return shoot(shots.get(id), o); },
     // talk(text, { seconds, ... as voice() }): a line spoken now, for dialogue boxes in play mode. The band steps back. Returns { seconds, stop() }
     talk(text, { seconds = Math.max(0.4, [...text].length * 0.045), ...o } = {}) { const q = { voice: 'girl', style: 'blip', pitch: 1, gain: 1, pan: 0, ...o, seconds, text }, s = shoot(placed(voiceOf(q), 0.7), q); api.duck(seconds); return { seconds, stop: () => { try { s.stop(); } catch { /* it had finished */ } api.duck(0); } }; },
     // duck(seconds, to 0.48): turn music and ambience down for a while, live

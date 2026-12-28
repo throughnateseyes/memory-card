@@ -15,13 +15,32 @@ export const FORMATS = { '1080p': [1920, 1080], '720p': [1280, 720], '4k': [3840
 // lines: picture height in pixels (the short side when tall). ss: supersampling. bloom, haze: glow. snap: corners jump to a grid. affine: textures swim.
 // texel: how hard the texture's own pixels are (0 smooth, 1 every texel, 0.5 half as many). grime: contrast painted into every surface. shade: how black the corners go.
 // expo, black, punch, vib: exposure, black point, contrast, colour. shadow: the colour dark places lean to. vig: dark edges.
+// Newer fields, all off when left out. palette: a name from PALETTES or a list of colours; ramp: the picture becomes that palette's shades from dark to light, by brightness.
+// level: 0..1, the picture stretches itself between its own darkest and lightest, so a night room and a noon beach both use every shade. flat: textures melt towards one colour.
+// bands: light falls in flat steps, that many to each doubling of it. edge: dark outlines where the depth jumps. ink: and where the colour changes. mono: how much red, green and blue count as brightness on a ramp. checker: neat two-pixel dither. smear: textures blurred and stretched. blurx: the picture smeared sideways.
+// grain: dither that crawls. lcd: a faint grid between the pixels. fog: { near, far, dark, sky } pulls the fog in, darkens it, or colours it like the sky. native: as many lines as the screen has.
+// hud, hudLines: how fine words are drawn, and how tall the screen counts for them (480 unless given; fewer makes words larger). era: shown in the menu.
+// The order here is the order in the menu: oldest first.
 export const CONSOLES = {
-  dream: { label: 'Dream', lines: 540, ss: 2, bloom: 0.8, soft: 0.3, haze: 1, snap: 0, affine: 0, dither: 0.6, bits: 6, nearest: false, sat: 1.22, note: 'How you remember it: a pre-rendered intro movie' },
-  pixel: { label: '32-bit', lines: 270, ss: 1, bloom: 0, soft: 0, haze: 0.9, snap: 0, affine: 0, dither: 1.1, bits: 5, nearest: true, sat: 1.1, texel: 0.5, grime: 2.7, shade: 1.5, expo: 0.86, black: 0.035, punch: 0.5, vib: 1.3, shadow: [0.92, 0.95, 1.1], vig: 0.12, flare: 0, note: 'Fat pixels, dirty walls, loud costumes' },
-  ps2: { label: '128-bit', lines: 360, ss: 1, bloom: 0.12, soft: 0, haze: 1, snap: 0, affine: 0, dither: 0.9, bits: 5.5, nearest: true, sat: 0.95, texel: 1, grime: 2.4, shade: 1.8, expo: 0.7, black: 0.07, punch: 0.45, vib: 1.02, shadow: [1.02, 1, 0.86], vig: 0.45, flare: 0.4, note: 'Moody, earthy, photographic textures, jagged edges' },
-  cube: { label: 'Cube', lines: 360, ss: 1, bloom: 0.1, soft: 0, haze: 0.6, snap: 0, affine: 0, dither: 0.5, bits: 6, nearest: true, sat: 1.22, texel: 1, grime: 2.5, shade: 1.6, expo: 0.8, black: 0.06, punch: 0.5, vib: 1.45, shadow: [0.86, 0.95, 1.25], vig: 0, flare: 0.5, note: 'Tropical: acid greens, cyan and purple, painted stone' },
-  ps1: { label: 'Wobble', lines: 270, ss: 1, bloom: 0, soft: 0, haze: 1.1, snap: 1, affine: 1, dither: 1.6, bits: 5, nearest: true, sat: 1.1, texel: 0.5, grime: 2.7, shade: 1.5, expo: 0.86, black: 0.035, punch: 0.5, vib: 1.25, vig: 0.12, flare: 0, note: '1997: 32-bit with wobbling corners and swimming textures' },
+  '8bit': { label: '8-bit', era: '1986', lines: 224, ss: 1, bloom: 0, soft: 0, haze: 0.4, snap: 0, affine: 0, dither: 0, bits: 8, nearest: true, sat: 1.3, texel: 0.25, grime: 1.2, shade: 1.3, expo: 0.9, black: 0.02, punch: 0.6, vib: 1.5, vig: 0, flare: 0, flat: 0.8, bands: 1, level: 0.75, palette: 'harsh', paldither: 0.4, edge: 0.8, hud: 2, hudLines: 336, note: 'The oldest: a handful of harsh colours, flat and blocky' },
+  handheld: { label: 'Handheld', era: '1989', lines: 144, ss: 1, bloom: 0, soft: 0, haze: 0.5, snap: 0, affine: 0, dither: 0.45, bits: 8, nearest: true, sat: 1, texel: 0.5, grime: 1.3, shade: 1.3, expo: 0.9, black: 0.02, punch: 0.5, vib: 1, vig: 0, flare: 0, flat: 0.6, level: 1, palette: 'green', ramp: true, mono: [0.45, 0.5, 0.05], edge: 0.7, ink: 0.7, lcd: 0.16, hud: 2, hudLines: 288, note: 'A pocket screen: four shades of green, and the dots between them' },
+  '16bit': { label: '16-bit', era: '1991', lines: 224, ss: 1, bloom: 0, soft: 0, haze: 0.7, snap: 0, affine: 0, dither: 0, bits: 3, checker: 1, nearest: true, sat: 1.15, texel: 0.5, grime: 1.6, shade: 1.3, expo: 0.9, black: 0.03, punch: 0.5, vib: 1.4, vig: 0, flare: 0, flat: 0.35, bands: 1.4, level: 0.25, edge: 0.6, hudLines: 360, note: 'Drawn by hand: crisp pixels, outlines, light in flat steps' },
+  pixel: { label: '32-bit', era: '1996', lines: 270, ss: 1, bloom: 0, soft: 0, haze: 0.9, snap: 0, affine: 0, dither: 1.1, bits: 5, nearest: true, sat: 1.1, texel: 0.5, grime: 2.7, shade: 1.5, expo: 0.86, black: 0.035, punch: 0.5, vib: 1.3, shadow: [0.92, 0.95, 1.1], vig: 0.12, flare: 0, note: 'Fat pixels, dirty walls, loud costumes' },
+  ps1: { label: 'Wobble', era: '1997', lines: 240, ss: 1, bloom: 0, soft: 0, haze: 1.1, snap: 0.75, affine: 1.25, dither: 1.7, grain: 0.6, bits: 5, nearest: true, sat: 0.95, texel: 0.5, grime: 2.8, shade: 1.7, expo: 0.8, black: 0.05, punch: 0.55, vib: 1.05, shadow: [0.9, 0.96, 1.08], vig: 0.35, flare: 0, interlace: 0.5, fog: { near: 0.4, far: 0.5, dark: 0.55 }, note: '1997: corners that jitter, textures that swim, grain, and a dark distance' },
+  n64: { label: '64-bit', era: '1998', lines: 240, ss: 2, bloom: 0, soft: 0, haze: 1.2, snap: 0, affine: 0, dither: 0.35, bits: 5.5, nearest: false, sat: 1.2, texel: 0, smear: 2.2, blurx: 0.6, grime: 1.3, shade: 1.25, expo: 0.92, black: 0.03, punch: 0.4, vib: 1.5, vig: 0, flare: 0, fog: { near: 0.2, far: 0.4, sky: 0.5 }, note: 'Chunky and soft: smeared textures, blurred edges, thick coloured fog' },
+  ps2: { label: '128-bit', era: '2001', lines: 360, ss: 1, bloom: 0.12, soft: 0, haze: 1, snap: 0, affine: 0, dither: 0.9, bits: 5.5, nearest: true, sat: 0.95, texel: 1, grime: 2.4, shade: 1.8, expo: 0.7, black: 0.07, punch: 0.45, vib: 1.02, shadow: [1.02, 1, 0.86], vig: 0.45, flare: 0.4, note: 'Moody, earthy, photographic textures, jagged edges' },
+  cube: { label: 'Cube', era: '2002', lines: 360, ss: 1, bloom: 0.1, soft: 0, haze: 0.6, snap: 0, affine: 0, dither: 0.5, bits: 6, nearest: true, sat: 1.22, texel: 1, grime: 2.5, shade: 1.6, expo: 0.8, black: 0.06, punch: 0.5, vib: 1.45, shadow: [0.86, 0.95, 1.25], vig: 0, flare: 0.5, note: 'Tropical: acid greens, cyan and purple, painted stone' },
+  dream: { label: 'Dream', era: 'memory', lines: 540, ss: 2, bloom: 0.8, soft: 0.3, haze: 1, snap: 0, affine: 0, dither: 0.6, bits: 6, nearest: false, sat: 1.22, note: 'How you remember it: a pre-rendered intro movie' },
+  hd: { label: 'Remaster', era: 'today', lines: 1080, native: true, ss: 2, bloom: 0.1, soft: 0, haze: 0.8, snap: 0, affine: 0, dither: 0, bits: 8, nearest: false, sat: 1.08, texel: 0, grime: 1.5, shade: 1.3, expo: 0.9, black: 0.03, punch: 0.45, vib: 1.2, vig: 0, flare: 0.3, hud: 1, note: 'The re-release: the same models and textures, clean and sharp' },
 };
+// palettes for the machines that had one. A scene made for such a machine can bring its own: settings.look = { palette: 'pocket' }, or a list of colours
+export const PALETTES = {
+  green: ['#1a2b14', '#3d5c24', '#8aa02e', '#c8d47e'], pocket: ['#1d1d1a', '#5c5c54', '#a3a396', '#dedece'],
+  harsh: ['#0a0a12', '#f8f8f0', '#86868e', '#3a3a5c', '#d82c20', '#f08030', '#f8d038', '#58d854', '#107838', '#38c8d8', '#3c7cf8', '#1830a8', '#8038c8', '#f070b8', '#f8b890', '#a05028'],
+};
+// other names people use for a machine. consoleKey(name) gives the real one, or says which there are
+export const ALIASES = { nes: '8bit', gameboy: 'handheld', gb: 'handheld', snes: '16bit', remaster: 'hd' };
+export function consoleKey(name) { const n = String(name ?? '').trim().toLowerCase().replace(/[\s_]+/g, ''), keys = Object.keys(CONSOLES), k = keys.includes(n) ? n : Object.hasOwn(ALIASES, n) ? ALIASES[n] : keys.find((q) => [CONSOLES[q].label.toLowerCase(), CONSOLES[q].label.toLowerCase().replace(/-/g, '')].includes(n)); if (!k) throw new Error('memory card: no console "' + name + '". Consoles: ' + keys.join(', ') + ' (also ' + Object.entries(ALIASES).map(([a, b]) => a + ' for ' + b).join(', ') + ')'); return k; }
 
 /* ---------- times of day ---------- */
 // top, mid, low: sky colours. sun: colour, power, [azimuth, height] in degrees. amb: how strongly the sky fills shadows. fog: colour, near, far.
@@ -41,8 +60,9 @@ export const U = {
   uCaustic: { value: null }, uWaterY: { value: -999 }, uCausticOn: { value: 0 }, uSunCol: { value: new THREE.Color() }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uCausticBox: { value: new THREE.Vector4(-1e4, -1e4, 1e4, 1e4) },
   uLampP: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, -999, 0, 1)) }, uLampC: { value: Array.from({ length: 8 }, () => new THREE.Color(0, 0, 0)) },
   uEnv: { value: null }, uWind: { value: 1 }, uMode: { value: 0 }, uClipY: { value: -1e4 }, uSkyTop: { value: new THREE.Color() }, uSkyLow: { value: new THREE.Color() },
+  uFlat: { value: 0 }, uSmear: { value: 0 }, uBands: { value: 0 },
 };
-const MATS = new Set(), CONTROL = { nearest: false };
+const MATS = new Set(), CONTROL = { nearest: false, newer: false }, NEWER_MAT = ['flat', 'smear', 'bands'];   // newer: the surfaces carry the newer machines' tricks. The first five machines get the surface they always had, to the letter
 
 // mat({ map, color, ... }): the one surface everything is made of.
 //   map: texture or its name    color: tint    alpha: cut-out    glow: 0..n shows its own colour in the dark    shine: 0..1 fake chrome (sphere map)
@@ -55,7 +75,7 @@ export function mat({ map = null, color = '#ffffff', alpha = false, glow = 0, gl
   if (additive) { m.transparent = true; m.blending = THREE.AdditiveBlending; m.depthWrite = false; m.fog = false; }
   const own = { uGlow: { value: glow }, uShine: { value: shine }, uWindK: { value: wind }, uFlutter: { value: flutter }, uScroll: { value: new THREE.Vector2(...(scroll ?? [0, 0])) }, uGlowMap: { value: glowMap }, uUnlit: { value: unlit || additive ? 1 : 0 }, uFine: { value: fine ? 1 : 0 } };
   m.userData = { mc: true, own, glow, shine, wind, baked };
-  m.defines = { ...(baked && { BAKED: 1 }), ...(glowMap && { GLOWMAP: 1 }), ...((wind || flutter) && { WIND: 1 }), ...((alpha || t?.userData.alpha) && { CARD: 1 }) };
+  m.defines = { ...(CONTROL.newer && { NEWER: 1 }), ...(baked && { BAKED: 1 }), ...(glowMap && { GLOWMAP: 1 }), ...((wind || flutter) && { WIND: 1 }), ...((alpha || t?.userData.alpha) && { CARD: 1 }) };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, own);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
@@ -102,6 +122,9 @@ export function mat({ map = null, color = '#ffffff', alpha = false, glow = 0, gl
         #endif
       }`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      #ifdef NEWER
+        uniform float uFlat, uSmear, uBands;
+      #endif
       uniform float uTexel, uGrime, uShade, uFine; uniform float uGlow, uShine, uAffine, uWaterY, uCausticOn, uLoop, uUnlit, uClipY; uniform sampler2D uCaustic, uEnv; uniform vec3 uSunCol, uSunDir; uniform vec4 uCausticBox;
       #ifdef GLOWMAP
         uniform sampler2D uGlowMap;
@@ -110,12 +133,27 @@ export function mat({ map = null, color = '#ffffff', alpha = false, glow = 0, gl
       .replace('#include <map_fragment>', `if (vWp.y < uClipY) discard;
       #ifdef USE_MAP
         vec4 sampledDiffuseColor = texture2D(map, vAffUv / vAff); 
-        { vec2 q = vAffUv / vAff; vec2 gx = dFdx(q), gy = dFdy(q); if (uTexel > 0.0) { vec2 ts = vec2(textureSize(map, 0)) * mix(uTexel, 1.0, uFine); q = (floor(q * ts) + 0.5) / ts; } sampledDiffuseColor = textureGrad(map, q, gx, gy);
-          if (uGrime > 1.0) { const vec3 W = vec3(0.3, 0.59, 0.11); float la = dot(sampledDiffuseColor.rgb, W) + 0.004, lm = dot(textureLod(map, q, 4.0).rgb, W) + 0.004; float top = max(sampledDiffuseColor.r, max(sampledDiffuseColor.g, sampledDiffuseColor.b)) + 1e-3; sampledDiffuseColor.rgb *= min(clamp(pow(la / lm, (uGrime - 1.0) * (1.0 - 0.72 * uFine)), 0.2, 1.9), max(1.0, 0.96 / top)); } }
+        { vec2 q = vAffUv / vAff; vec2 gx = dFdx(q), gy = dFdy(q);
+          #ifdef NEWER
+            if (uSmear > 0.0) { float sm = exp2(uSmear * (1.0 - 0.75 * uFine));
+              #ifdef CARD
+                sm = min(sm, 1.6);
+              #endif
+              gx *= sm; gy *= sm; }
+          #endif
+          if (uTexel > 0.0) { vec2 ts = vec2(textureSize(map, 0)) * mix(uTexel, 1.0, uFine); q = (floor(q * ts) + 0.5) / ts; } sampledDiffuseColor = textureGrad(map, q, gx, gy);
+          if (uGrime > 1.0) { const vec3 W = vec3(0.3, 0.59, 0.11); float la = dot(sampledDiffuseColor.rgb, W) + 0.004, lm = dot(textureLod(map, q, 4.0).rgb, W) + 0.004; float top = max(sampledDiffuseColor.r, max(sampledDiffuseColor.g, sampledDiffuseColor.b)) + 1e-3; sampledDiffuseColor.rgb *= min(clamp(pow(la / lm, (uGrime - 1.0) * (1.0 - 0.72 * uFine)), 0.2, 1.9), max(1.0, 0.96 / top)); }
+          #ifdef NEWER
+            if (uFlat > 0.0) sampledDiffuseColor.rgb = mix(sampledDiffuseColor.rgb, textureLod(map, q, 5.0).rgb, uFlat * (1.0 - uFine));
+          #endif
+        }
         diffuseColor *= sampledDiffuseColor;
       #endif`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         vec3 vb = vBake; if (uShade > 1.0) { float L = max(vb.r, max(vb.g, vb.b)); vb *= clamp(pow(L / 0.62, uShade - 1.0), 0.08, 1.12); } reflectedLight.indirectDiffuse += vb * diffuseColor.rgb;
+        #ifdef NEWER
+        if (uBands > 0.0) { vec3 lt = (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse) / max(diffuseColor.rgb, vec3(1e-3)); float L = max(lt.r, max(lt.g, lt.b)); if (L > 1e-4) { float k = exp2((floor(log2(L) * uBands) + 0.5) / uBands) / L; reflectedLight.directDiffuse *= k; reflectedLight.indirectDiffuse *= k; } }
+        #endif
         if (uCausticOn > 0.0 && vWp.y < uWaterY + 1.6 && vWp.x > uCausticBox.x && vWp.z > uCausticBox.y && vWp.x < uCausticBox.z && vWp.z < uCausticBox.w) {
           // light through water: on the floor below it, and thrown up faintly on walls just above
           vec2 cuv = (vWp.xz - uSunDir.xz / max(uSunDir.y, 0.3) * (vWp.y - uWaterY)) * 0.24; if (abs(vWn.y) < 0.5) cuv = vec2(vWp.x + vWp.z, vWp.y * 1.3) * 0.24;
@@ -153,12 +191,20 @@ const SKY_F = `varying vec3 vD; uniform vec3 uSkyTop, uSkyMid2, uSkyLow, uSunCol
     gl_FragColor = vec4(c, 1.0); }`;
 
 const FINAL_F = `varying vec2 vUv; uniform sampler2D tLow, tSoft, tB1, tB2, tB3, tDepth, tHud; uniform vec2 uRes, uOut, uSunUv; uniform float uBloom, uSoft, uSat, uDither, uBits, uInter, uFlare, uHudOn, uFade, uNear, uGrain, uFrame, uCrt, uExpo, uBlack, uPunch, uVib, uVig; uniform vec3 uShadow; uniform vec3 uSunCol, uTint, uFadeCol; 
+  #ifdef NEWER
+  uniform sampler2D tMeter; uniform vec3 uPal[16]; uniform float uPalN, uRamp, uPalDither, uLevel, uEdge, uChecker, uBlurX, uLcd, uGrainK, uGam, uInk; uniform vec2 uNF, uLvK; uniform vec3 uMono;
+  float h12(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+  float wAt(vec2 p){ return 1.0 - texture2D(tDepth, p).r * (1.0 - uNF.x / uNF.y); }   // one over the distance, up to scale: flat things give a straight line of it across the screen
+  #endif
   float bayer(vec2 p){ vec2 q = mod(p, 4.0); float a = mod(q.x, 2.0), b = mod(q.y, 2.0), c = floor(q.x / 2.0), d = floor(q.y / 2.0); return ((2.0 * abs(a - b) + b) * 4.0 + 2.0 * abs(c - d) + d) / 16.0 - 0.47; }
   vec3 enc(vec3 c){ return mix(c * 12.92, 1.055 * pow(max(c, 0.0), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
   float disc(vec2 p, vec2 c, float r, float s){ p -= c; p.x *= uOut.x / uOut.y; return smoothstep(r, r - s, length(p)); }
   void main(){ vec2 uv = vUv; if (uCrt > 0.0) { vec2 q = uv * 2.0 - 1.0; q *= 1.0 + 0.045 * dot(q.yx, q.yx) * uCrt; uv = q * 0.5 + 0.5; }
     vec2 px = floor(uv * uRes); vec2 tx = 1.0 / uRes; vec3 c = uNear > 0.5 ? texture2D(tLow, (px + 0.5) / uRes).rgb : texture2D(tLow, uv).rgb;
     if (uNear < 0.5) { vec3 n = texture2D(tLow, uv + vec2(tx.x, 0.0)).rgb + texture2D(tLow, uv - vec2(tx.x, 0.0)).rgb + texture2D(tLow, uv + vec2(0.0, tx.y)).rgb + texture2D(tLow, uv - vec2(0.0, tx.y)).rgb; c = max(vec3(0.0), c + (c - n * 0.25) * 0.28); }
+    #ifdef NEWER
+    if (uBlurX > 0.0) c = mix(c, texture2D(tLow, uv).rgb * 0.4 + (texture2D(tLow, uv + vec2(tx.x * 1.25, 0.0)).rgb + texture2D(tLow, uv - vec2(tx.x * 1.25, 0.0)).rgb) * 0.3, uBlurX);
+    #endif
     vec3 b1 = texture2D(tB1, uv).rgb, b2 = texture2D(tB2, uv).rgb, b3 = texture2D(tB3, uv).rgb;
     vec3 veil = b1 * 0.3 + b2 * 0.42 + b3 * 0.5; vec3 mist = texture2D(tSoft, uv).rgb; c = mix(c, max(c, mist * 1.12), uSoft) * (1.0 - uSoft * 0.06) + veil * uBloom * 0.6;
     if (uFlare > 0.0) { float vis = 0.0; for (int i = 0; i < 9; i++) { vec2 o = vec2(float(i - (i / 3) * 3) - 1.0, float(i / 3) - 1.0) * 0.012; vec2 s = uSunUv + o; if (s.x > 0.0 && s.x < 1.0 && s.y > 0.0 && s.y < 1.0) vis += step(0.99999, texture2D(tDepth, s).r); } vis /= 9.0; vis *= uFlare;
@@ -167,16 +213,41 @@ const FINAL_F = `varying vec2 vUv; uniform sampler2D tLow, tSoft, tB1, tB2, tB3,
     c *= uTint * uExpo; float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = max(vec3(0.0), mix(vec3(l), c, uSat));
     c = c * (1.0 + c * 0.10) / (1.0 + c * 0.32); c = enc(clamp(c, 0.0, 1.0)); c = mix(c, c * c * (3.0 - 2.0 * c), uPunch); c = max(vec3(0.0), (c - uBlack) / (1.0 - uBlack));
     { float g = dot(c, vec3(0.3, 0.59, 0.11)); float skin = smoothstep(0.02, 0.12, c.r - c.g) * smoothstep(0.02, 0.12, c.g - c.b); c = clamp(mix(vec3(g), c, mix(uVib, 1.0 + (uVib - 1.0) * 0.25, skin)), 0.0, 1.0); c *= mix(uShadow, vec3(1.0), smoothstep(0.0, 0.6, g)); vec2 e = uv - 0.5; c *= 1.0 - uVig * smoothstep(0.15, 0.62, dot(e, e) * 1.5); }
+    #ifdef NEWER
+    if (uEdge > 0.0) { vec2 p0 = (px + 0.5) / uRes; float w0 = wAt(p0), a = wAt(p0 + vec2(tx.x, 0.0)) + wAt(p0 - vec2(tx.x, 0.0)), b = wAt(p0 + vec2(0.0, tx.y)) + wAt(p0 - vec2(0.0, tx.y)); c *= 1.0 - uEdge * smoothstep(0.03, 0.07, max(w0 - 0.5 * a, w0 - 0.5 * b) / w0) * smoothstep(uNF.x / 140.0, uNF.x / 50.0, w0); }
+    if (uInk > 0.0) { vec2 p0 = (px + 0.5) / uRes; vec3 a = texture2D(tLow, p0).rgb; float la = dot(a, vec3(0.3, 0.59, 0.11)), m = 0.0; for (int i = 0; i < 4; i++) { vec2 o = i == 0 ? vec2(tx.x, 0.0) : i == 1 ? vec2(-tx.x, 0.0) : i == 2 ? vec2(0.0, tx.y) : vec2(0.0, -tx.y); vec3 b = texture2D(tLow, p0 + o).rgb; float lb = dot(b, vec3(0.3, 0.59, 0.11)); m = max(m, step(la, lb) * length(a - b) / (length(a) + length(b) + 1e-3)); } c *= 1.0 - uInk * smoothstep(0.14, 0.26, m); }
+    if (uLevel > 0.0) { vec2 st = texture2D(tMeter, vec2(0.5)).rg; float sd = sqrt(max(st.y - st.x * st.x, 0.0)), lo = max(0.0, st.x - uLvK.x * sd), hi = max(min(1.0, st.x + uLvK.y * sd), lo + 0.2); c = mix(c, clamp((c - lo) / (hi - lo), 0.0, 1.0), uLevel); }
+    float q = pow(2.0, uBits) - 1.0;
+    if (uPalN > 0.5) {   // a machine with a palette: words and fades go through it too, as they did
+      c = mix(c, uFadeCol, uFade); float clear = 1.0;
+      if (uHudOn > 0.5) { vec2 gr = uRes * 2.0, g0 = floor(uv * gr) + 0.5; vec4 h = texture2D(tHud, g0 / gr); float a = smoothstep(0.15, 0.5, h.a), ring = 0.0;   // words: twice as fine as the picture, hard-edged, and on a ramp ringed with the darkest shade so they read on any ground
+        if (uRamp > 0.5) { for (int i = 0; i < 9; i++) ring = max(ring, texture2D(tHud, (g0 + vec2(float(i - (i / 3) * 3) - 1.0, float(i / 3) - 1.0)) / gr).a); ring = smoothstep(0.3, 0.6, ring) * (1.0 - a); }
+        vec3 hc = h.rgb / max(h.a, 1e-3); if (uRamp > 0.5) { float l = dot(hc, vec3(0.299, 0.587, 0.114)); hc = vec3(smoothstep(0.5, 0.9, l)); }   // four shades: panels go dark, letters go light
+        c = mix(mix(c, vec3(0.0), ring), hc, a); clear = 1.0 - max(a, ring); }
+      if (uRamp > 0.5) { float n = uPalN - 1.0, g = pow(clamp(dot(c, uMono), 0.0, 1.0), uGam); c = uPal[int(clamp(floor(g * n + 0.5 + bayer(px) * uDither * clear), 0.0, n))]; }
+      else { float d1 = 1e9, d2 = 1e9; vec3 c1 = c, c2 = c; for (int i = 0; i < 16; i++) { if (float(i) >= uPalN) break; vec3 e = c - uPal[i]; float d = dot(e * e, vec3(0.3, 0.5, 0.2)); if (d < d1) { d2 = d1; c2 = c1; d1 = d; c1 = uPal[i]; } else if (d < d2) { d2 = d; c2 = uPal[i]; } }
+        c = sqrt(d1) / (sqrt(d1) + sqrt(d2) + 1e-5) > 0.5 - 0.16 * uPalDither * clear && mod(px.x + px.y, 2.0) > 0.5 ? c2 : c1; }
+      if (uLcd > 0.0) { vec2 cell = uOut / uRes, f = fract(uv * uRes) * cell; c = mix(c, uPal[int(uPalN) - 1], max(step(f.x, 1.0), step(f.y, 1.0)) * uLcd * smoothstep(2.5, 5.0, min(cell.x, cell.y))); } }
+    else if (uChecker > 0.5) { vec3 v = c * q, f = fract(v); c = (floor(v) + mix(step(vec3(0.5), f), vec3(mod(px.x + px.y, 2.0)), step(vec3(0.3), f) * step(f, vec3(0.7)))) / q; }
+    else if (uGrainK > 0.0) c = floor(c * q + 0.5 + (bayer(px) + (h12(px + uFrame * 17.0) - 0.5) * uGrainK) * uDither) / q;
+    else c = floor(c * q + 0.5 + bayer(px) * uDither) / q;
+    if (uInter > 0.0) c *= 1.0 - uInter * 0.10 * step(1.0, mod(px.y, 2.0));
+    if (uPalN < 0.5) c = mix(c, uFadeCol, uFade);
+    if (uHudOn > 0.5 && uPalN < 0.5)
+    #else
     float q = pow(2.0, uBits) - 1.0; c = floor(c * q + 0.5 + bayer(px) * uDither) / q;
     if (uInter > 0.0) c *= 1.0 - uInter * 0.10 * step(1.0, mod(px.y, 2.0));
     c = mix(c, uFadeCol, uFade);
-    if (uHudOn > 0.5) { vec4 h = vec4(0.0); if (uNear > 0.5) { vec2 gr = uRes * (uRes.y < 300.0 || uRes.x < 300.0 ? 2.0 : 1.0), g0 = floor(uv * gr); for (int i = 0; i < 9; i++) h += texture2D(tHud, (g0 + (vec2(float(i - (i / 3) * 3), float(i / 3)) + 0.5) / 3.0) / gr) / 9.0; } else h = texture2D(tHud, uv); c = mix(c, h.rgb / max(h.a, 1e-3), h.a); }
+    if (uHudOn > 0.5)
+    #endif
+    { vec4 h = vec4(0.0); if (uNear > 0.5) { vec2 gr = uRes * (uRes.y < 300.0 || uRes.x < 300.0 ? 2.0 : 1.0), g0 = floor(uv * gr); for (int i = 0; i < 9; i++) h += texture2D(tHud, (g0 + (vec2(float(i - (i / 3) * 3), float(i / 3)) + 0.5) / 3.0) / gr) / 9.0; } else h = texture2D(tHud, uv); c = mix(c, h.rgb / max(h.a, 1e-3), h.a); }
     if (uCrt > 0.0) { vec2 o = floor(uv * uOut); c *= 1.0 - 0.16 * uCrt * (0.5 + 0.5 * cos(uv.y * uRes.y * 6.28318)); c *= mix(vec3(1.0), vec3(mod(o.x, 3.0) < 1.0 ? 1.1 : 0.94, mod(o.x, 3.0) >= 1.0 && mod(o.x, 3.0) < 2.0 ? 1.1 : 0.94, mod(o.x, 3.0) >= 2.0 ? 1.1 : 0.94), uCrt); vec2 q = uv * 2.0 - 1.0; c *= 1.0 - 0.35 * uCrt * pow(max(abs(q.x), abs(q.y)), 8.0); if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) c = vec3(0.0); }
     gl_FragColor = vec4(c, 1.0); }`;
 
 /* ---------- the stage ---------- */
 export function createStage(canvas, settings = {}) {
   const opt = { console: 'pixel', time: 'noon', seconds: 14, lens: 48, wind: 1, seed: 1, bake: 24, tint: '#ffffff', ...settings };
+  opt.console = consoleKey(opt.console); if (opt.madeFor) opt.madeFor = consoleKey(opt.madeFor);   // 'gameboy' and 'Handheld' are 'handheld' from here on
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(1); renderer.autoClear = false; renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(opt.lens, 16 / 9, 0.08, 900), fxScene = new THREE.Scene(), fxCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; fxScene.add(quad);
@@ -196,16 +267,26 @@ export function createStage(canvas, settings = {}) {
   const bright = pass('varying vec2 vUv; uniform sampler2D t; uniform float k; void main(){ vec3 c = texture2D(t, vUv).rgb; float l = mix(max(c.r, max(c.g, c.b)), dot(c, vec3(0.3, 0.59, 0.11)), 0.35); gl_FragColor = vec4(min(c, vec3(5.0)) * smoothstep(k, k + 0.7, l), 1.0); }', { t: { value: null }, k: { value: 0.62 } });
   const gauss = pass('varying vec2 vUv; uniform sampler2D t; uniform vec2 d; void main(){ vec3 c = texture2D(t, vUv).rgb * 0.227; c += (texture2D(t, vUv + d * 1.385).rgb + texture2D(t, vUv - d * 1.385).rgb) * 0.316; c += (texture2D(t, vUv + d * 3.231).rgb + texture2D(t, vUv - d * 3.231).rgb) * 0.0703; gl_FragColor = vec4(c, 1.0); }', { t: { value: null }, d: { value: new THREE.Vector2() } });
   const copyD = pass('varying vec2 vUv; uniform sampler2D t, d; void main(){ gl_FragColor = texture2D(t, vUv); gl_FragDepth = texture2D(d, vUv).r; }', { t: { value: null }, d: { value: null } }, { depthTest: true, depthWrite: true, depthFunc: THREE.AlwaysDepth });
-  const final = pass(FINAL_F, { tLow: { value: null }, tSoft: { value: null }, tB1: { value: null }, tB2: { value: null }, tB3: { value: null }, tDepth: { value: null }, tHud: { value: hudTex }, uRes: { value: new THREE.Vector2() }, uOut: { value: new THREE.Vector2() }, uSunUv: { value: new THREE.Vector2() }, uBloom: { value: 1 }, uSoft: { value: 0 }, uSat: { value: 1 }, uDither: { value: 1 }, uBits: { value: 6 }, uInter: { value: 0 }, uFlare: { value: 0 }, uHudOn: { value: 0 }, uFade: { value: 0 }, uFadeCol: { value: new THREE.Color(0, 0, 0) }, uNear: { value: 0 }, uExpo: { value: 1 }, uBlack: { value: 0 }, uPunch: { value: 0.42 }, uVib: { value: 1 }, uVig: { value: 0 }, uShadow: { value: new THREE.Vector3(1, 1, 1) }, uGrain: { value: 0 }, uFrame: { value: 0 }, uCrt: { value: 0 }, uSunCol: skyU.uSunCol, uTint: { value: new THREE.Color(opt.tint) } });
+  const meterA = mk(8, 8, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), meterB = mk(1, 1, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+  const meter = pass('varying vec2 vUv; uniform sampler2D t; uniform vec3 uTint; uniform float uExpo, uSat, uPunch, uBlack; void main(){ vec2 m = vec2(0.0); for (int j = 0; j < 6; j++) for (int i = 0; i < 6; i++) { vec3 c = texture2D(t, (floor(vUv * 8.0) + (vec2(float(i), float(j)) + 0.5) / 6.0) / 8.0).rgb * uTint * uExpo; float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = max(vec3(0.0), mix(vec3(l), c, uSat)); c = clamp(c * (1.0 + c * 0.10) / (1.0 + c * 0.32), 0.0, 1.0); c = mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); c = mix(c, c * c * (3.0 - 2.0 * c), uPunch); c = max(vec3(0.0), (c - uBlack) / (1.0 - uBlack)); float g = dot(c, vec3(0.3, 0.59, 0.11)); m += vec2(g, g * g); } gl_FragColor = vec4(m / 36.0, 0.0, 1.0); }', { t: { value: null }, uTint: null, uExpo: null, uSat: null, uPunch: null, uBlack: null });
+  const meter2 = pass('varying vec2 vUv; uniform sampler2D t; void main(){ vec2 m = vec2(0.0); for (int j = 0; j < 8; j++) for (int i = 0; i < 8; i++) m += texelFetch(t, ivec2(i, j), 0).rg; gl_FragColor = vec4(m / 64.0, 0.0, 1.0); }', { t: { value: null } });
+  const final = pass(FINAL_F, { tLow: { value: null }, tSoft: { value: null }, tB1: { value: null }, tB2: { value: null }, tB3: { value: null }, tDepth: { value: null }, tHud: { value: hudTex }, uRes: { value: new THREE.Vector2() }, uOut: { value: new THREE.Vector2() }, uSunUv: { value: new THREE.Vector2() }, uBloom: { value: 1 }, uSoft: { value: 0 }, uSat: { value: 1 }, uDither: { value: 1 }, uBits: { value: 6 }, uInter: { value: 0 }, uFlare: { value: 0 }, uHudOn: { value: 0 }, uFade: { value: 0 }, uFadeCol: { value: new THREE.Color(0, 0, 0) }, uNear: { value: 0 }, uExpo: { value: 1 }, uBlack: { value: 0 }, uPunch: { value: 0.42 }, uVib: { value: 1 }, uVig: { value: 0 }, uShadow: { value: new THREE.Vector3(1, 1, 1) }, uGrain: { value: 0 }, uFrame: { value: 0 }, uCrt: { value: 0 }, uSunCol: skyU.uSunCol, uTint: { value: new THREE.Color(opt.tint) },
+    tMeter: { value: meterB.texture }, uPal: { value: Array.from({ length: 16 }, () => new THREE.Vector3()) }, uPalN: { value: 0 }, uRamp: { value: 0 }, uPalDither: { value: 0 }, uLevel: { value: 0 }, uEdge: { value: 0 }, uChecker: { value: 0 }, uBlurX: { value: 0 }, uLcd: { value: 0 }, uGrainK: { value: 0 }, uGam: { value: 1 }, uInk: { value: 0 }, uMono: { value: new THREE.Vector3(0.3, 0.59, 0.11) }, uNF: { value: new THREE.Vector2(0.08, 900) }, uLvK: { value: new THREE.Vector2(1.7, 1.7) } });
+  for (const k of ['uTint', 'uExpo', 'uSat', 'uPunch', 'uBlack']) meter.uniforms[k] = final.uniforms[k];
+  const finalNew = pass(FINAL_F, final.uniforms, { defines: { NEWER: 1 } }), NEWER = ['palette', 'level', 'edge', 'ink', 'checker', 'blurx', 'lcd', 'grain'];   // the first five machines keep the last pass they always had, to the letter; the others get the one with the newer tricks in it
+  // a machine's palette as the colours the screen shows: a name, or a list of 2 to 16 colours. A ramp is put in order, dark to light
+  const paletteOf = (v, ramp) => { if (v == null) return []; const list = typeof v === 'string' ? PALETTES[v] : v; if (!Array.isArray(list) || list.length < 2 || list.length > 16) throw new Error('memory card: look.palette is ' + JSON.stringify(v) + '. Give one of ' + Object.keys(PALETTES).join(', ') + ', or a list of 2 to 16 colours'); const P = list.map((h) => { const x = new THREE.Color(h).getHex(THREE.SRGBColorSpace); return [(x >> 16 & 255) / 255, (x >> 8 & 255) / 255, (x & 255) / 255]; }); if (ramp) P.sort((a, b) => (a[0] * 0.3 + a[1] * 0.59 + a[2] * 0.11) - (b[0] * 0.3 + b[1] * 0.59 + b[2] * 0.11)); return P; };
+  // fog as this machine saw it: pulled in, darkened, or coloured like the sky. The scene's own fog is kept, and goes back on when the machine is changed
+  let fog0 = null; const fogFor = (p) => { const F = scene.fog; if (!p.fog && !fog0) return; fog0 ??= { c: F.color.clone(), near: F.near, far: F.far }; F.color.copy(fog0.c); F.near = fog0.near; F.far = fog0.far; const g = p.fog; if (!g) { fog0 = null; return; } F.near *= g.near ?? 1; F.far *= g.far ?? 1; if (g.sky) F.color.lerp(U.uSkyLow.value, g.sky); if (g.dark) { const l = F.color.r * 0.3 + F.color.g * 0.59 + F.color.b * 0.11; F.color.lerp(new THREE.Color(l, l, l * 1.1), 0.4).multiplyScalar(1 - g.dark); } };
   const draw = (m, target) => { quad.material = m; renderer.setRenderTarget(target); renderer.render(fxScene, fxCam); };
 
-  const ownConsole = opt.madeFor ?? (settings.console ? opt.console : 'pixel'), ownTime = opt.time;                                                             // settings.sky is for the scene's own hour; the other hours stay as they are
+  const ownConsole = opt.madeFor ?? (settings.console ? opt.console : 'pixel'), ownTime = opt.time, looks = Object.fromEntries(Object.entries(opt.looks ?? {}).map(([k, v]) => [consoleKey(k), v]));                                                             // settings.sky is for the scene's own hour; the other hours stay as they are
   const stage = {
     THREE, scene, camera, renderer, canvas, hud, options: opt, shots: {}, cuts: [], ticks: [], lamps: [], waters: [], solids: [], actors: [], overlays: [], t: 0, ready: false, error: null, U, sun, sky, mode: 'film', view: null, size: [W, H],
     get duration() { return opt.seconds; }, get hasFilm() { return stage.cuts.length > 0; }, get consoleName() { return opt.console; }, get timeName() { return opt.time; },
     get lines() { return [lw, lh]; },
-    /* the machine with this scene's own palette on it: settings.look = { vib, sat, expo, black, punch, shadow, vig, lines ... }. Only on the scene's own console, so the others stay themselves */
-    machine() { return { ...CONSOLES[opt.console], ...(opt.console === ownConsole ? opt.look : null) }; },
+    /* the machine with this scene's own palette on it: settings.look = { vib, sat, expo, black, punch, shadow, vig, lines ... }. Only on the scene's own console, so the others stay themselves; settings.looks = { n64: { expo: 0.6 }, hd: {...} } tunes any machine when it is the one shown */
+    machine() { return { ...CONSOLES[opt.console], ...(opt.console === ownConsole ? opt.look : null), ...looks[opt.console] }; },
     /* add(object, tick?): put something in the world. Things that never move get their light baked in; pass a tick, or { moves: true }, for the rest */
     add(o, tick, { moves = !!tick, solid = !moves } = {}) {
       if (!o?.isObject3D) throw new Error('memory card: stage.add() takes one thing to put in the world, and got ' + (o === undefined ? 'nothing' : Array.isArray(o) ? 'a list: add them one by one' : typeof o)); if (tick?.isObject3D) throw new Error('memory card: stage.add() takes one thing at a time: s.add(a); s.add(b)');
@@ -227,24 +308,25 @@ export function createStage(canvas, settings = {}) {
     /* whole cycles per loop, so everything lines up at the seam */
     phase(every = 1, offset = 0) { return ((stage.t / opt.seconds) * Math.max(1, Math.round(opt.seconds / every)) + offset) * Math.PI * 2; },
     wave(every = 1, size = 1, offset = 0) { return Math.sin(stage.phase(every, offset)) * size; },
-    setConsole(n) { if (!CONSOLES[n]) throw new Error('memory card: no console "' + n + '". Consoles: ' + Object.keys(CONSOLES).join(', ')); opt.console = n; const p = CONSOLES[n]; if (CONTROL.nearest !== p.nearest) { CONTROL.nearest = p.nearest; for (const m of MATS) if (m.map) { m.map.magFilter = p.nearest ? THREE.NearestFilter : THREE.LinearFilter; m.map.minFilter = p.nearest ? THREE.NearestMipmapNearestFilter : THREE.LinearMipmapLinearFilter; m.map.needsUpdate = true; } } stage.resize(); stage.onLook?.(); },
+    setConsole(n) { n = consoleKey(n); opt.console = n; const p = CONSOLES[n], newer = NEWER_MAT.some((k) => stage.machine()[k]); if (CONTROL.newer !== newer) { CONTROL.newer = newer; for (const m of MATS) { if (newer) m.defines.NEWER = 1; else delete m.defines.NEWER; m.needsUpdate = true; } } if (CONTROL.nearest !== p.nearest) { CONTROL.nearest = p.nearest; for (const m of MATS) if (m.map) { m.map.magFilter = p.nearest ? THREE.NearestFilter : THREE.LinearFilter; m.map.minFilter = p.nearest ? THREE.NearestMipmapNearestFilter : THREE.LinearMipmapLinearFilter; m.map.needsUpdate = true; } } stage.resize(); stage.onLook?.(); },
     setTime(n, over = {}) { const base = TIMES[n]; if (!base) throw new Error('memory card: no time "' + n + '". Times: ' + Object.keys(TIMES).join(', ')); opt.time = n; const T = { ...base, ...(n === ownTime ? opt.sky ?? {} : {}), ...over }; stage.light = T; const col = (h) => new THREE.Color(h);
       U.uSkyTop.value.set(T.top); skyU.uSkyMid2.value.set(T.mid); U.uSkyLow.value.set(T.low); skyU.uCover.value = T.cloud; skyU.uBankK.value = T.bank ?? 1; skyU.uStars.value = T.stars ?? 0;
       const [az, el] = T.at.map((d) => d * Math.PI / 180); U.uSunDir.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)); sun.color.set(T.sun); sun.intensity = T.power; skyU.uSunCol.value.set(T.sun).multiplyScalar(Math.min(1.3, T.power * 0.4)); U.uSunCol.value.set(T.sun).multiplyScalar(T.power * 0.42);
       { const c = col(T.mid).lerp(col(T.top), 0.25), g = c.r * 0.3 + c.g * 0.59 + c.b * 0.11; c.lerp(new THREE.Color(g * 1.08, g, g * 0.94), 0.45 * (1 - 0.6 * (T.night ?? 0))); U.uSkyUp.value.copy(c).multiplyScalar(T.amb * 0.92); }   // part grey: a pure sky fill turns every shadow bright blue. The light from the side and from the ground (uSkyMid, uGround) stays as it is all day on purpose: tied to the hour, shade goes black at dusk
-      scene.fog.color.set(T.fog[0]); scene.fog.near = T.fog[1]; scene.fog.far = T.fog[2];
+      scene.fog.color.set(T.fog[0]); scene.fog.near = T.fog[1]; scene.fog.far = T.fog[2]; fog0 = null; fogFor(stage.machine());
       stage.night = T.night ?? 0; stage.glowOn();
       stage.lampsOn(); aimSun(); envMap(); stage.onLook?.(); if (stage.ready) { stage.bake(); stage.seek(stage.t); } },
     lampsOn() { const near = [...stage.lamps].map((l) => ({ l, d: l.at.distanceToSquared(stage.focus ?? camera.position) })).sort((a, b) => a.d - b.d).slice(0, 8); for (let i = 0; i < 8; i++) { const l = near[i]?.l, k = l ? (l.night ? stage.night ?? 0 : 1) * l.power : 0; if (l) U.uLampP.value[i].set(l.at.x, l.at.y, l.at.z, l.reach); U.uLampC.value[i].copy(l ? l.color : new THREE.Color(0, 0, 0)).multiplyScalar(k); } },
     resize(w = canvas.clientWidth || 1280, h = canvas.clientHeight || 720, exact = false) {
       if (stage.fixed && !exact) [w, h] = stage.fixed; const p = stage.machine(), dpr = exact || stage.fixed ? 1 : Math.min(2, window.devicePixelRatio || 1); W = Math.round(w * dpr); H = Math.round(h * dpr); renderer.setSize(W, H, false); stage.size = [W, H];
-      const k = p.lines / Math.min(W, H); lw = Math.round(W * k); lh = Math.round(H * k); const ss = Math.max(1, Math.min(p.ss, stage.quality ?? 9)), hw = Math.round(lw * ss), hh = Math.round(lh * ss);
+      const k = (p.native ? Math.min(2160, Math.max(360, Math.min(W, H))) : p.lines) / Math.min(W, H); lw = Math.round(W * k); lh = Math.round(H * k); const ss = Math.max(1, Math.min(p.ss, stage.quality ?? 9, p.native ? Math.sqrt(8.4e6 / (lw * lh)) : 9)), hw = Math.round(lw * ss), hh = Math.round(lh * ss);
       [rtA, rtB, low, ...blur.flat()].forEach((r) => r?.dispose()); rtA?.depthTexture?.dispose();
       const dt = new THREE.DepthTexture(hw, hh, THREE.UnsignedIntType); rtA = mk(hw, hh, { depthBuffer: true, depthTexture: dt }); rtB = mk(hw, hh, { depthBuffer: true }); low = mk(lw, lh, p.nearest ? { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter } : {});
       soft?.[0].dispose(); soft?.[1].dispose(); soft = [mk(lw / 3, lh / 3), mk(lw / 3, lh / 3)]; blur = [2, 5, 14].map((q) => [mk(lw / q, lh / q), mk(lw / q, lh / q)]);
-      hud.width = Math.round(lw * (p.nearest ? 1 : 2)); hud.height = Math.round(lh * (p.nearest ? 1 : 2)); hudTex.dispose(); stage.hudScale = hud.height / (480 * lh / Math.min(lw, lh)) ;
-      U.uSnap.value.set(p.snap ? lw / 2 : 0, p.snap ? lh / 2 : 0); U.uAffine.value = p.affine * 0.8; camera.aspect = W / H; camera.updateProjectionMatrix();
+      const hk = p.hud ?? (p.nearest ? 1 : 2); hud.width = Math.round(lw * hk); hud.height = Math.round(lh * hk); hudTex.dispose(); stage.hudScale = hud.height / ((p.hudLines ?? 480) * lh / Math.min(lw, lh)) ;
+      U.uSnap.value.set(p.snap ? lw / 2 * p.snap : 0, p.snap ? lh / 2 * p.snap : 0); U.uAffine.value = p.affine * 0.8; camera.aspect = W / H; camera.updateProjectionMatrix();
       const f = final.uniforms; f.uRes.value.set(lw, lh); f.uOut.value.set(W, H); f.uSat.value = p.sat; f.uDither.value = p.dither; f.uBits.value = p.bits; f.uInter.value = p.interlace ?? 0; f.uNear.value = p.nearest ? 1 : 0; f.uExpo.value = p.expo ?? 1; f.uBlack.value = p.black ?? 0; f.uPunch.value = p.punch ?? 0.42; f.uVib.value = p.vib ?? 1; f.uVig.value = p.vig ?? 0; f.uShadow.value.set(...(p.shadow ?? [1, 1, 1])); U.uTexel.value = p.texel ?? 0; U.uGrime.value = p.grime ?? 1; U.uShade.value = p.shade ?? 1; f.uSoft.value = p.soft; skyU.uHaze.value = p.haze;
+      { const P = paletteOf(p.palette, p.ramp); f.uPalN.value = P.length; P.forEach((c, i) => f.uPal.value[i].set(...c)); f.uRamp.value = p.ramp ? 1 : 0; f.uPalDither.value = p.paldither ?? 0; f.uLevel.value = p.level ?? 0; f.uLvK.value.set(...(p.levels ?? [1.7, 1.7])); f.uEdge.value = p.edge ?? 0; f.uChecker.value = p.checker ?? 0; f.uBlurX.value = p.blurx ?? 0; f.uLcd.value = p.lcd ?? 0; f.uGrainK.value = p.grain ?? 0; f.uGam.value = p.gamma ?? 1; f.uInk.value = p.ink ?? 0; f.uMono.value.set(...(p.mono ?? [0.3, 0.59, 0.11])); U.uFlat.value = p.flat ?? 0; U.uSmear.value = p.smear ?? 0; U.uBands.value = p.bands ?? 0; fogFor(p); }
       stage.onResize?.(W, H); if (stage.ready) stage.render(); },
     /* dim(0..1): the lights go down on the whole picture, for a closing time or a power cut. From a tick or a beat's function: s.dim(k) */
     dim(k = 0) { const e = clamp01(k), h = (v) => Math.round(255 * v).toString(16).padStart(2, '0'); stage.dimmed = e; opt.tint = e ? '#' + h(1 - 0.54 * e) + h(1 - 0.36 * e) + h(1 - 0.14 * e) : '#ffffff'; },
@@ -276,6 +358,8 @@ export function createStage(canvas, settings = {}) {
       for (const w of stage.waters) if (!wet.includes(w)) w.visible = w.userData.shown ?? false;
       down.uniforms.t.value = rtB.texture; down.uniforms.px.value.set(1 / rtB.width, 1 / rtB.height); draw(down, low);
       const f = final.uniforms, bl = p.bloom * (stage.light?.bloom ?? 1) * (opt.bloom ?? 1); f.uBloom.value = bl;
+      if (p.level > 0) { f.uTint.value.set(opt.tint); meter.uniforms.t.value = low.texture; draw(meter, meterA); meter2.uniforms.t.value = meterA.texture; draw(meter2, meterB); }   // measured from this frame alone, so a film comes out the same every time
+      f.uFrame.value = Math.floor(stage.t * 15 + 1e-4); f.uNF.value.set(camera.near, camera.far);
       if (bl > 0) { bright.uniforms.t.value = low.texture; draw(bright, blur[0][0]); blur.forEach(([a, b], i) => { if (i) { down.uniforms.t.value = blur[i - 1][0].texture; down.uniforms.px.value.set(1 / blur[i - 1][0].width, 1 / blur[i - 1][0].height); draw(down, a); } for (let n = 0; n < 2; n++) { gauss.uniforms.t.value = a.texture; gauss.uniforms.d.value.set((1 + n) / a.width, 0); draw(gauss, b); gauss.uniforms.t.value = b.texture; gauss.uniforms.d.value.set(0, (1 + n) / a.height); draw(gauss, a); } }); }
       if (p.soft > 0) { down.uniforms.t.value = low.texture; down.uniforms.px.value.set(1 / lw * 1.5, 1 / lh * 1.5); draw(down, soft[0]); for (let n = 0; n < 2; n++) { gauss.uniforms.t.value = soft[0].texture; gauss.uniforms.d.value.set((1 + n) / soft[0].width, 0); draw(gauss, soft[1]); gauss.uniforms.t.value = soft[1].texture; gauss.uniforms.d.value.set(0, (1 + n) / soft[0].height); draw(gauss, soft[0]); } } f.tSoft.value = soft[0].texture;
       f.tLow.value = low.texture; f.tB1.value = blur[0][0].texture; f.tB2.value = blur[1][0].texture; f.tB3.value = blur[2][0].texture; f.tDepth.value = rtA.depthTexture;
@@ -284,7 +368,7 @@ export function createStage(canvas, settings = {}) {
       const c = stage.mode === 'film' && stage.cuts.length ? stage.cutAt(stage.t) : null; if (c?.fade) { const u = (stage.t % opt.seconds) - c.from, d = c.fade === true ? 0.6 : c.fade; stage.fade = Math.max(1 - lin(0, d, u) * (c.fadeIn === false ? 0 : 1) - (c.fadeIn === false ? 0 : 0), c.fadeOut ? lin(c.seconds - d, c.seconds, u) : 0); if (c.fadeIn === false) stage.fade = c.fadeOut ? lin(c.seconds - d, c.seconds, u) : 0; }
       if (stage.drawHud) { g.save(); g.scale(stage.hudScale, stage.hudScale); used = stage.drawHud(g, hud.width / stage.hudScale, hud.height / stage.hudScale, stage.t, stage) !== false; g.restore(); }
       f.uHudOn.value = used ? 1 : 0; if (used) hudTex.needsUpdate = true; f.uFade.value = stage.fade; f.uCrt.value = opt.crt ? (opt.crt === true ? 1 : opt.crt) : 0; f.uTint.value.set(opt.tint);
-      draw(final, null); stage.onFrame?.(); },
+      draw(NEWER.some((k) => p[k]) ? finalNew : final, null); stage.onFrame?.(); },
     /* numbers for the checks */
     measure() { const c = document.createElement('canvas'); c.width = 160; c.height = 90; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(renderer.domElement, 0, 0, 160, 90); const d = g.getImageData(0, 0, 160, 90).data; let L = 0, S = 0, blown = 0, dark = 0; const hues = new Array(12).fill(0); for (let i = 0; i < d.length; i += 4) { const r = d[i] / 255, gg = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), l = r * 0.299 + gg * 0.587 + b * 0.114; L += l; S += mx ? (mx - mn) / mx : 0; if (mn > 0.97) blown++; if (mx < 0.06) dark++; if (mx - mn > 0.12) { const h = mx === r ? ((gg - b) / (mx - mn) + 6) % 6 : mx === gg ? (b - r) / (mx - mn) + 2 : (r - gg) / (mx - mn) + 4; hues[Math.min(11, Math.floor(h * 2))]++; } } const n = d.length / 4; let tris = 0, pieces = 0; scene.traverse((o) => { if (o.isMesh && o.geometry && o !== sky) { pieces += o.isInstancedMesh ? o.count : 1; const q = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; tris += q * (o.isInstancedMesh ? o.count : 1); } }); return { brightness: +(L / n).toFixed(2), saturation: +(S / n).toFixed(2), blownPct: +(blown / n * 100).toFixed(1), blackPct: +(dark / n * 100).toFixed(1), hueFamilies: hues.filter((x) => x > n * 0.03).length, pieces, triangles: Math.round(tris), bakeMs: stage.bakeMs }; },
     playing: false, clock: 0,
@@ -378,10 +462,11 @@ export const path = (points, looks) => { const a = new THREE.CatmullRomCurve3(po
 
 // Boot a page: build, bake, draw one frame, then play (unless ?hold, which capture.mjs uses).
 export async function mount(canvas, scene, settings = {}) {
-  const q = new URLSearchParams(location.search), stage = createStage(canvas, { ...settings, madeFor: settings.console, ...(q.get('console') && { console: q.get('console') }), ...(q.get('time') && { time: q.get('time') }) }); window.__mc = stage;
+  let wrong = null; const key = (n) => { try { return n ? consoleKey(n) : undefined; } catch (e) { wrong ??= e; return undefined; } };
+  const q = new URLSearchParams(location.search), made = key(settings.console), asked = key(q.get('console')), stage = createStage(canvas, { ...settings, ...(made && { console: made }), madeFor: made, ...(asked && { console: asked }), ...(q.get('time') && { time: q.get('time') }) }); window.__mc = stage;
   const size = /^(\d+)x(\d+)$/.exec(q.get('size') ?? ''); if (size) stage.fixed = [+size[1], +size[2]];
   if (window.innerWidth < 800) stage.quality = 1.25;
-  try { const t0 = performance.now(); stage.building = true; stage.setTime(stage.options.time); await scene(stage); stage.glowOn(); stage.ticks.forEach((f) => f(0, stage)); stage.gather(); stage.bake(); stage.sortOverlays(); stage.aimSun(); stage.building = false; stage.resize(); stage.setConsole(stage.options.console); if (q.get('shot')) stage.use(q.get('shot')); stage.lampsOn(); stage.seek(0); stage.ready = true; stage.buildMs = Math.round(performance.now() - t0); addEventListener('resize', () => stage.resize()); if (!q.has('hold')) stage.play(); }
+  try { if (wrong) throw wrong; const t0 = performance.now(); stage.building = true; stage.setTime(stage.options.time); await scene(stage); stage.glowOn(); stage.ticks.forEach((f) => f(0, stage)); stage.gather(); stage.bake(); stage.sortOverlays(); stage.aimSun(); stage.building = false; stage.resize(); stage.setConsole(stage.options.console); if (q.get('shot')) stage.use(q.get('shot')); stage.lampsOn(); stage.seek(0); stage.ready = true; stage.buildMs = Math.round(performance.now() - t0); addEventListener('resize', () => stage.resize()); if (!q.has('hold')) stage.play(); }
   catch (e) { stage.error = String(e.stack || e); console.error(e); }
   return stage;
 }

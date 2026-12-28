@@ -2,6 +2,34 @@
 
 `mc-cast.js` makes them, `mc-play.js` lets somebody walk around as one. Metres; a character stands on its `at` and faces +z, `rot` turns it in radians. Two or three who mean something are better than a crowd.
 
+**In ten lines.**
+
+1. `person({ name, age, hair, hairColor, skin, outfit, top, extras, at, rot })` and `animal('cat', { name, coat, at })`, from `./lib/mc-cast.js`. Everything is optional; a wrong word throws and lists the right ones.
+2. Design from four things: an age, one big shape, one strong colour, one thing they carry. It must read at 80 pixels tall.
+3. Never a likeness of a real person. From a photo take clothes, colours, hair and pose, and nothing from the face.
+4. Somebody's own pet: `breed` sets coat, shape and size in one word.
+5. Before placing anybody: `node <skill>/scripts/lineup.mjs my-place`, and open the picture.
+6. Acting is `do` inside `beats` (story.md), or `act: [{ at: 2, do: 'wave' }]` with no story. Never both.
+7. Where they stand matters more than what they do: "Where to stand" gives the spot for sit, lean, phone, stand.
+8. An act that starts on a cut takes `cut: true`, so nobody is seen sliding into place.
+9. `s.hero = somebody` and `s.spots = [{ at, r, prompt, use }]` make the place playable.
+10. Look up a choice instead of reading the tables: `node <skill>/scripts/find.mjs pyjamas`, `find.mjs corgi`, `find.mjs --list hair`.
+
+One section, not the file: `node <skill>/scripts/find.mjs --section characters WORDS-OF-ITS-HEADING`. Without a shell, the headings below are the `## ` lines of this file, in this order.
+
+| Section | Read it when |
+|---|---|
+| A whole scene | you want one to copy |
+| Designing somebody | you invent a person, or work from a picture or a photo of real people |
+| Check everybody first: lineup | before anybody goes into the scene |
+| person() | you need every option and its choices |
+| animal(kind, options) | you add an animal; "Somebody's own pet" for a breed and markings |
+| Acting | you write what they do: where to stand, rides, cuts, meeting and looking, paths, the telephone, things in hands |
+| Keeping a character | the same person is wanted again later |
+| Playing it | you set the hero and the spots, and what the others do meanwhile |
+| Triangles | the count is high |
+| Things that go wrong | somebody slides, floats, or a portrait is empty |
+
 ## A whole scene
 
 This runs as it is.
@@ -48,7 +76,7 @@ Characters are never likenesses of real people. They take the clothes, the colou
 3. **Clothes, top and bottom**: kind, main colour, pattern. This is what people recognise first.
 4. **Skin** from the list, or a colour from the lit side of an arm. Then beard, glasses, hat, if there are any.
 5. **Pose**: sitting, arms folded, who leans on whom. That goes in `act`.
-6. Name them after what they wear, not after who they are.
+6. Name them after what they wear, not after who they are, unless the user told you what they are called: then `name: 'Rosa'` is right, and it is still not her face.
 7. **Run the lineup** (next) with the photo beside them, fix one thing at a time, and only then put them in the scene.
 
 ## Check everybody first: lineup
@@ -191,7 +219,7 @@ A new act for somebody ends what they were holding, reaching for or looking at. 
 
 **Everybody**: `look` with `at3`, `turn` with `face`, `mood`.
 
-Options: `to` (a point, or several to walk through), `speed`, `by` (arrive at this second), `then` (what to do on arriving), `face` (a point, or radians), `at3` (what to look, point or reach at: a point, a character, `'camera'`), `for` (seconds), `hand`, `mood`. Feet stay where they are put down at any speed. Walking follows the ground, stairs too.
+Options: `to` (a point, or several to walk through), `speed`, `by` (arrive at this second), `then` (what to stay in on arriving: `idle`, `sit`, `lean`... An act that happens once, like `wag` or `wave`, gets an entry of its own instead), `face` (a point, or radians), `at3` (what to look, point or reach at: a point, a character, `'camera'`), `for` (seconds), `hand`, `mood`. Feet stay where they are put down at any speed. Walking follows the ground, stairs too.
 
 ### Where to stand
 
@@ -224,6 +252,8 @@ const tram = box([2.4, 0.4, 1.2], { tex: 'wood', color: '#e0a92c' }); s.add(tram
 s.add(person({ name: 'Mo', act: [{ at: 0, do: 'idle', on: tram, to: [-0.6, 0.4, 0] }, { at: 2, do: 'wave' }] }));
 s.add(animal('dog', { coat: 'scruffy', act: [{ at: 0, do: 'sit', on: tram, to: [0.4, 0.4, 0] }] }));
 ```
+
+To walk about on it, give the `walk` the same `on`: `{ at: 2, do: 'walk', on: tram, to: [0.8, 0.4, 0] }`. They start from where they were on it, so put them on it first, or give `from`, also a place on it.
 
 To get off, the next act needs `from`: where they step down.
 
@@ -313,6 +343,8 @@ node <skill>/scripts/card.mjs code mira
 
 A character from the card has no place yet: give them one with `act`, as above. What they are holding is not on the card.
 
+When the user has told you who somebody is ("that is my sister Rosa, the dog is Olive"), give them that name in the scene and offer to save them under it. The next scene then starts with `card.mjs code rosa`, and it is the same Rosa. Never make up a name for a real person: ask, or name them after their jumper.
+
 ## Playing it
 
 Name a hero and the page offers Play. Without a hero it is only watched.
@@ -333,6 +365,8 @@ s.spots = [{ at: [2, 0, 0], r: 1.2, prompt: 'Listen', do: 'think', use: (stage) 
 - **Water** deeper than about 70% of the hero makes them swim. Give the pool a bottom. They climb out by swimming at an edge up to 0.45 m above the water (0.3 m for a cat); for a higher one add `stairs`.
 - The edge of the ground is an invisible wall. Falling out of the world fades and puts them back.
 - After 6 seconds alone the hero fidgets; after 40 the film starts by itself.
+
+**Spots are where a place becomes somebody's own.** The film has no words, so what only they know goes here: what the present says when you press E on it, what Dad says when you go to the cat, the date under the photo on the wall. One line each, in the words they gave you, said by whoever says it (`s.story.live.say(dad, 'That cat pays no rent.')`). Do not explain it, and do not invent it: if they told you one true thing, one spot carries it and the others stay ordinary (a radio, a tap, a save point). Good and bad examples are in [gift.md](gift.md).
 
 ### What a spot can do to the hero
 
@@ -373,6 +407,8 @@ A person is 1,100 to 1,500 (locs and box braids up to 1,750), a four-legged anim
 - **Sitting in the air, or in the floor.** `sit` wants the floor under the seat, `sitEdge` the top of the edge. They are easy to swap.
 - **They slide sideways into a pose.** `to` on a pose that does not move is for the last half metre. Walk there first.
 - **They never arrive.** 1.12 m a second is a walk. Six metres takes over five seconds: use `by`, or start nearer.
+- **It jumps onto the furniture and vanishes** (a cat on a bed, a shelf, a sill). Its feet look for the floor of the set and find the wrong one. `ground: false` on the animal keeps it at the height you give.
+- **Half asleep looks fast asleep.** `face: 'sleepy'` with `mood: 'sleepy'` closes the eyes. For half asleep use one of them: `mood: 'sleepy'` on another face, or `face: 'sleepy'` with `mood: 'calm'` for eyes a little more open.
 - **The act does nothing.** There is also a `do` for them in `beats`, which wins.
 - **The cat paws at the air.** It stands too far away: 0.3 m.
 - **The hand is inside something.** `phone`, `drink` and `think` need 0.4 m free in front.

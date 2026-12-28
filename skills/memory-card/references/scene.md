@@ -1,6 +1,49 @@
 # Building the place
 
-Metres. y is up. The camera usually looks toward -z, so "far" is negative z. Things stand on their `at`: a box at `[0, 0, 0]` has its base on the ground.
+**In ten lines.**
+
+1. Metres. y is up. The camera usually looks toward -z, so "far" is negative z. Things stand on their `at`: a box at `[0, 0, 0]` has its base on the ground.
+2. `export const settings` chooses the hour (`time`) first, because it decides most of the picture, then the machine (`console`: `pixel` unless asked) and this scene's own colours (`look`).
+3. `export default function scene(s)`: `s.add(thing, tick)` puts something in, `s.shot(name, { from, to, lens, move })` is a camera, `s.lamp(at, { color, power, reach })` a light baked into the walls.
+4. Whatever moves is a function of `t`, `s.phase(n)` or `s.wave(n)`, so that the film loops. Something another tick moves is added with `{ moves: true }`.
+5. Shapes are `floor box wall archWall gable hip stairs column lathe tube blob picture scatter group`. All take `at`, `rot`, `scale`, `tex`, `color`, `texo`, `glow`.
+6. Air is `water(s, { ... })` (two sheets at most; `puddle: true` under anything lit at night), `motes`, `rain`, `fall`.
+7. `tex` is one of seventeen surfaces. Colours come out brighter than you write them: a sunlit wall starts near `#efe4cf`, not white.
+8. Props are `name({ at, rot, scale, color, seed })` from `./lib/mc-props.js`. **Look them up, do not read the catalogue**: `node <skill>/scripts/find.mjs street lamp` gives the name, the size and the options, and says so when there is no such thing.
+9. One camera move a shot, and a small one (0.5 to 1.5 m). Keep 1.5 m clear in front of every camera, and move the camera, never the wall.
+10. Under 60,000 triangles is comfortable. `review` and `check` print the count and say when a camera is in a wall or the light is blown.
+
+One section, not the file: `node <skill>/scripts/find.mjs --section scene WORDS-OF-ITS-HEADING`. Without a shell, the headings below are the `## ` lines of this file, in this order.
+
+| Section | Read it when |
+|---|---|
+| Settings | you set `time`, `console`, `look`, `lens`, your own `sky` or fog, or sun shadows are missing (`shadowReach`, `shadowAt`) |
+| The stage | you need `s.add`, `s.shot`, `s.lamp`, a light that changes (`s.dim`, `s.bulb`), or the list of camera moves |
+| Shapes (`mc-shapes.js`) | you build walls, roofs, stairs or anything the library has no prop for; slopes |
+| Water and air | there is a pool, a sea, a puddle, rain, snow, petals, dust |
+| Surfaces | you choose `tex` and `texo`, paint a `sign`, or use a crushed `photo` |
+| Props (`mc-props.js`) | you hang plants on a wall, build a street from photos, want snow on things, a train that stops, or many of one thing. The tables themselves are in [props.md](props.md) |
+| Keeping it fast | the triangle count is over 60,000 |
+| Going somewhere | the scene is inside a car, a train or a boat |
+| Small and close | the whole place is under 3 m across: a table top, a cat's face |
+| Things that go wrong | a camera is inside something, a dark slot shows under a wall, two flat things flicker |
+
+The smallest scene that runs. A finished one to read is `assets/examples/*.js`, or the `scene.js` that `new.mjs --from` gave you.
+
+```js
+import { drift, pushIn } from './lib/mc-core.js';
+import { box, floor, archWall, water, motes } from './lib/mc-shapes.js';
+import { palm, fountain, phoneBox } from './lib/mc-props.js';
+
+export const settings = { time: 'noon', console: 'pixel', seconds: 12, lens: 50, look: { vib: 1.45 } };
+
+export default function scene(s) {
+  s.add(floor([14, 20], { tex: 'tiles', color: '#7fd0cf' }));
+  s.add(palm({ at: [6, 0, -4], h: 8, seed: 2 }));
+  water(s, { size: [200, 200], at: [0, 0.4, -60] });
+  s.shot('wide', { from: [1, 1.5, 11], to: [0, 2, -6], lens: 54, move: drift(1) });
+}
+```
 
 ## Settings
 
@@ -9,7 +52,8 @@ export const settings = { time: 'noon', console: 'pixel', seconds: 16, lens: 50,
 ```
 
 - `time`: morning, noon, golden, dusk, night, overcast. This decides most of the picture. Choose it first.
-- `console`: **pixel** (the default: fat pixels, dirty walls, loud costumes), **cube** (tropical: acid greens, cyan, purple shade), **ps2** (moody, earthy, jagged; good at night), **ps1** (pixel, with wobbling corners and swimming textures), **dream** (soft and clean, how you remember it rather than how it was). People can switch it live.
+- `console`: **pixel** (the default: fat pixels, dirty walls, loud costumes), **cube** (tropical: acid greens, cyan, purple shade), **ps2** (moody, earthy, jagged; good at night), **ps1** (darker and grainier, with wobbling corners and swimming textures), **dream** (soft and clean, how you remember it rather than how it was). People can switch it live.
+- More consoles: `8bit`, `handheld`, `16bit`, `n64` and `hd`, and what each is good for: [look.md](look.md), "The machines".
 - `look`: this scene's own palette, laid over the console. `vib` (colour in the dull parts, 1 to 1.7), `sat`, `expo` (brightness), `black` (how much sinks to black), `punch` (contrast), `shadow: [r, g, b]` (what colour the shade is), `vig`, `lines` (rows of pixels: fewer is chunkier), `grime` (contrast painted into every surface, 0.8 clean to 2.7 rough) and `shade` (how black the corners go, 1 to 1.8). White walls that come out grey or brown want `grime: 0.9, shade: 1.15` and a little more `expo`. Choose the shade's colour on purpose: blue under a noon sun, violet at sunset, teal at night. It applies only on the scene's own console.
 - `seconds`: the length of the loop. 12 to 20 suits a mood piece. A film made with `beats` sets its own.
 - `lens`: field of view in degrees. 28 to 35 flattens far things and makes them important; 45 to 55 is normal; 60 and up feels like standing in it.
@@ -39,14 +83,14 @@ Moves: `drift(x)`, `pushIn(m)`, `pullBack(m)`, `orbit(degrees)`, `crane(up)`, `p
 | `floor([w, d], o)` | ground. `hills: (x, z) => height` shapes it |
 | `box([w, h, d], o)` | `sides: { top: { tex: 'grass' } }` gives one side its own surface. Undersides are left out: add `skip: ''` for anything seen from below |
 | `wall([w, h], o)` | one upright sheet facing +z |
-| `archWall([w, h, thick], { arches })` | `arches: [{ x, w, h, y }]` are openings you can walk through. `round: false` for doors and windows |
+| `archWall([w, h, thick], { arches })` | `arches: [{ x, w, h, y }]` are openings you can walk through. `round: false` on an arch makes it square, for doors and windows; beside `arches` it squares them all |
 | `gable([w, h, d], o)`, `hip([w, h, d], o)` | roofs. The ridge of a gable runs along x |
 | `stairs([w, h, d], n, o)` | climbs toward -z |
 | `column(h, o)`, `lathe([[r, y], ...], o)` | turned things |
 | `tube([[x, y, z], ...], r, o)` | pipes, slides, rails, cables |
 | `blob(r, o)` | rocks and lumps |
 | `picture(texture, [w, h], o)` | a poster or a screen |
-| `scatter(shape, spots, o)` | hundreds of one thing in a single draw |
+| `scatter(shape, spots, o)` | hundreds of one thing in a single draw. Every spot is `{ at: [x, y, z], rot, scale }`; a bare `[x, y, z]` will not do |
 | `group(a, b, { at, rot })` | several things moved as one |
 
 All of them take `at`, `rot` (a number turns around y), `scale`, `tex`, `color`, `texo` (options for the texture), `m` (metres one tile covers), `glow`, `shine`, `wind`, `see`.
@@ -87,179 +131,7 @@ Rooms, furniture, kitchens, lamps, televisions, Christmas and birthday things ha
 
 Every prop is `name(options)`, stands on y = 0 and faces +z. All take `at`, `rot`, `scale`, `color`, `seed`. Change `seed` for each copy. Anything that lights up also wants `stage: s`.
 
-<!-- props:start -->
-### Plants
-
-| Prop | Size, m (w x h x d) | Its own options |
-|---|---|---|
-| `palm` | 5.4 x 7.2 x 5.4 | h, lean, fronds, hue |
-| `tree` | 5.4 x 6.6 x 5.4 | h, spread, hue, blossom: [colours] |
-| `cherry` | 5.8 x 5.8 x 5.8 | h, spread |
-| `cypress` | 1.4 x 6.2 x 1.4 | h |
-| `pine` | 4 x 7.2 x 4 | h, kind: 'cone' \| 'umbrella' |
-| `fir` | 3.6 x 6 x 3.6 | h, snow: 0..1, girth, hue; firs(spots) for a wood |
-| `bamboo` | 4 x 6 x 4 | n, h, spread |
-| `bananaPlant` | 3 x 3 x 3 | h, leaves |
-| `fern` | 1.4 x 0.7 x 1.4 | r, n |
-| `hedge` | 3.4 x 1.5 x 1.1 | size: [w, h, d], flowers: [colours] |
-| `topiary` | 1.1 x 2.2 x 1.1 | kind: 'ball' \| 'spiral' \| 'cone' \| 'tiers' |
-| `bush` | 1.5 x 1.1 x 1.4 | r, flowers: [colours] |
-| `flowers` | 2 x 0.6 x 2 | kind: daisy \| poppy \| tulip \| lavender \| cosmos \| bluebell \| mixed \| rape; r, n, h |
-| `flowerBed` | 2.6 x 0.7 x 1 | size: [w, d], kind (as flowers), edge |
-| `grassPatch` | 2.2 x 0.8 x 2.2 | r, n, h, hue, seeds |
-| `lilyPads` | 3.4 x 0.35 x 3.4 | n, r, lotus; y = water level |
-| `reeds` | 2 x 1.9 x 2 | r, n, h, heads |
-| `ivy` | 2.4 x 2.8 x 0.3 | w, h, flowers; hangs on a wall at z = 0 |
-| `bougainvillea` | 2.6 x 2.4 x 0.3 | w, h |
-| `vines` | 2 x 1.4 x 0.4 | w, h; hangs down from y = 0 |
-| `pottedPlant` | 0.7 x 0.8 x 0.7 | kind: 'geranium' \| 'fern' \| 'olive' \| 'cactus' \| 'agave' \| 'palm' |
-| `sunflowers` | 2 x 2 x 2 | n, r, h |
-
-### Seaside and garden
-
-| Prop | Size, m (w x h x d) | Its own options |
-|---|---|---|
-| `balustrade` | 4 x 1.5 x 0.5 | len, h, posts, worn: 0..1; along x |
-| `fountain` | 4.2 x 2.8 x 4.2 | r, tiers |
-| `pot` | 0.7 x 1 x 0.7 | kind: 'pot' \| 'urn' \| 'amphora' \| 'bowl' |
-| `awning` | 3 x 2.8 x 1.3 | w, d, y, drop, color, color2; on a wall at z = 0 |
-| `parasol` | 3 x 2.6 x 3 | r, h, color, color2 |
-| `cafeTable` | 2.9 x 2.6 x 2.9 | chairs, parasol, color, color2, metal |
-| `sunLounger` | 0.8 x 1 x 2 | color, color2, towel |
-| `rowingBoat` | 1.4 x 0.8 x 3.3 | len, title, color, color2, rock; y = water level |
-| `jetty` | 2 x 1.2 x 6 | len, w, h, deep; along z |
-| `rubberDuck` | 0.5 x 0.5 x 0.6 | size, bob |
-| `beachBall` | 0.9 x 1 x 0.9 | r, colors, roll |
-| `swimRing` | 1.1 x 0.3 x 1.1 | r, colors |
-| `poolLadder` | 0.6 x 2 x 0.6 | h; edge at y = 0, steps go down on +z |
-| `waterSlide` | 5 x 4.6 x 11 | points: [[x, y, z]], r, color, color2, tower, supports |
-| `divingBoard` | 0.8 x 1.9 x 3.5 | h; over +z |
-| `lighthouse` | 4.4 x 12.5 x 4.4 | h, color, color2, bands, turn: seconds |
-| `archBridge` | 8.6 x 2.6 x 3 | len, w, h, wall; along x |
-| `stoneSteps` | 3.2 x 1.9 x 3.3 | w, h, d, n, walls; climbs to -z |
-| `well` | 2.1 x 2.7 x 1.7 | roof |
-| `sundial` | 0.8 x 1.2 x 0.8 |  |
-| `statue` | 1 x 2.8 x 1 | kind: 'lady' \| 'cat' \| 'dolphin'; plinth, worn: 0..1 |
-| `windmill` | 5.4 x 7 x 4 | h, sail, trim, turn: seconds |
-
-### Town
-
-| Prop | Size, m (w x h x d) | Its own options |
-|---|---|---|
-| `house` | 8 x 8 x 7.5 | style: 'mediterranean' \| 'japanese-town' \| 'modern' \| 'brick'; w, h, d, floors, color, trim, lit |
-| `apartment` | 10.4 x 14 x 7 | floors, bays, d, color, trim, lit |
-| `tower` | 12.5 x 46 x 12.5 | w, h, d, design: 0..5, lit; skyline(stage, { n, near, far, arc, h }) for a city |
-| `vendingMachine` | 1 x 1.85 x 0.7 | title, color, color2, stage |
-| `phoneBox` | 1 x 2.5 x 1 | color, stage |
-| `streetLamp` | 0.6 x 3.6 x 0.6 | kind: 'classic' \| 'globe' \| 'modern'; h, color, post, stage; streetLamps(stage, spots, o) |
-| `bollard` | 0.3 x 0.95 x 0.3 | color; bollards(spots, o) |
-| `trafficLight` | 0.5 x 3.6 x 0.5 | h, every |
-| `bench` | 1.7 x 0.9 x 0.7 | len |
-| `busStop` | 3.9 x 2.7 x 1.5 | route, name1, color |
-| `bicycle` | 1.8 x 1.05 x 0.6 | color, basket; front to +x |
-| `car` | 1.7 x 1.5 x 3.8 | color, plate, taxi; drive: true makes car.wheels turnable |
-| `scooter` | 0.7 x 1.25 x 1.8 | color, seat |
-| `train` | 31 x 4.9 x 2.7 | cars, len, color, color2, title, glow: 0..1, run: [x0, x1], every, stop: { arrive, leave, x }; along x |
-| `track` | 20 x 0.2 x 3.5 | len; along x |
-| `overheadWires` | 20 x 6.4 x 3 | len, gap, h; along x |
-| `powerPole` | 2 x 7.5 x 0.6 | h, transformer |
-| `powerLine` | 20 x 7.5 x 2 | points: [[x, y, z]], h, sag |
-| `billboard` | 5 x 5.6 x 1.4 | w, h, y, title, picture: texture \| draw(g, w, h) |
-| `neonSign` | 2.2 x 3.3 x 0.3 | text, color, color2, vertical, side, w, y, flicker, shape: 'moon' \| 'arrow' \| 'cup' \| 'star' \| 'fish' \| 'none' |
-| `marketStall` | 3 x 2.5 x 2 | w, color, color2 |
-| `shopFront` | 5.2 x 3.2 x 3.9 | title, w, h, d, color, color2, wall, stage |
-| `konbini` | 10.8 x 5.5 x 8 | title, w, d, h, c1, c2, c3, pylon, stage |
-| `chainFence` | 6 x 2.2 x 0.1 | len, h, color; along x |
-| `crates` | 2.2 x 1.6 x 1.6 | n: 1..6 |
-| `barrel` | 0.7 x 0.9 x 0.7 | kind: 'wood' \| 'oil' |
-| `trafficCone` | 0.4 x 0.7 x 0.4 | trafficCones(spots, o) |
-
-### Street front
-
-| Prop | Size, m (w x h x d) | Its own options |
-|---|---|---|
-| `tram` | 9.1 x 5.6 x 2.6 | color, color2, trim, title, glow: 0..1, run: [x0, x1], every, stop: { arrive, leave, x }, wire: height; along x |
-| `tramTracks` | 20 x 0.05 x 1.9 | len, gauge, setts: colour; along x |
-| `terrace` | 25 x 10 x 7.4 | n, w, h, d, colors, seed, slope: metres per metre, lit, stage, tex: { wall, door, window }; or a list of houses first; along x; prop.doors, prop.ground(x) |
-| `casement` | 2.2 x 1.9 x 0.3 | w, h, shutters: colour \| picture \| false, open: 0..1, lit, surround, sill, flowers, deep, frame, kind: 'casement' \| 'sash' \| 'pane', tex; back at z = 0, stands on its sill |
-| `frenchDoor` | 1.5 x 2.5 x 0.2 | w, h, shutters, open, lit, surround, deep, tex; back at z = 0 |
-| `doorway` | 1.6 x 2.6 x 0.35 | w, h, surround: 'stone' \| 'brick' \| 'wood' \| 'none', color, kind: 'panel' \| 'plank' \| 'glass', two, step: how many, open: true, lit, deep, tex; back at z = 0 |
-| `balcony` | 2.1 x 1.6 x 0.8 | w, d, h, style: 'iron' \| 'stone' \| 'wood', color, tex: a cut-out railing; floor at y = 0, back at z = 0 |
-| `eave` | 4 x 0.5 x 0.6 | w, d, kind: 'tile' \| 'wood' \| 'flat', color; along x, at the top of a wall |
-| `wallLamp` | 0.3 x 0.7 x 0.85 | stage, color, post, arm, power; hang it 3 m up |
-| `houseNumber` | 0.2 x 0.15 x 0.03 | n, color |
-| `mailbox` | 0.33 x 0.45 x 0.17 | kind: 'box' \| 'slot', color; mailSlot() is the slot |
-| `downpipe` | 0.2 x 6 x 0.35 | h, color |
-| `washingLine` | 5 x 4.5 x 0.1 | from: [x, y, z], to: [x, y, z], sag, full: 0..1; no posts |
-| `bunting` | 6 x 3.6 x 0.1 | from, to, sag, colors, gap |
-| `dogBowl` | 0.34 x 0.08 x 0.34 | color, title |
-
-### Rooftop
-
-| Prop | Size, m (w x h x d) | Its own options |
-|---|---|---|
-| `rooftop` | 11 x 3 x 9 | w, d, under: depth of the slab below; a whole roof |
-| `waterTank` | 1.8 x 2.7 x 1.9 | color |
-| `aircon` | 0.9 x 0.75 x 0.35 |  |
-| `vent` | 0.6 x 0.8 x 0.6 | kind: 'turbine' \| 'hood' |
-| `railing` | 4 x 1.1 x 0.1 | len, h, kind: 'steel' \| 'iron', color; along x |
-| `antenna` | 1.5 x 2.6 x 1 | h |
-| `dish` | 1 x 1.2 x 1 | r, tilt |
-| `stairHut` | 3 x 2.7 x 3.5 | w, d, h, trim |
-| `clothesLine` | 4 x 2 x 1 | len, lines, h |
-
-### Station
-
-| Prop | Size, m (w x h x d) | Its own options |
-|---|---|---|
-| `platform` | 19 x 1 x 3.2 | len, w, h, edge: colour, side: 'back' \| 'front', ramps; along x; track at z = prop.trackZ |
-| `stationShelter` | 4.3 x 3.2 x 2.6 | len, title, color, roof, stage |
-| `stationSign` | 2.3 x 2.1 x 0.15 | title, prev, next, color |
-| `platformClock` | 0.8 x 2.9 x 0.3 | time: '4:10', h, fast |
-| `ticketGate` | 2.1 x 1 x 1.35 | lanes, open: 0..1, color; prop.open(k) |
-
-### Snow
-
-| Prop | Size, m (w x h x d) | Its own options |
-|---|---|---|
-| `snowGround` | 60 x 1 x 40 | size: [w, d], hills: metres \| (x, z) => y, flat, prints: [[x, z], ...]; prop.heightAt(x, z) |
-| `snowman` | 1.15 x 1.4 x 0.7 | h, balls: 2 \| 3, hat: 'bucket' \| 'top' \| 'none', scarf, color |
-| `icicles` | 3 x 0.4 x 0.1 | len, drop, n; hangs down from its place |
-| `farHills` | 240 x 44 x 60 | kind: 'round' \| 'mountain', w, h, layers, snow: 0..1; 60 to 150 m away |
-
-### Play and sky
-
-| Prop | Size, m (w x h x d) | Its own options |
-|---|---|---|
-| `quarterPipe` | 3.6 x 2.4 x 3 | w, h |
-| `halfPipe` | 4.8 x 2.7 x 7.8 | w, h, flat |
-| `bowl` | 7.4 x 1.6 x 8.8 | r, h, deck |
-| `grindRail` | 3.4 x 0.5 x 0.3 | len, h, color |
-| `basketballHoop` | 1.7 x 3.9 x 1.7 | color |
-| `pinwheels` | 2.2 x 1.3 x 0.5 | n, gap, colors |
-| `kite` | 3 x 7.8 x 5 | h, away, color, color2 |
-| `hotAirBalloon` | 6.4 x 9.6 x 6.4 | r, y, colors, bob |
-| `blimp` | 11 x 4 x 4 | title, len, y, color, color2, drift |
-| `windTurbine` | 19 x 31 x 3 | h, every |
-
-### Year 2000
-
-| Prop | Size, m (w x h x d) | Its own options |
-|---|---|---|
-| `chromeBlob` | 1.8 x 2.3 x 1.8 | kind: 'blob' \| 'rings' \| 'knot' \| 'drop' \| 'star'; r, plinth |
-| `capsule` | 1.9 x 2.6 x 1.9 | label, h, r |
-| `atrium` | 16.4 x 6.6 x 16.4 | r, h, ribs, rows, door |
-| `bubbleChair` | 1.3 x 2.4 x 1.6 | color |
-| `orbs` | 4 x 3 x 3 | n, size: [w, h, d], colors, r |
-| `crt` | 0.9 x 1.2 x 0.7 | screen: texture \| draw(g, w, h, t, stage); stand |
-| `boombox` | 0.72 x 0.6 x 0.22 | beat |
-| `handheld` | 0.09 x 0.13 x 0.03 | screen as crt |
-| `discCase` | 0.135 x 0.19 x 0.02 | title, cover: texture \| draw(g, w, h) |
-| `savePoint` | 1.9 x 1.9 x 1.9 | color, color2, stage (lights the floor) |
-| `collectible` | 0.6 x 0.9 x 0.6 | kind: 'coin' \| 'star' \| 'key' \| 'gem' \| 'heart' \| 'ring'; size, y, spin |
-| `chest` | 1 x 0.8 x 0.7 | open: 0..1; prop.open(k) moves the lid |
-| `warpPad` | 2.2 x 2 x 2.2 | color, color2, r, stage |
-<!-- props:end -->
+**Which props there are** is looked up, not read: `node <skill>/scripts/find.mjs bench`, `find.mjs "street lamp, phone box, puddle"`, `find.mjs --list town`. It prints the name, the size in metres and the options with their defaults, straight from the library, and says plainly when there is no such prop: then build it from the shapes above. Every table, for reading without a shell: [props.md](props.md) (plants, seaside and garden, town, street front, rooftop, station, snow, play and sky, year 2000, and everything indoors). A wrong name in an import stops `capture.mjs` at once with the nearest right ones.
 
 **Wall plants and awnings** (`ivy`, `bougainvillea`) are measured from their *bottom* edge: to hang 3 m of ivy from a 7 m wall, put it at y = 4. `vines` is the other way round and hangs down from its y.
 
@@ -273,7 +145,7 @@ For a lot of one thing use `palms(spots, o)`, `trees`, `bushes(spots, o)`, `stre
 
 ## Keeping it fast
 
-Under 60,000 triangles is comfortable and 120,000 is the ceiling. `sheet` prints the count. The expensive things are rooftops, apartments and skylines: use few, and far things as `skyline`.
+Under 60,000 triangles is comfortable and 120,000 is the ceiling. Every `capture.mjs` job prints the count (`triangles`). The expensive things are rooftops, apartments and skylines: use few, and far things as `skyline`. Big `floor` and `box` shapes are cut into a grid so that light has somewhere to land: a 46 x 45 m floor is about 3,400 triangles, so do not stack several, or give a floor `grid: 4` for bigger squares. Over 120,000 `check` warns and names what costs most. In an album the budget is for the whole album, not for each chapter.
 
 ## Going somewhere
 Inside a car, on a train, on a boat: keep the vehicle still and move the world. Build one stretch of roadside, repeat it, and slide it by whole stretches so it loops:

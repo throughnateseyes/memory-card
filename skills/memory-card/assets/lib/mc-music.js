@@ -235,11 +235,12 @@ export function describe(S) {
 /* ---------- perform ---------- */
 const HIT = { X: 1, x: 0.75, o: 0.36 };
 // S from compose(); n: samples in the loop. wait(): let the page breathe between notes. only: play one part (tests)
-export async function perform(S, n, { seed = 1, wait = () => {}, only = null } = {}) {
+// tap(event): do not play, only say what would be played (mc-machine.js arranges that for chips). via(name, midi, seconds, touch, r, make): another way to make each note and drum. clean: no 2001 grit at the end. verb: how much of the reverb
+export async function perform(S, n, { seed = 1, wait = () => {}, only = null, tap = null, via = null, clean = false, verb = 1 } = {}) {
   const { M } = S, r = rng('band ' + S.name + seed), dry = new Bus(n), drums = new Bus(n), wet = new Bus(n), eko = new Bus(n), cache = new Map(), st = S.step * (n / SR) / S.len, swing = (s) => (Math.floor(s) % 2 ? (M.swing ?? 0) : 0);
   const sound = (kind, k, make) => { const id = kind + '|' + k; if (!cache.has(id)) cache.set(id, make()); return cache.get(id); };
   const place = (x, P, s, g, late = 0) => { const t = (s + swing(s)) * st + late + (r() - 0.5) * (P.play === 'beat' ? 0.004 : 0.011), v = g * dB(P.vol) * (0.92 + r() * 0.16); (P.play === 'beat' ? drums : dry).put(x, t, v, P.pan ?? 0); if (P.verb) wet.put(x, t, v * P.verb, (P.pan ?? 0) * 0.6); if (P.echo) eko.put(x, t, v * P.echo, 0); };
-  const note = (P, s, m, d, v, late) => { m += 12 * (P.oct ?? 0); const sec = Math.max(0.05, Math.round(d * st * 40) / 40), q = Math.max(1, Math.min(4, Math.round(v * 4))) / 4; const x = sound(P.in, `${m}|${sec}|${q}`, () => I[P.in](hz(m), sec, q, r)); place(x, P, s, (LEVEL[P.in] ?? 1) * (0.35 + 0.65 * v), late); };
+  const note = (P, s, m, d, v, late) => { m += 12 * (P.oct ?? 0); if (tap) { tap({ i: parts.indexOf(P), play: P.play, in: P.in, s, m, d, v }); return; } const sec = Math.max(0.05, Math.round(d * st * 40) / 40), q = Math.max(1, Math.min(4, Math.round(v * 4))) / 4; const x = sound(P.in, `${m}|${sec}|${q}`, () => (via ? via(P.in, m, sec, q, r, I[P.in]) : I[P.in](hz(m), sec, q, r))); place(x, P, s, (LEVEL[P.in] ?? 1) * (0.35 + 0.65 * v), late); };
   const parts = [...M.parts, { ...M.lead, play: 'lead' }, ...(M.lead.also ? [{ ...M.lead.also, play: 'lead' }] : [])];
   for (let pi = 0; pi < parts.length; pi++) {
     const P = parts[pi]; if (only != null && only !== pi) continue; const on = (sec) => !P.on || P.on === sec;
@@ -253,14 +254,15 @@ export async function perform(S, n, { seed = 1, wait = () => {}, only = null } =
       if (what === 'a' && !c.scale.includes(((m % 12) + 12) % 12) && nx !== c) m = nx.low + (c.low > nx.low ? 1 : -1); note(P, g, m, Math.min(d, end - g), v); await wait();
       if (P.steps.length === 1 && c.n < S.steps) { const c2 = S.at(g + S.steps / 2); if (c2 !== c) note(P, g + S.steps / 2, c2.low, d / 2, v); }
     }
-    else if (P.play === 'beat') for (let b = 0; b < S.bars; b++) { const set = P.bars ? P.bars[(b + (seed === 1 ? 0 : 0)) % P.bars.length] : { ...P, ...(b % 2 ? P.alt : null), ...((b % 4 === 3 || b === S.bars - 1) && S.bars > 1 ? P.fill : null) }; for (const [k, pat] of Object.entries(set)) { if (!D[k]) continue; for (let s = 0; s < S.steps; s++) { const v = HIT[pat[s]]; if (!v) continue; const x = sound(k, (s * 7 + b) % 3 + '|' + v, () => D[k](r, v)); place(x, { ...P, pan: { hat: 0.22, open: 0.22, ride: -0.28, shaker: -0.35, rim: 0.2, conga: -0.3, tumba: -0.15, triangle: 0.4, block: 0.35, brush: -0.1 }[k] ?? 0 }, b * S.steps + s, v * (LEVEL[k] ?? 1)); } } await wait(); }
+    else if (P.play === 'beat') for (let b = 0; b < S.bars; b++) { const set = P.bars ? P.bars[(b + (seed === 1 ? 0 : 0)) % P.bars.length] : { ...P, ...(b % 2 ? P.alt : null), ...((b % 4 === 3 || b === S.bars - 1) && S.bars > 1 ? P.fill : null) }; for (const [k, pat] of Object.entries(set)) { if (!D[k]) continue; for (let s = 0; s < S.steps; s++) { const v = HIT[pat[s]]; if (!v) continue; if (tap) { tap({ play: 'beat', drum: k, s: b * S.steps + s, v }); continue; } const x = sound(k, (s * 7 + b) % 3 + '|' + v, () => (via ? via(k, null, 0, v, r, D[k]) : D[k](r, v))); place(x, { ...P, pan: { hat: 0.22, open: 0.22, ride: -0.28, shaker: -0.35, rim: 0.2, conga: -0.3, tumba: -0.15, triangle: 0.4, block: 0.35, brush: -0.1 }[k] ?? 0 }, b * S.steps + s, v * (LEVEL[k] ?? 1)); } } await wait(); }
   }
+  if (tap) return null;
   if (M.drums) { drums.drive(M.drums); drums.gain(0.62); } dry.add(drums); await wait(true);
   if (M.lead.echo || M.parts.some((p) => p.echo)) { const e = eko.echo(M.echo[0] * st, M.echo[1], 5); dry.add(e, 1.2); wet.add(e, 0.3); await wait(true); }
-  dry.add(reverb(wet, { ...M.verb, lo: 220 }), 0.8); await wait(true);
+  dry.add(reverb(wet, { ...M.verb, lo: 220 }), 0.8 * verb); await wait(true);
   if (M.hiss) { const h = filt(white(n, r), [['bp', 3200, 0.4]], true), h2 = h.slice().reverse(); for (let i = 0; i < n; i++) { dry.L[i] += h[i] * M.hiss; dry.R[i] += h2[i] * M.hiss; } }
   if (M.tape) dry.wobble(M.tape, 0.45, r); await wait(true);
   dry.filt([['hp', 32], ['pk', 300, 0.7, -1.2], ['hs', 4200, 0.7, M.air ?? 3.5]]); if (only != null) return dry;                    // one part, at its own level: for checking the balance
   const w = M.width ?? 0.8, a = (1 + w) / 2, c = (1 - w) / 2; for (let i = 0; i < n; i++) { const l = dry.L[i], q = dry.R[i]; dry.L[i] = l * a + q * c; dry.R[i] = q * a + l * c; }       // a little narrower: it has to survive a phone's one speaker
-  const g = dB((M.lufs ?? -17) - loudness(dry)); if (Number.isFinite(g)) dry.gain(g); dry.crunch(M.bits, M.top); return dry;
+  const g = dB((M.lufs ?? -17) - loudness(dry)); if (Number.isFinite(g)) dry.gain(g); if (!clean) dry.crunch(M.bits, M.top); return dry;
 }
