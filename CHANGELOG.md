@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- **Behind the camera.** `capture.mjs around` shows what the player sees on turning all the way round and says where the ground runs out or a wall is blank; `review` says it too. A guide on what was probably there.
+- **Walk it together.** Two people walk side by side; swap who you are at any moment; ask the other one to take your picture.
+- **Stand where it was taken.** Step into the place of a real photo: the view lines up and the photo fades in. Only when asked for, and `bundle.mjs --no-pictures` leaves the photos out.
+- **A whole trip.** `trip.mjs` joins several places with a map, a short train ride between them, a keepsake in each and a shelf for them. The train is never inside a place, and one key skips it.
+- **Fixed:** the prompt for things to use and the thumb stick on a phone were never styled, so they could hardly be seen; a level inside another page no longer stops when gamepads are not allowed there; `import * as` in a packed scene.
+
 ## 0.2.0
 
 - **Ten machines.** New: `8bit`, `handheld` (four greens), `16bit`, `n64` and `hd`, with a picker in the level's menu. `ps1` is darker and grainier. `pixel`, `ps2`, `cube` and `dream` render exactly as before. A scene can tune each machine with `settings.looks`.

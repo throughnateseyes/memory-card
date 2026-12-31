@@ -27,6 +27,7 @@ All have sound except the text styles.
 - Open All Night (23 s): [vertical](https://github.com/throughnateseyes/memory-card/releases/download/v0.1.0/night-tall.mp4), [wide](https://github.com/throughnateseyes/memory-card/releases/download/v0.1.0/night-wide.mp4)
 - A day somewhere warm, one story from three photos (15 s): [vertical](https://github.com/throughnateseyes/memory-card/releases/download/v0.2.0/album-a-day-tall.mp4), [wide](https://github.com/throughnateseyes/memory-card/releases/download/v0.2.0/album-a-day-wide.mp4), [on the handheld](https://github.com/throughnateseyes/memory-card/releases/download/v0.2.0/album-a-day-handheld-tall.mp4)
 - The six new places, vertical: [School Morning](https://github.com/throughnateseyes/memory-card/releases/download/v0.2.0/kitchen-tall.mp4), [Nearly Home](https://github.com/throughnateseyes/memory-card/releases/download/v0.2.0/backseat-tall.mp4), [Make a Wish](https://github.com/throughnateseyes/memory-card/releases/download/v0.2.0/birthday-tall.mp4), [Last Swim](https://github.com/throughnateseyes/memory-card/releases/download/v0.2.0/beach-tall.mp4), [Home Time](https://github.com/throughnateseyes/memory-card/releases/download/v0.2.0/corridor-tall.mp4), [The 7:40](https://github.com/throughnateseyes/memory-card/releases/download/v0.2.0/platform-tall.mp4)
+- The train between two places (8 s): [vertical](https://github.com/throughnateseyes/memory-card/releases/download/v0.3.0/train-ride-tall.mp4)
 - [Every text style](https://github.com/throughnateseyes/memory-card/releases/download/v0.1.0/every-text-style.mp4), all ten of them (44 s, wide)
 
 ## Install
@@ -93,6 +94,21 @@ sound follows: on the oldest machines the scene's own tune comes out of a few be
 
 Give it an album. Photos of different places become chapters of one film and one level, with the same people all the way through and
 something carried from the first chapter to the last. Photos of the same place become one scene, with a camera where each photo was taken.
+
+## A whole trip you can walk through
+
+![A map of three places, two people on a train looking out at the sea, the same two seen through the window, and a shelf with a shell, a leaf and a coin](gallery/trip.jpg)
+
+Give it photos of several places and it joins them: a map, a few seconds of train on the way (one key skips it), something to find in each
+place, and a shelf where it all ends up.
+
+- **Walk it together.** Two of you, side by side. Swap who you are at any moment, or ask the other one to take your picture.
+- **Stand where it was taken.** Step onto the spot of a real photo: the view lines up and the photo fades in over the pixels. Only when you
+  ask for it, because your photo then travels inside the file. `--no-pictures` makes a copy without any.
+- **Turn round.** The side behind the camera was never in your photo. The agent looks there too, imagines what was probably there, and tells
+  you which parts it made up.
+
+> Join these four places into one trip, with the two of us in it.
 
 ## Start from a finished place
 
@@ -163,6 +179,7 @@ three-photo story), so treat a scene as a big job until more runs say otherwise.
 - Voices are synthetic babble, not speech. With words off there are none.
 - The chip sound of the oldest machines was tuned by measurement only. A scene or the menu can turn it off.
 - In an album the cameras are set by eye from each photo, close but not exact.
+- A trip was played with a mouse and a keyboard in Chrome on that Mac. Nobody has judged the sound of the train by ear.
 - A gift file was tried in Chrome at desktop and phone size, not on a real phone or in Safari.
 - A Mac is kept awake while something renders. Closing the lid still puts it to sleep, and the render may have to be started again.
 - It makes places and small scenes, not whole games: there is no combat, no inventory, no saving your progress.

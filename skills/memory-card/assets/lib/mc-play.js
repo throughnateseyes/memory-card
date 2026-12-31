@@ -4,14 +4,17 @@
 //   stage.spots = [{ at: [2, 0, 1], r: 1.2, prompt: 'Buy a drink', use(stage) { ... } }]    the nearest one in reach is stage.near; E, gamepad A or a tap uses it
 // This is the one part of the kit that remembers what happened a moment ago. The film never reads any of it.
 import { THREE, clamp01, lerp } from './mc-core.js';
+const gamepads = () => { try { return navigator.getGamepads?.() ?? []; } catch { return []; } };   // a page inside another page may not be allowed to ask
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), D = Math.PI / 180, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), hypot = Math.hypot, wrap = (a) => a - Math.PI * 2 * Math.round(a / (Math.PI * 2)), UP = V(0, 1, 0);
-const KEYS = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run', Space: 'jump', KeyE: 'use', Enter: 'use', KeyQ: 'cl', KeyR: 'cr' };
+const KEYS = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run', Space: 'jump', KeyE: 'use', Enter: 'use', KeyQ: 'cl', KeyR: 'cr', KeyC: 'swap', KeyF: 'ask' };
 const CSS = `.mp-fade{position:fixed;inset:0;background:#05060d;opacity:0;pointer-events:none;transition:opacity .28s;z-index:6}
 .mp-near{position:fixed;left:50%;bottom:max(13vh,calc(env(safe-area-inset-bottom) + 84px));transform:translateX(-50%);display:flex;gap:10px;align-items:center;max-width:84vw;padding:9px 16px 9px 10px;border-radius:7px;background:rgba(14,20,58,.8);border:1px solid rgba(190,215,255,.55);color:#fff;font:600 16px/1.2 system-ui,sans-serif;z-index:7;cursor:pointer}
+.mp-print{position:fixed;right:22px;bottom:24px;width:210px;padding:9px 9px 30px;background:#f7f4ec;box-shadow:0 10px 30px rgba(0,0,20,.45);transform:rotate(3deg);z-index:7;pointer-events:none;animation:mp-print 3.6s ease-in-out both}.mp-print canvas{display:block;width:100%}@keyframes mp-print{0%{transform:translateY(130%) rotate(-5deg)}14%,84%{transform:rotate(3deg)}100%{transform:translateY(140%) rotate(6deg)}}@media (prefers-reduced-motion:reduce){.mp-print{animation:none}}
 .mp-near[hidden],.mp-stick[hidden],.mp-jump[hidden]{display:none}.mp-near b{min-width:24px;padding:3px 7px;border-radius:5px;background:#fff;color:#141c46;text-align:center;font-weight:700}
 .mp-stick{position:fixed;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(20,30,80,.22);pointer-events:none;z-index:6}.mp-stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.72)}
 .mp-jump{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(30px,calc(env(safe-area-inset-bottom) + 18px));width:72px;height:72px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(20,30,80,.32);color:#fff;font:600 14px system-ui,sans-serif;z-index:6;touch-action:none}`;
+let styled = false; const css = () => { if (styled) return; styled = true; const n = document.createElement('style'); n.textContent = CSS; document.head.append(n); };
 const node = (tag, cls, html = '') => { const n = document.createElement(tag); n.className = cls; n.innerHTML = html; return n; };
 
 /* ---------- what is solid ---------- */
@@ -62,8 +65,8 @@ function controls(stage) {
   return {
     read(dt) {
       const h = (k) => [...down].some((q) => KEYS[q] === k); let x = (h('r') ? 1 : 0) - (h('l') ? 1 : 0), z = (h('b') ? 1 : 0) - (h('f') ? 1 : 0), run = h('run'); if (stick) { x += stick.x; z += stick.y; run ||= Math.hypot(stick.x, stick.y) > 0.92; } look[0] += ((h('cl') ? 1 : 0) - (h('cr') ? 1 : 0)) * 2.2 * dt;
-      for (const p of navigator.getGamepads?.() ?? []) { if (!p?.connected) continue; const ax = p.axes.map(dead), B = (i) => p.buttons[i]?.pressed, tap = (i, k) => { if (B(i) && !padUsed[i]) once.add(k); padUsed[i] = B(i); if (B(i)) seen = performance.now(); }; x += (ax[0] ?? 0) + (B(15) ? 1 : 0) - (B(14) ? 1 : 0); z += (ax[1] ?? 0) + (B(13) ? 1 : 0) - (B(12) ? 1 : 0); look[0] -= (ax[2] ?? 0) * 2.6 * dt; look[1] += (ax[3] ?? 0) * 1.8 * dt; run ||= B(7) || B(2) || B(10); if (B(0) && !padUsed[0] && !stage.near) once.add('jump'); tap(0, 'use'); tap(1, 'jump'); if (ax.some((v) => v)) seen = performance.now(); break; }
-      const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; } if (l > 0 || h('cl') || h('cr')) seen = performance.now(); const r = { x, z, run, jump: once.has('jump'), use: once.has('use'), cx: look[0], cy: look[1], turning: look[0] !== 0 || look[1] !== 0 }; once.clear(); look = [0, 0]; return r;
+      for (const p of gamepads() ?? []) { if (!p?.connected) continue; const ax = p.axes.map(dead), B = (i) => p.buttons[i]?.pressed, tap = (i, k) => { if (B(i) && !padUsed[i]) once.add(k); padUsed[i] = B(i); if (B(i)) seen = performance.now(); }; x += (ax[0] ?? 0) + (B(15) ? 1 : 0) - (B(14) ? 1 : 0); z += (ax[1] ?? 0) + (B(13) ? 1 : 0) - (B(12) ? 1 : 0); look[0] -= (ax[2] ?? 0) * 2.6 * dt; look[1] += (ax[3] ?? 0) * 1.8 * dt; run ||= B(7) || B(2) || B(10); if (B(0) && !padUsed[0] && !stage.near) once.add('jump'); tap(0, 'use'); tap(1, 'jump'); if (ax.some((v) => v)) seen = performance.now(); break; }
+      const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; } if (l > 0 || h('cl') || h('cr')) seen = performance.now(); const r = { x, z, run, jump: once.has('jump'), use: once.has('use'), swap: once.has('swap'), ask: once.has('ask'), cx: look[0], cy: look[1], turning: look[0] !== 0 || look[1] !== 0 }; once.clear(); look = [0, 0]; return r;
     },
     idle: () => (performance.now() - seen) / 1000, touch: () => { seen = performance.now(); },
     live(v) { if (v && !live) { document.body.append(ring, jump); seen = performance.now(); } live = v; if (!v) { blur(); once.clear(); ring.remove(); jump.remove(); jump.hidden = true; } },
@@ -73,12 +76,13 @@ function controls(stage) {
 const FIDGETS = { person: ['watch', 'kick', 'yawn', 'stretch', 'lookUp', 'think'], cat: ['yawn', 'flick', 'shake', 'meow', 'slowblink'], dog: ['wag', 'yawn', 'shake', 'bark', 'tilt'], duck: ['preen', 'flap', 'shake', 'call'], gull: ['preen', 'flap', 'call'], crow: ['preen', 'call', 'tilt'] };
 
 /* play(stage, hero, { start, face, speed, camera: { distance, height, pitch, yaw, lens }, jump, prompt }) -> { start, stop, pause, set, hero, hints, state } */
-export function play(stage, hero, { start = null, face = null, speed = 1, camera = {}, jump = 1, prompt = true } = {}) {
+export function play(stage, hero, o = {}) { const L = [o.with ?? []].flat().filter((w) => w && w !== hero); return hero && L.length ? party(stage, [hero, ...L], o) : alone(stage, hero, o); }
+function alone(stage, hero, { start = null, face = null, speed = 1, camera = {}, jump = 1, prompt = true, party: P = null } = {}) {
   if (!hero) return walker(stage, { start, face, speed, camera, prompt }); if (!hero.steer) throw new Error('memory card: play() needs a hero made by person() or animal(), or none at all for walker(stage)');
   if (!hero.parent) stage.add(hero); const rig = hero.rig, k = rig.size, eye = rig.eye * k, man = rig.kind === 'person', fishy = rig.grounded === false, tall = eye * 1.1, R = man ? 0.24 * (tall / 1.7) ** 0.5 : clamp(eye * 0.42, 0.06, 0.32), stepUp = man ? 0.42 * Math.min(1, tall / 1.5) : clamp(eye * 0.95, 0.24, 0.42), G = 15;
   const cam = { distance: clamp(1.1 + eye * 1.75, 1.15, 4.2), height: eye * (man ? 0.96 : 1.35), pitch: 12, yaw: null, lens: 46, ...camera }, base = rig.base, run = base.run ? 'run' : rig.mover, walk = base.walk ? 'walk' : rig.mover;
   const top = { walk: Math.max(hero.gaitSpeed(walk) * (man ? 1.4 : 1.7), 0.5) * speed, run: Math.max(hero.gaitSpeed(run) * (man ? 1.15 : 1.3), 0.9) * speed, swim: Math.max(hero.gaitSpeed('swim') * 1.25, 0.45) * speed };
-  return engine(stage, { hero, R, tall, stepUp, G, cam, top, jump: jump * (man ? 5.2 : clamp(3 + eye * 2.4, 3.2, 4.6)), start, face, prompt, fishy, names: { walk, run }, eye, swimAt: man ? rig.d.chin * k * 0.97 : tall * 0.72 });
+  return engine(stage, { hero, R, tall, stepUp, G, cam, top, jump: jump * (man ? 5.2 : clamp(3 + eye * 2.4, 3.2, 4.6)), start, face, prompt, fishy, names: { walk, run }, eye, P, swimAt: man ? rig.d.chin * k * 0.97 : tall * 0.72 });
 }
 
 /* walker(stage, { start, face, speed }): first person, for a scene with nobody in it */
@@ -98,17 +102,20 @@ function veils() {
 // walks where the hero walked, comes to rest beside them and out of the camera's way, sits when nothing happens, and catches up unseen when left behind
 function companion(stage, W, who, hero) {
   const rig = who.rig, k = rig.size, eye = rig.eye * k, man = rig.kind === 'person', B = rig.base, tall = eye * 1.1, r = man ? 0.2 : clamp(eye * 0.35, 0.05, 0.25), gap = who.gap ?? (man ? 0.95 : 0.5 + eye * 0.7), air = rig.grounded === false, walk = B.walk ? 'walk' : rig.mover, run = B.run ? 'run' : rig.mover, vW = who.gaitSpeed(walk) * (man ? 1.2 : 1.5), vR = who.gaitSpeed(run) * 1.3, opt = who.playOptions ?? {};
-  const M = { p: V(), y: 0, v: 0, h: 0, d: 0, real: 0, move: 'idle', since: 0, over: [], still: 0, going: false, side: 1, lost: 0, wet: false }, trail = [], say = (m) => { if (M.move !== m) { M.move = m; M.since = stage.clock; } }, goal = V(), t0 = V();
+  const M = { p: V(), y: 0, v: 0, h: 0, d: 0, real: 0, move: 'idle', since: 0, over: [], still: 0, going: false, side: 1, lost: 0, wet: false, errand: null, shot: stage.clock ?? 0, look: null, looked: 0 }, trail = [], say = (m) => { if (M.move !== m) { M.move = m; M.since = stage.clock; } }, goal = V(), t0 = V();
   const stand = (x, y, z) => { const f = W.floor(t0.set(x, y, z), 0.6, 2.5), w = W.water(t0); return f && (w == null || w - f.y < tall * 0.7) ? f.y : w != null && (B.swim || B.float) ? w : f ? f.y : null; }, clear = (a, b) => { const d = V(b.x - a.x, 0, b.z - a.z), l = d.length(); if (l < 0.05) return true; d.divideScalar(l); return !W.hit(V(a.x, a.y + Math.max(0.12, eye * 0.6), a.z), d, l) && [0.25, 0.5, 0.75].every((u) => { const y = stand(lerp(a.x, b.x, u), Math.max(a.y, b.y), lerp(a.z, b.z, u)); return y != null && Math.abs(y - lerp(a.y, b.y, u)) < 0.4; }); };
   const place = (p, h) => { M.p.copy(p); const y = stand(p.x, p.y + 0.3, p.z); if (y != null) M.p.y = y; M.y = M.p.y; if (h != null) M.h = h; trail.length = 0; M.lost = 0; M.v = 0; };
   return { M, who, place,
-    begin() { const w = who.whereAt(0), q = opt.at; place(q ? V(...q) : w.p, opt.rot ?? w.h); who.release(); who.driven = () => { if (stage.mode === 'play') who.steer(stage.clock, stage, { p: V(M.p.x, M.y, M.p.z), h: M.h, move: M.move, d: M.d, v: M.real, since: M.since, over: M.over, o: { free: true }, look: hero ?? 'camera' }, Math.max(0.001, stage.dt ?? 0.016)); }; }, end() { who.release(); },
+    begin() { const w = who.restAt ?? who.whereAt(0), q = who.restAt ? null : opt.at; if (who.restAt) opt.rot = null; who.restAt = null; place(q ? V(...q) : w.p, opt.rot ?? w.h); who.release(); who.driven = () => { if (stage.mode === 'play') who.steer(stage.clock, stage, { p: V(M.p.x, M.y, M.p.z), h: M.h, move: M.move, d: M.d, v: M.real, since: M.since, over: M.over, o: { free: true }, look: M.look ?? hero ?? 'camera' }, Math.max(0.001, stage.dt ?? 0.016)); }; }, end() { who.release(); if (who.snap) who.snap.prop.visible = false; },
+    /* ask(): they walk round in front of the hero, turn, and take a picture. false when there is no room for it */
+    ask(H) { if (!who.snap || !who.visible || M.errand || air) return false; for (const a of [0, 0.5, -0.5, 1, -1, 1.6, -1.6]) for (const far of [2.1, 1.6]) { const g = V(H.p.x + Math.sin(H.h + a) * far, H.p.y, H.p.z + Math.cos(H.h + a) * far), y = stand(g.x, H.p.y + 0.3, g.z); if (y == null || Math.abs(y - H.p.y) > 0.5 || !clear(H.p, g)) continue; g.y = y; const b = g.clone(); W.push(b, r, 0.4, tall); if (b.distanceTo(g) > 0.05) continue; M.errand = { goal: g, from: H.p.clone(), at: 0, t0: stage.clock }; M.shot = stage.clock; M.going = true; return true; } return false; },
     step(dt, H, C, busy) {
       const last = trail[trail.length - 1] ?? M.p; if (!busy && H.ground !== false && Math.hypot(H.p.x - last.x, H.p.z - last.z) > 0.22) { trail.push(H.p.clone()); if (trail.length > 160) trail.shift(); }
       const away = Math.hypot(H.p.x - M.p.x, H.p.z - M.p.z), rx = Math.cos(C.yaw), rz = -Math.sin(C.yaw), resting = (s) => goal.set(H.p.x + (rx * s * gap) - Math.sin(C.yaw) * 0.18, H.p.y, H.p.z + (rz * s * gap) - Math.cos(C.yaw) * 0.18); const lat = (M.p.x - H.p.x) * rx + (M.p.z - H.p.z) * rz; if (Math.abs(lat) > gap * 0.4 && !M.going) M.side = Math.sign(lat);
       // beside the hero if there is room there, on the other side if not, else just near enough
       let ok = false; for (const s of [M.side, -M.side]) { resting(s); const y = stand(goal.x, H.p.y + 0.3, goal.z); if (y != null && Math.abs(y - H.p.y) < 0.45 && clear(H.p, goal)) { goal.y = y; ok = true; M.side = s; break; } } if (!ok) goal.copy(H.p);
-      const off = Math.hypot(goal.x - M.p.x, goal.z - M.p.z), stop = ok ? 0.14 : gap, moving = (H.real ?? 0) > 0.3; if (!M.going && !busy && (off > (moving ? 0.5 : gap * 0.9) + stop)) M.going = true; if (M.going && off < stop + (moving ? 0 : 0.05)) M.going = false;
+      const E = M.errand; if (E) { ok = true; goal.copy(E.goal); if (busy || H.p.distanceTo(E.from) > 0.9 || stage.clock - E.t0 > 9) { M.errand = null; if (who.snap) who.snap.prop.visible = false; M.over = []; } }
+      const off = Math.hypot(goal.x - M.p.x, goal.z - M.p.z), stop = ok ? 0.14 : gap, posing = !!M.errand && off < 0.3, moving = (H.real ?? 0) > 0.3; if (!M.going && !busy && (off > (moving ? 0.5 : gap * 0.9) + stop)) M.going = true; if (M.going && off < stop + (moving ? 0 : 0.05)) M.going = false;
       let aim = goal; if (M.going) { while (trail.length > 1 && Math.hypot(trail[0].x - M.p.x, trail[0].z - M.p.z) < 0.3) trail.shift(); if (off > 1 && !clear(M.p, goal) && trail.length > 1) aim = trail[0]; else if (off < 1) trail.length = 0; }
       const want = !M.going || busy ? 0 : clamp(off * 1.9, vW * 0.6, off > 5 ? vR * 1.4 : Math.max(vR, 0)), dx = aim.x - M.p.x, dz = aim.z - M.p.z, l = Math.hypot(dx, dz) || 1; M.v = lerp(M.v, want, 1 - Math.exp(-8 * dt)); const old = M.p.clone();
       if (M.v > 0.05 && M.going) { M.h = wrap(M.h + wrap(Math.atan2(dx, dz) - M.h) * (1 - Math.exp(-9 * dt))); const go = Math.min(l, M.v * dt); M.p.x += dx / l * go; M.p.z += dz / l * go; W.push(M.p, r, man ? 0.4 : clamp(eye * 0.95, 0.24, 0.42), tall); const y = stand(M.p.x, M.p.y, M.p.z); if (y == null) M.p.copy(old); else M.p.y = y; }
@@ -116,9 +123,37 @@ function companion(stage, W, who, hero) {
       const lv = W.water(M.p), bed = W.floor(M.p, 0.6, 30); M.wet = lv != null && Math.abs(M.p.y - lv) < 0.02 && (!bed || lv - bed.y > tall * 0.5);
       // left behind, or stuck: they are simply there again, coming from behind the camera
       M.lost = !busy && (away > 13 || (M.going && M.real < 0.12 && away > gap * 2)) ? M.lost + dt : 0; if (M.lost > (away > 13 ? 0.6 : 2.2)) { const c = stage.camera.position, y = stand(c.x, H.p.y + 0.4, c.z), b = V(c.x + Math.sin(C.yaw) * 0.6, H.p.y + 0.4, c.z + Math.cos(C.yaw) * 0.6); if (y != null && Math.abs(y - H.p.y) < 1 && clear(H.p, b)) place(b, C.yaw + Math.PI); else if (away > 13 || M.lost > 5) place(H.p, C.yaw + Math.PI); }
-      const on = M.real > 0.12; M.still = on ? 0 : M.still + dt; if (air) say(on || !B.idle ? rig.mover : 'idle'); else if (M.wet) say(on && B.swim ? 'swim' : B.tread ? 'tread' : B.float ? 'float' : 'idle'); else if (Math.abs(dy) > 0.3 && B.jump) say('jump'); else if (on) say(M.real > (vW + vR) * 0.42 ? run : walk); else if (M.still > (man ? 7 : 2) && (man ? B.sitFloor : B.sit)) say(man ? 'sitFloor' : 'sit'); else if (M.still > 0.1 && !['sit', 'sitFloor'].includes(M.move)) say('idle');
+      const on = M.real > 0.12; M.still = on ? 0 : M.still + dt;
+      // in front of the hero with a camera: up it goes, click, and down again
+      if (M.errand && posing && !on) { const Q = M.errand, S = who.snap, h = Math.atan2(H.p.x - M.p.x, H.p.z - M.p.z); M.h = wrap(M.h + wrap(h - M.h) * (1 - Math.exp(-9 * dt))); M.still = 0.2; if (!Q.at && Math.abs(wrap(h - M.h)) < 0.25) { Q.at = stage.clock; M.over = [{ do: 'grip', at: stage.clock, seconds: 2.3, at3: S.at3(M), w: S.w }]; H.over?.push?.({ do: hero?.pose ?? 'cheer', at: stage.clock + 0.35, seconds: 1.6 }); } if (Q.at) { const u = stage.clock - Q.at; S.prop.visible = u > 0.22 && u < 2.1; if (u > 1.05 && !Q.done) { Q.done = true; snapped(stage, who, hero); } if (u > 2.3) { M.errand = null; M.over = []; M.still = 0; M.shot = stage.clock; } } }
+      else if (!M.errand && who.snap && !busy && H.real < 0.1 && M.still > 2 && M.still < 6 && stage.clock - M.shot > 28 && who.snap.often) this.ask(H);
+      // standing about, they look at what there is to look at, and back at the hero
+      if (on || M.errand) M.look = null; else if (stage.clock > M.looked) { M.looked = stage.clock + 2.6 + (M.n = ((M.n ?? 0) * 7 + 3) % 5) * 0.6; const near = [...(stage.spots ?? []).filter((q) => !q.off && !q.way).map((q) => (typeof q.at === 'function' ? q.at(stage.t) : q.at)), ...stage.actors.filter((w) => w !== who && w !== hero && w.visible).map((w) => V(w.position.x, w.position.y + (w.rig?.eye ?? 1) * (w.rig?.size ?? 1), w.position.z))].map((q) => (q.isVector3 ? q.toArray() : [...q])).filter((q) => { const d = Math.hypot(q[0] - M.p.x, q[2] - M.p.z); return d > 0.5 && d < 5; }); M.look = M.n % 2 && near.length ? near[(M.n + Math.floor(stage.clock)) % near.length] : null; }
+      M.over = M.over.filter((q) => stage.clock - q.at < q.seconds); if (air) say(on || !B.idle ? rig.mover : 'idle'); else if (M.wet) say(on && B.swim ? 'swim' : B.tread ? 'tread' : B.float ? 'float' : 'idle'); else if (Math.abs(dy) > 0.3 && B.jump) say('jump'); else if (on) say(M.real > (vW + vR) * 0.42 ? run : walk); else if (M.still > (man ? (who.snap ? 16 : 7) : 2) && (man ? B.sitFloor : B.sit)) say(man ? 'sitFloor' : 'sit'); else if (M.still > 0.1 && !['sit', 'sitFloor'].includes(M.move)) say('idle');
       if (!on && M.still > 0.5 && M.still < 1.6 && ['idle', 'sit'].includes(M.move)) { const h = Math.atan2(H.p.x - M.p.x, H.p.z - M.p.z); M.h = wrap(M.h + clamp(wrap(h - M.h), -0.7, 0.7) * (1 - Math.exp(-3 * dt))); }
     } };
+}
+
+// what they saw through the viewfinder: drawn from where they stand, on this machine, kept in stage.pics, and shown for a moment as a print
+function snapped(stage, who, hero) {
+  const c = stage.camera, keep = [c.position.clone(), c.quaternion.clone(), c.fov], k = who.rig.size, from = who.position.clone(); from.y += who.rig.eye * k; const seen = [who.visible, hero.visible], at = hero.position.clone(); at.y += hero.rig.eye * hero.rig.size * 0.84;
+  const cv = document.createElement('canvas'); cv.width = 480; cv.height = 360; const signs = (stage.signs ?? []).filter((q) => q.visible);   // what only the player sees is not in the picture
+  try { const d = at.clone().sub(from).normalize(); c.position.copy(from).addScaledVector(d, 0.3); c.up.copy(UP); c.lookAt(at); c.fov = c.aspect < 1 ? 74 : 44; c.updateProjectionMatrix(); c.updateMatrixWorld(true); who.visible = false; hero.visible = true; for (const q of signs) q.visible = false; stage.render(); const a = stage.renderer.domElement, z = Math.max(480 / a.width, 360 / a.height); cv.getContext('2d').drawImage(a, 240 - a.width * z / 2, 180 - a.height * z / 2, a.width * z, a.height * z); }
+  finally { [who.visible, hero.visible] = seen; for (const q of signs) q.visible = true; c.position.copy(keep[0]); c.quaternion.copy(keep[1]); c.fov = keep[2]; c.updateProjectionMatrix(); c.updateMatrixWorld(true); }
+  (stage.pics ??= []).push({ canvas: cv, by: who.name, of: hero.name, place: stage.album?.here?.title ?? null }); if (stage.pics.length > 24) stage.pics.shift(); stage.sound?.live?.('shutter'); document.querySelector('.mp-print')?.remove(); const show = document.createElement('canvas'); show.width = 480; show.height = 360; show.getContext('2d').drawImage(cv, 0, 0); const n = node('div', 'mp-print'); n.append(show); document.body.append(n); setTimeout(() => n.remove(), 3700); stage.onPicture?.(stage.pics.at(-1)); globalThis.__trip?.picture?.(cv);
+}
+
+/* a party: two (or more) who walk together. One is steered, the others come along, and swap() changes who. Made by play(stage, hero, { with: her }) */
+function party(stage, all, { with: _, start = null, face = null, ...rest }) {
+  let i = 0; const made = new Map(), before = new Map(all.map((w) => [w, w.following])), name = (w) => (w.name && w.name.length < 14 ? w.name : 'the other one');
+  const get = (w) => made.get(w) ?? (made.set(w, alone(stage, w, { ...rest, ...(w === all[0] && { start, face }), party: P })), made.get(w)), cur = () => get(all[i]), line = () => all.forEach((w, j) => { w.following = j === i ? null : all[i]; }), next = () => all[(i + 1) % all.length];
+  const P = {
+    all, get hero() { return all[i]; }, get state() { return cur().state; }, get next() { return next(); }, get hints() { return [...cur().hints, [['C'], 'Be ' + name(next())], ...(next().snap ? [[['F'], 'Ask for a picture']] : [])]; },
+    set(o) { cur().set(o); return P; }, act(...a) { cur().act(...a); return P; }, ride(...a) { cur().ride(...a); return P; }, respawn() { cur().respawn(); }, ask() { return cur().ask(); }, asker: () => cur().asker(),
+    start() { line(); cur().start(); return P; }, stop() { cur().stop(); for (const w of all) w.following = before.get(w); return P; }, pause(v) { cur().pause(v); return P; },
+    /* swap(): the other one is steered now, from where they stand. The first one comes along */
+    swap() { const A = cur(), a = all[i], B = next(), to = { at: B.position.clone(), face: B.rotation.y }, view = A.view(); if (A.busy()) return P; a.restAt = { p: a.position.clone(), h: a.rotation.y }; A.stop(); i = (i + 1) % all.length; line(); const N = cur(); N.start(); N.set(to); N.view(view); stage.sound?.live?.('menu-move'); stage.ui?.tell?.(); return P; },
+  }; return P;
 }
 
 function engine(stage, o) {
@@ -171,6 +206,7 @@ function engine(stage, o) {
     for (const q of pals) q.step(dt, M, C, !!trip || !!dying);
     // something to use
     let near = null, best = 1e9; for (const s of stage.spots ?? []) { const at = typeof s.at === 'function' ? s.at(stage.t) : s.at; if (!at || s.off) continue; const q = at.isVector3 ? at : V(...at), d = Math.hypot(q.x - M.p.x, q.z - M.p.z); if (d < 7 && d < reach(s, q) + R && Math.abs(q.y - M.p.y) < 2.2 && d < best) { best = d; near = s; } } if (dying || trip) near = null; stage.near = near; const show = !!near && o.prompt && !held; if (tip.hidden === show) tip.hidden = !show; if (show && tip.lastChild.textContent !== (near.prompt ?? 'Look')) tip.lastChild.textContent = near.prompt ?? 'Look';
+    if (inp.swap && o.P && !dying && !trip) { o.P.swap(); return; } if (inp.ask && !api.ask() && pals.some((p) => p.who.snap && p.who.visible)) stage.ui?.toast?.('There is no room for that here');
     if (near && inp.use) { if (hero) { const q = typeof near.at === 'function' ? near.at(stage.t) : near.at, p = q.isVector3 ? q : V(...q); if (Math.hypot(p.x - M.p.x, p.z - M.p.z) > 0.15) M.h = Math.atan2(p.x - M.p.x, p.z - M.p.z); const does = hero.rig.over[near.do] ? near.do : null; if (does) act(does, { at3: [p.x, p.y, p.z] }); } near.use?.(stage, api); }
   }
   // the reach of a spot is measured from where somebody can stand: a spot in the middle of a kiosk is felt from all round it
@@ -201,10 +237,13 @@ function engine(stage, o) {
   const pose = (t, st) => { if (stage.mode !== 'play' || !on) return; hero.steer(stage.clock, st, { p: V(M.p.x, M.y, M.p.z), h: M.h, move: M.move, d: M.d, v: M.real ?? 0, since: M.move === 'jump' ? M.since - 0.2 : M.since, over: M.over, o: trip?.o ?? { free: true }, ...(M.move === 'jump' && { T: 0.9 }) }, Math.max(0.001, stage.dt ?? 0.016)); };
 
   const api = {
-    hero, set, act, ride, respawn, state: M, hints: hero ? [[['W', 'A', 'S', 'D'], 'Move'], ['Shift', 'Run'], ['Space', 'Jump'], ['E', 'Use']] : [[['W', 'A', 'S', 'D'], 'Walk'], ['Drag', 'Look'], ['E', 'Use']],
+    hero, set, act, ride, respawn, state: M, busy: () => !!trip || !!dying,
+    ask() { const q = pals.find((p) => p.who.snap && p.who.visible); return !!q && M.ground && q.ask(M); }, asker: () => pals.find((p) => p.who.snap && p.who.visible)?.who ?? null,
+    /* view(): where the camera is now. view(v): start from there, so that a swap glides and does not jump */
+    view(v) { if (!v) return { at: C.at.clone(), yaw: C.yaw, pitch: C.pitch, dist: C.dist }; C.at.copy(v.at); C.yaw = v.yaw; C.pitch = v.pitch; C.dist = v.dist; return api; }, hints: hero ? [[['W', 'A', 'S', 'D'], 'Move'], ['Shift', 'Run'], ['Space', 'Jump'], ['E', 'Use']] : [[['W', 'A', 'S', 'D'], 'Walk'], ['Drag', 'Look'], ['E', 'Use']],
     /* start(): hand over the controls. The first time from \`start\`, afterwards from where you left off */
     start() {
-      if (!on) { before = stage.before ?? null; driver = stage.driver ?? null; mine = tick; stage.before = tick; stage.driver = drive; I.live(true); document.body.append(fade, tip); on = true; } held = false; stage.mode = 'play'; stage.view = null; stage.hero = hero ?? stage.hero; camT = -1; if (hero) { hero.release(); hero.driven = pose; }
+      if (!on) { before = stage.before ?? null; driver = stage.driver ?? null; mine = tick; stage.before = tick; stage.driver = drive; I.live(true); css(); document.body.append(fade, tip); on = true; } held = false; stage.mode = 'play'; stage.view = null; stage.hero = hero ?? stage.hero; camT = -1; if (hero) { hero.release(); hero.driven = pose; }
       if (!begun) { begun = true; const w = hero?.whereAt(0); set({ at: o.start ?? w?.p ?? [0, 0, 0], face: o.face ?? w?.h ?? 0, yaw: cam.yaw == null ? undefined : cam.yaw * D }); } if (!pals.length) { pals = stage.actors.filter((w) => w !== hero && w.following && (w.following === true || w.following === hero || w.following === hero?.name)).map((w) => companion(stage, W, w, hero)); pals.forEach((q) => q.begin()); } C.dist = Math.min(C.dist || cam.distance, cam.distance); I.touch(); if (stage.ready && !stage.playing) stage.play?.(); return api;
     },
     /* stop(): give the hero back to the film */

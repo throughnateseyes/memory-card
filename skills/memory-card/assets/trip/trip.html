@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trip</title>
+<style>
+:root{--slot:"MC Slot","Avenir Next","Trebuchet MS",system-ui,sans-serif;--wide:"MC Slot Wide","MC Slot","Avenir Next","Trebuchet MS",sans-serif}
+html,body{margin:0;height:100%;background:#05060d;overflow:hidden;overscroll-behavior:none;color:#eaf6ff;font:600 15px/1.35 var(--slot);-webkit-font-smoothing:antialiased}
+iframe,video,#dark,#map{position:fixed;inset:0;width:100%;height:100%;border:0}
+iframe{background:#05060d}video{object-fit:cover;background:#05060d;opacity:0;pointer-events:none;transition:opacity .7s}video.on{opacity:1}
+#dark{background:#05060d;opacity:0;pointer-events:none;transition:opacity .35s;display:grid;place-items:center}#dark.on{opacity:1;pointer-events:auto}
+#dark div{display:grid;grid-template-columns:repeat(4,22px);gap:7px;opacity:0;transition:opacity .4s .5s}#dark.wait div{opacity:1}
+#dark i{width:22px;height:22px;border-radius:7px;background:linear-gradient(#fff,#cdeaff 48%,#8fd0ff 52%,#e3f5ff);box-shadow:0 0 14px #8fdcff88;opacity:.16;animation:b 2.4s infinite;will-change:opacity}@keyframes b{0%,70%,100%{opacity:.16}20%,45%{opacity:1}}
+#skip{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom))}#skip[hidden],#map[hidden]{display:none}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:3px solid #fff3a8;outline-offset:3px}
+.pill{appearance:none;padding:10px 18px;border-radius:22px;border:1px solid rgba(190,215,255,.55);background:rgba(10,24,84,.78);min-height:44px}.pill:hover{background:rgba(30,62,150,.9)}
+#map{box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:clamp(18px,4.4vh,44px) clamp(18px,4vw,60px);background:radial-gradient(90% 60% at 50% 112%,#5fdcff,#1c74dc 38%,transparent 72%),linear-gradient(#06123c,#0d3a9c);animation:in .35s ease-out}@keyframes in{from{opacity:0}}
+#map::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#ffffff0d 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,#ffffff0d 1px,transparent 1px) 0 0/32px 32px;-webkit-mask:radial-gradient(circle at 50% 100%,#000,transparent 75%);mask:radial-gradient(circle at 50% 100%,#000,transparent 75%)}
+#map>*{position:relative}h1{margin:0;font:300 clamp(30px,5.4vh,54px)/1.05 var(--wide);text-wrap:balance}
+#line{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(14px,2.2vw,34px);min-height:0;list-style:none;margin:0;padding:0}
+#line::before{content:"";position:absolute;left:0;right:0;top:50%;height:0;border-top:4px dotted rgba(190,225,255,.6)}
+#line li{position:relative;flex:1 1 0;max-width:290px;min-width:0}#line li:nth-child(odd){transform:translateY(-3.2vh)}#line li:nth-child(even){transform:translateY(3.2vh)}
+.place{appearance:none;display:block;width:100%;padding:9px 9px 13px;border:0;border-radius:20px;text-align:left;color:#0c2f80;background:radial-gradient(130% 62% at 14% -14%,#fff,rgba(255,255,255,0) 64%),linear-gradient(176deg,#eaf6ff,#cbe7ff 36%,#98ccff 74%,#b4ddff);box-shadow:inset 0 0 0 1.6px #fff,inset 0 -14px 26px rgba(30,120,255,.36),0 14px 26px rgba(0,8,44,.42);transition:transform .22s cubic-bezier(.2,.8,.2,1)}.place:hover,.place:focus-visible{transform:translateY(-5px)}
+.pic{position:relative;display:block;aspect-ratio:16/10;border-radius:13px;overflow:hidden;background:#123a96;box-shadow:0 0 0 2px #0c2f80}.pic img{display:block;width:100%;height:100%;object-fit:cover}.shelf .pic{display:grid;place-items:center;background:linear-gradient(#123a96,#0a2264)}
+.pic .mine{position:absolute;right:7px;bottom:7px;width:36%;height:auto;aspect-ratio:4/3;box-sizing:border-box;border:3px solid #f7f4ec;border-bottom-width:9px;transform:rotate(4deg);box-shadow:0 3px 8px rgba(0,0,20,.5)}
+.name{display:block;margin:10px 5px 0;font:600 17px/1.2 var(--slot);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.got{display:block;margin:3px 5px 0;font:600 13px/1.3 var(--slot);color:#24509f}
+.slots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 14px}.slots b{width:20px;height:20px;border-radius:7px;box-shadow:inset 0 0 0 2px rgba(190,225,255,.75)}.slots b.on{background:linear-gradient(#fff,#cdeaff 48%,#8fd0ff 52%,#e3f5ff);box-shadow:0 0 14px #8fdcff}
+.here .place{box-shadow:inset 0 0 0 1.6px #fff,0 0 0 4px #fff3a8,0 14px 26px rgba(0,8,44,.42)}
+#foot{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px}#foot [hidden]{display:none}.plain{appearance:none;background:none;border:0;padding:12px 4px;color:#d4e8ff;margin-left:auto}.plain:hover{color:#fff}
+@media (max-aspect-ratio:1/1){#line{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px;overflow:auto;padding:18px 6px;scrollbar-width:none}#line::before{display:none}#line li{flex:none;max-width:none;width:100%}#line li:nth-child(n){transform:none}.place{display:grid;grid-template-columns:44% 1fr;grid-template-rows:1fr 1fr;column-gap:14px;padding:9px}.pic{grid-row:1/3}.name{align-self:end;margin:0;white-space:normal}.got{margin:4px 0 0}}
+@media (prefers-reduced-motion:reduce){#dark i{animation:none;opacity:.8}.place,video,#map{transition:none;animation:none}}
+</style>
+</head>
+<body>
+<div id="world"></div>
+<video id="ride" playsinline preload="auto" aria-hidden="true"></video>
+<div id="dark" class="on"><div aria-hidden="true"></div></div>
+<button id="skip" class="pill" type="button" hidden>Skip</button>
+<main id="map" hidden><h1></h1><ol id="line"></ol><div id="foot"><button id="stay" class="pill" type="button" hidden>Stay here</button><button id="over" class="plain" type="button">Start over</button></div></main>
+<script type="module">
+import { fonts } from './lib/mc-type.js';
+fonts();
+const $ = (id) => document.getElementById(id), D = JSON.parse($('trip').textContent), wait = (ms) => new Promise((r) => setTimeout(r, ms)), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, el = (n, c, t) => { const q = document.createElement(n); if (c) q.className = c; if (t != null) q.textContent = t; return q; };
+const all = D.places.filter((p) => p.keepsake), fresh = () => ({ got: {}, pics: {}, seen: {} }); let S = fresh(); try { S = { ...S, ...JSON.parse(localStorage.getItem(D.key) ?? '{}') }; } catch { /* a private window keeps nothing */ } const save = () => { try { localStorage.setItem(D.key, JSON.stringify(S)); } catch { S.pics = {}; } };
+let last = null; { const q = new Image(); q.onload = () => { if (last) return; last = el('canvas'); last.width = 240; last.height = 180; last.getContext('2d').drawImage(q, 0, 0, 240, 180); }; const u = Object.values(S.pics).at(-1); if (u) q.src = u; }   // the last picture you took of each other is the one on the shelf
+let here = null, frame = null, busy = false, skip = null; for (let i = 0; i < 8; i++) { const q = el('i'); q.style.animationDelay = i * 0.14 + 's'; $('dark').firstChild.append(q); }
+const bytes = (id) => Uint8Array.from(atob($(id).textContent), (c) => c.charCodeAt(0)), page = (id) => new Response(new Blob([bytes(id)]).stream().pipeThrough(new DecompressionStream('gzip'))).text(), level = () => { try { return frame?.contentWindow.__mc ?? null; } catch { return null; } }, count = () => all.filter((p) => S.got[p.keepsake.id]).length;
+
+/* what a level may ask of the trip it is part of */
+window.mcTrip = (id) => ({ map: () => map(), has: (k) => !!S.got[k], got: ({ id: k }) => { S.got[k] = true; save(); const n = count(); return n < all.length ? `${n} of ${all.length}` : D.shelf ? 'That was the last one. The shelf is on the map.' : 'That was the last one.'; }, shelf: () => all.map((p) => ({ ...p.keepsake, got: !!S.got[p.keepsake.id], ...(p.keepsake.id === 'photo' && last && { picture: last }) })),
+  picture: (cv) => { if (id === 'shelf') return; const c = el('canvas'); c.width = 240; c.height = 180; c.getContext('2d').drawImage(cv, 0, 0, 240, 180); last = c; S.pics[id] = c.toDataURL('image/jpeg', 0.82); save(); } });
+
+/* ---------- the map ---------- */
+function card(p) {
+  const li = el('li', (p.id === here ? 'here ' : '') + (p.id === 'shelf' ? 'shelf' : '')), b = el('button', 'place'), pic = el('span', 'pic'); b.type = 'button'; b.dataset.id = p.id;
+  if (p.art) { const q = el('img'); q.src = p.art; q.alt = ''; pic.append(q); } if (S.pics[p.id]) { const q = el('img', 'mine'); q.src = S.pics[p.id]; q.alt = 'A picture you took here'; pic.append(q); }
+  if (p.id === 'shelf') { const s = el('span', 'slots'); for (const q of all) s.append(el('b', S.got[q.keepsake.id] ? 'on' : '')); pic.append(s); }
+  b.append(pic, el('span', 'name', p.title), el('span', 'got', p.id === 'shelf' ? `${count()} of ${all.length} brought home` : p.id === here ? 'You are here' : p.keepsake && S.got[p.keepsake.id] ? p.keepsake.title : S.seen[p.id] ? 'Something is still there' : 'Not visited yet')); b.onclick = () => (p.id === here ? back() : go(p.id)); li.append(b); return li;
+}
+function map() { if (busy) return; const s = level(); s?.player?.pause?.(true); s?.pause?.(); if (frame) frame.inert = true; $('map').querySelector('h1').textContent = D.title; $('line').replaceChildren(...D.places.map(card), ...(D.shelf ? [card({ id: 'shelf', title: 'The shelf' })] : [])); $('stay').hidden = !here; $('stay').textContent = here === 'shelf' ? 'Back to the shelf' : 'Stay here'; $('over').textContent = 'Start over'; $('over').hidden = !Object.keys(S.seen).length; $('map').hidden = false; window.focus(); ($('line').querySelector('.here button') ?? $('line').querySelector('button')).focus({ preventScroll: true }); }
+function back() { if (!frame) return; $('map').hidden = true; frame.inert = false; const s = level(); s?.play?.(); s?.player?.pause?.(false); frame.contentWindow.focus(); }
+$('stay').onclick = back; $('over').onclick = () => { const b = $('over'); if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Press again to put everything back'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Start over'; }, 4000); return; } b.dataset.sure = ''; S = fresh(); save(); if (frame) { frame.remove(); frame = null; here = null; $('dark').classList.add('on'); } map(); };
+
+/* ---------- on the way: the old place goes, the train plays, and the new place is built behind it ---------- */
+async function go(id) {
+  if (busy) return; busy = true; const p = D.places.find((q) => q.id === id), dark = $('dark'), v = $('ride'), url = p?.ride && !calm ? URL.createObjectURL(new Blob([bytes(p.ride)], { type: 'video/mp4' })) : null; let over = Promise.resolve();
+  dark.classList.add('on'); $('map').hidden = true; await wait(380); frame?.remove(); frame = null;
+  if (url) {
+    v.src = url; v.muted = false; v.currentTime = 0; const ended = new Promise((r) => { v.onended = r; v.onerror = r; }), skipped = new Promise((r) => { skip = r; }); try { await v.play(); } catch { v.muted = true; try { await v.play(); } catch { skip?.(); } }
+    v.classList.add('on'); dark.style.zIndex = 0; v.style.zIndex = 1; $('skip').style.zIndex = 2; $('skip').hidden = false; $('skip').focus({ preventScroll: true }); over = Promise.race([ended, skipped]).then(async () => { skip = null; $('skip').hidden = true; v.classList.remove('on'); for (let i = 0; i < 12; i++) { v.volume = Math.max(0, 1 - i / 11); await wait(50); } v.pause(); v.volume = 1; }); await wait(750);
+  }
+  frame = el('iframe'); frame.title = p?.title ?? 'The shelf'; frame.allow = 'autoplay *; gamepad *; fullscreen *'; const html = await page('level-' + id); $('world').append(frame); frame.srcdoc = html; let up = false, wrong = false;
+  over.then(() => { if (!up) dark.classList.add('wait'); });
+  for (let i = 0; i < 600; i++) { await wait(150); let w; try { w = frame.contentWindow; if (w.__mc?.ready && w.__mc.ui) { up = true; w.document.getElementById('boot')?.remove(); break; } if (w.document.querySelector('#boot.bad')) { wrong = true; break; } } catch { /* not there yet */ } }
+  up = true; if (!wrong) level()?.pause?.(); await over; here = id; if (id !== 'shelf') { S.seen[id] = true; save(); } if (url) URL.revokeObjectURL(url);
+  level()?.play?.(); await wait(120); dark.style.zIndex = v.style.zIndex = $('skip').style.zIndex = ''; dark.classList.remove('on', 'wait'); busy = false; frame.contentWindow.focus();
+}
+$('skip').onclick = () => skip?.();
+addEventListener('keydown', (e) => {
+  if (skip && !e.metaKey && !e.ctrlKey && !e.altKey && e.key !== 'Tab') { e.preventDefault(); skip(); return; } if ($('map').hidden) return; const L = [...$('map').querySelectorAll('button')].filter((b) => b.offsetParent), i = L.indexOf(document.activeElement), d = { ArrowRight: 1, ArrowDown: 1, d: 1, s: 1, ArrowLeft: -1, ArrowUp: -1, a: -1, w: -1 }[e.key];
+  if (e.key === 'Escape' && here) { e.preventDefault(); back(); } else if (d) { e.preventDefault(); L[(i + d + L.length) % L.length].focus(); } });
+// in a place, the keys belong to the level: if this page ever ends up with them (a click beside it, a return from another window), it hands them over
+const hand = () => { if (frame && !busy && !skip && $('map').hidden && document.activeElement !== frame) frame.contentWindow.focus(); }; addEventListener('focus', () => setTimeout(hand)); addEventListener('pointerup', () => setTimeout(hand)); addEventListener('keydown', hand);
+// a gamepad moves on the map too
+let held = false; setInterval(() => { const g = [...(navigator.getGamepads?.() ?? [])].find(Boolean); if (!g) return; const x = g.axes[0] ?? 0, k = g.buttons[0]?.pressed ? 'ok' : g.buttons[1]?.pressed ? 'back' : g.buttons[15]?.pressed || x > 0.6 ? 1 : g.buttons[14]?.pressed || x < -0.6 ? -1 : null; if (k == null) { held = false; return; } if (held) return; held = true; if (skip) return skip(); if ($('map').hidden) return; const L = [...$('map').querySelectorAll('button')].filter((b) => b.offsetParent), i = L.indexOf(document.activeElement); if (k === 'ok') document.activeElement?.click?.(); else if (k === 'back') { if (here) back(); } else L[(i + k + L.length) % L.length].focus(); }, 60);
+window.trip = { D, go, map, get here() { return here; }, get busy() { return busy; }, get level() { return level(); }, get state() { return S; } };
+map(); addEventListener('load', () => document.fonts.ready.then(() => {}));
+</script>
+</body>
+</html>

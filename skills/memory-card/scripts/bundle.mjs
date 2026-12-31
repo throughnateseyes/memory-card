@@ -4,6 +4,7 @@
 // One press or tap reads the card, plays the film once, and leaves them in the level. See references/gift.md.
 //   node bundle.mjs <project folder> --to "Mum" --from "Nate" --note "Christmas 2026" --out gift.html
 //     --art 4 | picture.jpg | none    the small picture on the card: a second of the film (it chooses one by itself), a picture of yours, or none
+//     --no-pictures                 leave out the real pictures of taken({ picture }): the views still line up
 //     --front front.jpg               also save a picture of the cover, to send beside the file
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,6 +15,7 @@ const take = (n) => { const i = args.indexOf('--' + n); if (i < 0) return null; 
 const gift = { to: tidy(take('to')), from: tidy(take('from')), note: tidy(take('note')) }, artArg = take('art'), front = take('front'), given = !!(gift.to || gift.from || gift.note);
 if (!given && (artArg != null || front != null)) { console.error('--art and --front belong to a gift: add --to, --from or --note.'); process.exit(2); }
 for (const [k, most] of [['to', 60], ['from', 60], ['note', 140]]) if ([...gift[k]].length > most) { console.error(`--${k} is written on a small card: keep it under ${most} letters (it has ${[...gift[k]].length}).`); process.exit(2); }
+const bare = args.indexOf('--no-pictures'); if (bare >= 0) args.splice(bare, 1); let real = 0;   // the real pictures of taken({ picture: '...' }) stay at home
 const named = args.indexOf('--out'), outArg = named >= 0 ? args.splice(named, 2)[1] : null, [dir, out = outArg ?? 'scene.html'] = args;
 if (!dir) { console.error('usage: node bundle.mjs <project folder> [out.html]'); process.exit(2); }
 
@@ -28,10 +30,10 @@ function load(file) {
 function convert(src, from) {
   const names = [];
   // pictures the scene loads (photo('tex/wall.jpg')) travel inside the file
-  src = src.replace(/(['"])((?:\.\/)?[\w\-./ ]+\.(?:jpe?g|png|webp))\1/gi, (all, _, f, at, whole) => { if (/\bref:\s*$/.test(whole.slice(Math.max(0, at - 12), at))) return all;      /* ref: 'refs/a-1.jpg' only says which picture a camera was matched to: the picture itself stays at home */ const p = path.join(dir, f); return fs.existsSync(p) ? `'data:image/${path.extname(f).slice(1).toLowerCase().replace('jpg', 'jpeg')};base64,${fs.readFileSync(p).toString('base64')}'` : all; });
+  src = src.replace(/(['"])((?:\.\/)?[\w\-./ ]+\.(?:jpe?g|png|webp))\1/gi, (all, _, f, at, whole) => { if (/\bref:\s*$/.test(whole.slice(Math.max(0, at - 12), at))) return all;      /* ref: 'refs/a-1.jpg' only says which picture a camera was matched to: the picture itself stays at home */ if (/\bpicture:\s*$/.test(whole.slice(Math.max(0, at - 14), at))) { if (bare >= 0) return 'null'; if (fs.existsSync(path.join(dir, f))) real++; } const p = path.join(dir, f); return fs.existsSync(p) ? `'data:image/${path.extname(f).slice(1).toLowerCase().replace('jpg', 'jpeg')};base64,${fs.readFileSync(p).toString('base64')}'` : all; });
   let code = src.replace(/^import\s+([\s\S]*?)\s+from\s+['"]([^'"]+)['"];?/gm, (_, what, spec) => {
-    if (!spec.startsWith('.')) { const k = 'x' + (outside.get(spec) ?? (outside.set(spec, outside.size), outside.get(spec))); return bind(what, k); }
-    return bind(what, load(path.resolve(from, spec)));
+    if (!spec.startsWith('.')) { const k = 'x' + (outside.get(spec) ?? (outside.set(spec, outside.size), outside.get(spec))); return bind(what, k, src); }
+    return bind(what, load(path.resolve(from, spec)), src);
   });
   code = code.replace(/^export\s*(\*|\{[^}]*\})\s*from\s*['"](\.[^'"]+)['"];?/gm, (_, what, spec) => {                 // export * from, export { a } from
     const id = load(path.resolve(from, spec)); if (what === '*') names.push(`...${id}`); else for (const n of what.slice(1, -1).split(',').map((q) => q.trim()).filter(Boolean)) { const [x, y] = n.split(/\s+as\s+/); wanted.set(`${id} ${x}`, [id, x]); names.push(`${y ?? x}: ${id}.${x}`); }
@@ -43,9 +45,9 @@ function convert(src, from) {
   code = code.replace(/^export\s*\{([^}]*)\};?/gm, (_, list) => { list.split(',').map((s) => s.trim()).filter(Boolean).forEach((s) => { const [a, b] = s.split(/\s+as\s+/); names.push(b ? `${b}: ${a}` : a); }); return ''; });
   return { code, names, lists };
 }
-function bind(what, id) {
+function bind(what, id, src) {
   const ns = what.match(/^\*\s+as\s+(\w+)$/);
-  if (ns) return `const ${ns[1]} = ${id};`;
+  if (ns) { for (const [, n] of src.matchAll(new RegExp(`\\b${ns[1]}\\.(\\w+)`, 'g'))) if (!wanted.has(`${id} ${n}`)) wanted.set(`${id} ${n}`, [id, n, 'maybe']); return `const ${ns[1]} = ${id};`; }      // import * as S: whatever is asked of S, S.sign, is wanted too, but a miss is not an error
   const [, def, named] = what.match(/^(?:(\w+)\s*,?\s*)?(?:(\{[\s\S]*\}))?$/) ?? [];
   if (named) for (const n of named.slice(1, -1).split(',').map((s) => s.trim().split(/\s+as\s+/)[0]).filter(Boolean)) wanted.set(`${id} ${n}`, [id, n]);
   return `${def ? `const ${def} = ${id}.default;` : ''}${named ? `const ${named.replace(/\s+as\s+/g, ': ')} = ${id};` : ''}`;
@@ -57,7 +59,7 @@ html = html.replace(/<script type="module">([\s\S]*?)<\/script>/, (_, src) => {
   const has = (id, n, test) => { const m = modules.find((q) => q.id === id); return !!m && (test(m, n) || m.code.names.some((x) => x.startsWith('...') && has(x.slice(3), n, test))); };
   const said = (m, n) => m.code.names.some((x) => x.split(':')[0] === n), second = (m, n) => { if (!m.code.lists.some((l) => new RegExp(`,\\s*${n}\\s*=[^=>]`).test(l))) return false; m.code.names.push(n); return true; };
   const find = (id, n) => has(id, n, said) || has(id, n, second);                       // names said outright first, or a variable of that name in another file could win
-  for (const [id, n] of wanted.values()) if (id[0] === 'm' && !find(id, n)) { console.error(`${[...seen].find(([, i]) => i === id)[0]} has no export called ${n}`); process.exit(1); }
+  for (const [id, n, maybe] of wanted.values()) if (id[0] === 'm' && !find(id, n) && !maybe) { console.error(`${[...seen].find(([, i]) => i === id)[0]} has no export called ${n}`); process.exit(1); }
   const head = [...outside].map(([spec, i]) => `import * as x${i} from '${spec}';`).join('\n');
   const body = modules.slice().reverse().sort((a, b) => depth(b.id) - depth(a.id)).map((m) => `const ${m.id} = (() => {\n${m.code.code}\nreturn { ${m.code.names.join(', ')} };\n})();`).join('\n');
   return `<script type="module">\n${head}\n${body}\n${main.code}\n</script>`;
@@ -74,6 +76,7 @@ const texDir = path.join(dir, 'tex'), rest = {}; if (fs.existsSync(texDir)) for 
 if (Object.keys(rest).length) html = html.replace('<script type="module">', () => `<script>globalThis.__mcFiles = ${JSON.stringify(rest)};</script>\n<script type="module">`);
 if (!given) { fs.writeFileSync(out, html); console.log(`saved ${out} (${Math.round(html.length / 1024)} KB)`); }
 else await wrapped(html);
+if (real) console.log(`note: ${real} real picture${real > 1 ? 's travel' : ' travels'} inside this file. To share it without, pack it with --no-pictures.`);
 
 /* ---------- a gift: the cover, its title, the picture on the card ---------- */
 // The dedication is somebody's own words. It goes in as data (JSON with every <, > and & written as \u003c and so on) and as an escaped title; the cover puts it on the page as text.

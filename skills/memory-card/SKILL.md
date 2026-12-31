@@ -1,6 +1,6 @@
 ---
 name: memory-card
-description: Turn a described scene, a photo, several photos, a video or a mood into a dreamy PS2 / GameCube / Y2K-era 3D place (or 8-bit, handheld, 16-bit, PS1 or N64 style) that is alive - a looping film with sound, a still, and a level you can walk around in - with characters that are saved and reused, and a small thing that happens, told in pictures. Clips are 10 to 15 seconds and wordless unless asked; titles, dialogue and captions come in ten styles. Runs locally in three.js, free, no generation credits. Use when the user asks for a PS2, PS1, GameCube, Dreamcast, Y2K, early-2000s, retro 3D, low-poly nostalgic, "old game", dreamcore or "lost level" scene, clip, loop, still, box art or walkable world; points at an image or a video and wants that place rebuilt as a moving retro scene; wants their own street, room or photos turned into a game level; gives several pictures of a trip, a day or a place and wants one story from them; or wants to go on with a memory card project or character.
+description: Turn a described scene, a photo, several photos, a video or a mood into a dreamy PS2 / GameCube / Y2K-era 3D place (or 8-bit, handheld, 16-bit, PS1 or N64 style) that is alive - a looping film with sound, a still, and a level you can walk around in - with characters that are saved and reused, and a small thing that happens, told in pictures. Clips are 10 to 15 seconds and wordless unless asked; titles, dialogue and captions come in ten styles. Runs locally in three.js, free, no generation credits. Use when the user asks for a PS2, PS1, GameCube, Dreamcast, Y2K, early-2000s, retro 3D, low-poly nostalgic, "old game", dreamcore or "lost level" scene, clip, loop, still, box art or walkable world; points at an image or a video and wants that place rebuilt as a moving retro scene; wants their own street, room or photos turned into a game level; gives several pictures of a trip, a day or a place and wants one story from them, or wants to walk through a whole trip with somebody and stand where the photos were taken; or wants to go on with a memory card project or character.
 ---
 
 # Memory Card
@@ -36,7 +36,7 @@ Work out which of these you have been given:
 
 Then ask **at most three** short questions, in one message, only about what would change the picture and cannot be guessed: usually who is in it, what happens, and where it will be posted (wide, tall, square). If they said to just go, or are not there to answer, choose, say what you chose, and go.
 
-**When it is personal** (a photo of people, their home, a trip, a present for somebody), a place becomes theirs through things only they know. Ask these three instead, and only the ones the request has not already answered: who is in it and what they are called, pets too; one small true thing (what everybody was laughing about, what the dog always does, what was on the table); and who it is for. The answers are never a list on screen. Names go on the characters, the true thing becomes the one small event of the film if it can be shown without words, the rest goes on the things you find in the level (`s.spots`), and who it is for goes on the cover of the gift: [references/gift.md](references/gift.md). With "just make it", or when they are away, ask nothing and invent nothing personal.
+**When it is personal** (a photo of people, their home, a trip, a present for somebody), a place becomes theirs through things only they know. Ask these three instead, and only the ones the request has not already answered: who is in it and what they are called, pets too; one small true thing (what everybody was laughing about, what the dog always does, what was on the table); and who it is for. The answers are never a list on screen. Names go on the characters, the true thing becomes the one small event of the film if it can be shown without words, the rest goes on the things you find in the level (`s.spots`), and who it is for goes on the cover of the gift: [references/gift.md](references/gift.md). From photos, one more is worth asking: **what do you remember that isn't in the picture?** It is what belongs behind the camera, or in their pocket at the end. With "just make it", or when they are away, ask nothing and invent nothing personal.
 
 Before code, write the plan in chat in under twelve lines:
 
@@ -66,6 +66,8 @@ Each guide opens with ten lines and a table of its sections. Read that top when 
 | write what happens | [references/story.md](references/story.md): "Telling it without words", "Beats" |
 | set the sound | the top of [references/sound.md](references/sound.md), then "Choosing" |
 | fix a picture that is not dreamy | the list at the top of [references/look.md](references/look.md) |
+| let them walk in it, behind the camera too | the top of [references/around.md](references/around.md) |
+| make a level of real people or a real day: two who walk together, the real photo in its place, something to take home | the top of [references/memories.md](references/memories.md) |
 | look up a prop without a shell | [references/props.md](references/props.md). Whole rooms to copy: [references/rooms.md](references/rooms.md) |
 
 ## What a round costs
@@ -93,8 +95,9 @@ From bare ground, in this order, with a `review` after each step. From an exampl
 3. **Life.** Plants, then things people left, then the strange thing.
 4. **People and animals.** Before placing anybody, `node <skill>/scripts/lineup.mjs my-place` and open the picture: everyone from the front, side, back and close up. With a photo, put their crop beside them, `--photo photo.jpg@u,v,w,h=Name`, and fix hair, clothes and markings until a friend would know who is meant.
 5. **What happens, and cameras.** `beats`. Only if the user wants words on it: [references/words.md](references/words.md).
-6. **Something to do.** Set `s.hero` to the person you walk as and give `s.spots` three or four things to find: talk, buy, look, save. The film ends; the level is where people stay.
-7. **Sound.** Always: half of this feeling is heard. It follows the machine by itself.
+6. **Something to do.** Set `s.hero` to the person you walk as and give `s.spots` three or four things to find: talk, buy, look, save. The film ends; the level is where people stay. Two people in it: `s.heroOptions = { with: snapper(her) }`, and they walk together, swap, and take each other's picture ([references/memories.md](references/memories.md)).
+7. **Behind the camera.** The film sees one side; the player turns round. `capture.mjs my-place around` shows all four sides from every start. Finish what was probably there ([references/around.md](references/around.md)), and tell the user which sides you made up.
+8. **Sound.** Always: half of this feeling is heard. It follows the machine by itself.
 
 A name the library does not have stops `capture.mjs` before anything is drawn, with the nearest right names. A wrong option (`hair: 'pony'`) stops with the list to choose from.
 
@@ -107,6 +110,7 @@ node $S my-place still=4 --shot wide   # one frame at 4 seconds, full size
 node $S my-place motion                # frames close together: does it move, does anything pop
 node $S my-place times                 # the same shot at all six times of day
 node $S my-place sheet                 # every shot, large. storyboard=3: three frames from every cut, large. play: the hero tries every spot, with pictures
+node $S my-place around                # what the player sees on turning all the way round, and what is missing there
 node $S my-place check                 # what a machine can catch, no picture
 node $S my-place clip                  # the film, MP4 with sound. --size reel | square | 1080p
 node <skill>/scripts/hear.mjs my-place # the sound as numbers: the score, what plays when, loudness by the second. --machines --picture: on every machine
@@ -180,6 +184,10 @@ node <skill>/scripts/album.mjs my-street a.jpg b.jpg c.jpg --same               
 ```
 
 Read the top of [references/album.md](references/album.md) before you build. Open every grid first and decide which it is. **One place**: build it once, with a camera for every picture. **Different places**: a chapter for each, in order, in ONE film and ONE level, with the same people in every one, something carried from the first to the last, and an ending that answers the beginning. Three chapters of 4 to 6 seconds is the best size.
+
+**A whole trip to walk through**, place by place: build each as a project of its own, then `node <skill>/scripts/trip.mjs trip.json trip.html` joins them with a map, a few seconds of train between two places, something to take home from each and a shelf for it at the end. [references/trip.md](references/trip.md).
+
+**Their real photos inside the level** (`taken`, in memories.md) only when they ask for it: the photos travel in the file. Say so, and offer a copy packed with `--no-pictures`.
 
 ## Their place as a level
 
