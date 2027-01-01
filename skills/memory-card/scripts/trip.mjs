@@ -40,7 +40,7 @@ const newest = (dir) => { let m = 0; for (const f of fs.readdirSync(dir, { withF
 /* ---------- the places ---------- */
 const data = { title: T.title ?? 'Trip', key: 'mc-trip-' + hash(T.title ?? '', ...ids), places: [], shelf: false }, blobs = [];
 for (const p of T.places) {
-  const html = path.join(tmp, p.id + '.html'), jpg = path.join(keep, `${p.id}.jpg`), said = run('bundle.mjs', at(p.dir), html, ...(bare ? ['--no-pictures'] : [])); if (/note: \d+ real/.test(said)) data.real = (data.real ?? 0) + +said.match(/note: (\d+) real/)[1];
+  const html = path.join(tmp, p.id + '.html'), jpg = path.join(keep, `${p.id}.jpg`), said = run('bundle.mjs', at(p.dir), html, '--light', ...(bare ? ['--no-pictures'] : [])); if (/note: the light was not/.test(said)) console.warn(`note: ${p.id}: its light could not be worked out beforehand, so it takes longer to open`); if (/note: \d+ real/.test(said)) data.real = (data.real ?? 0) + +said.match(/note: (\d+) real/)[1];
   if (again || !fs.existsSync(jpg) || fs.statSync(jpg).mtimeMs < newest(at(p.dir))) run('capture.mjs', at(p.dir), `still=${p.still ?? 1}`, '--size', '640x400', '--out', jpg);
   blobs.push([`level-${p.id}`, pack(before(fs.readFileSync(html, 'utf8'), `globalThis.__trip = parent.mcTrip?.(${JSON.stringify(p.id)})`))]);
   data.places.push({ id: p.id, title: p.title, keepsake: p.keepsake ?? null, art: 'data:image/jpeg;base64,' + fs.readFileSync(jpg).toString('base64'), ride: null }); console.log(`${p.title}: packed`);
@@ -59,7 +59,9 @@ if (T.ride !== false) {
 
 /* ---------- the shelf ---------- */
 const shelfDir = typeof T.shelf === 'string' ? at(T.shelf) : path.join(ASSETS, 'trip', 'shelf');
-if (T.shelf !== false && T.places.some((p) => p.keepsake)) { const h = path.join(tmp, 'shelf.html'); run('bundle.mjs', whole(shelfDir, 'shelf'), h); blobs.push(['level-shelf', pack(before(fs.readFileSync(h, 'utf8'), `globalThis.__trip = parent.mcTrip?.('shelf'); globalThis.__shelf = __trip?.shelf()`))]); data.shelf = true; }
+if (T.shelf !== false && T.places.some((p) => p.keepsake)) { const h = path.join(tmp, 'shelf.html'), d = whole(shelfDir, 'shelf'), list = T.places.filter((p) => p.keepsake).map((p) => ({ ...p.keepsake, got: false })), jpg = path.join(keep, `shelf-${hash(JSON.stringify(list), String(newest(shelfDir)))}.jpg`); run('bundle.mjs', d, h);
+  if (again || !fs.existsSync(jpg)) { const q = path.join(d, 'index.html'), was = fs.readFileSync(q, 'utf8'); fs.writeFileSync(q, before(was, `globalThis.__shelf = ${safe(list)}`)); run('capture.mjs', d, 'still=1', '--size', '640x400', '--out', jpg); }   // its picture on the map: the board, with an empty place for each thing
+  blobs.push(['level-shelf', pack(before(fs.readFileSync(h, 'utf8'), `globalThis.__trip = parent.mcTrip?.('shelf'); globalThis.__shelf = __trip?.shelf()`))]); data.shelf = { art: 'data:image/jpeg;base64,' + fs.readFileSync(jpg).toString('base64') }; }
 
 /* ---------- the map in front of it all ---------- */
 const shell = path.join(tmp, 'shell'); fs.mkdirSync(path.join(shell, 'lib'), { recursive: true }); fs.copyFileSync(path.join(ASSETS, 'trip', 'trip.html'), path.join(shell, 'index.html')); fs.copyFileSync(path.join(ASSETS, 'lib', 'mc-type.js'), path.join(shell, 'lib', 'mc-type.js')); run('bundle.mjs', shell, path.join(tmp, 'map.html'));

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.1
+
+- **Trips open faster.** The light of every place is worked out when the trip is packed and travels inside the file (`bundle.mjs --light` does the same for one place), and textures are painted about twice as fast. In our test trip, arriving took up to 7 seconds and now takes 1 to 3.5. Pictures are the same.
+- **No more freeze on the first step.** A scene composed its music at the first key or click, and the picture stood still for up to 2 seconds or so. Trips, and files packed with `bundle.mjs --light`, now carry their sound ready-made (1 to 2 MB a place). Anywhere else it is made early and in small slices. The music is the same.
+- **The train can really be skipped.** A click, a tap or a key anywhere ends it; before, the press waited until the next place was built. It plays only the first time you go somewhere, and the button shows when the place is ready.
+- **The shelf says what it is**: its own picture on the map, and a line about what goes there.
+- **Fixed: the real photo that never came.** Holding E a moment too long where a picture was taken closed the view again before the photo faded in. A copy packed with `--no-pictures` now says that the photo was left out, instead of showing nothing.
+- **Fixed: a game controller can open a gift.** The cover looked for a pressed button once and then stopped looking.
+
 ## 0.3.0
 
 - **Behind the camera.** `capture.mjs around` shows what the player sees on turning all the way round and says where the ground runs out or a wall is blank; `review` says it too. A guide on what was probably there.

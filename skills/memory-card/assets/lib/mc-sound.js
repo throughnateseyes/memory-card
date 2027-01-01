@@ -7,7 +7,7 @@
 //   snd.live('coin');                               // right now, in play mode
 //
 // The film is rendered once into a buffer as long as itself; the page loops that buffer in step with stage.t and record() saves the same samples.
-import { SR, TAU, dB, rng, white, filt, sweep, osc, modes, envelope, curve, Bus, Clip, reverb, loudness, limit, wav } from './mc-synth.js';
+import { SR, TAU, dB, rng, white, filt, sweep, osc, modes, envelope, curve, Bus, Clip, reverb, reverbSteps, slowly, loudness, limit, wav } from './mc-synth.js';
 import { MUSIC, compose, perform, describe, keyOf } from './mc-music.js';
 import { speak, charTimes, VOICES, STYLES } from './mc-voice.js';
 import { MACHINES, machineOf, colour, colourSlowly, stored, sampler, chipMusic, noiseBed, storedBed } from './mc-machine.js';
@@ -183,8 +183,20 @@ const need = (set, name, what) => { if (!Object.hasOwn(set, name)) throw new Err
 // a cue at its proper loudness, whatever it is made of: lv 0 is -20 in the loudest tenth of a second
 function cueSound(name, seed, pitch, seconds) { const q = CUES[name], x = q.make(rng(name + seed), pitch, seconds), g = Math.min(dB(-20 + q.lv - loudness(x, { win: 0.1, most: true })), 0.9 / peakOf(x)); for (const c of Array.isArray(x) ? x : [x]) for (let i = 0; i < c.length; i++) c[i] *= g; return x; }
 const peakOf = (x) => { let m = 1e-6; for (const c of Array.isArray(x) ? x : [x]) for (let i = 0; i < c.length; i++) m = Math.max(m, Math.abs(c[i])); return m; };
-// lets the page draw between pieces of work, so rendering sound does not freeze the picture
-function breather(ms = 10) { let last = performance.now(); const ch = typeof MessageChannel === 'undefined' ? null : new MessageChannel(); return () => { if (performance.now() - last < ms) return undefined; return new Promise((ok) => { const done = () => { last = performance.now(); ok(); }; if (ch) { ch.port1.onmessage = done; ch.port2.postMessage(0); } else setTimeout(done, 0); }); }; }
+// lets the page draw between pieces of work, so rendering sound does not freeze the picture. live(): something is moving on the screen, so a whole frame is let through each time, and not only the page's own tasks
+function breather(ms = 10, live = () => false) { let last = performance.now(); const ch = typeof MessageChannel === 'undefined' ? null : new MessageChannel(); return () => { if (performance.now() - last < ms) return undefined; return new Promise((ok) => { const done = () => { last = performance.now(); ok(); }, soon = () => { if (ch) { ch.port1.onmessage = done; ch.port2.postMessage(0); } else setTimeout(done, 0); }; if (!live()) return soon(); let gone = false; const once = () => { if (gone) return; gone = true; clearTimeout(late); soon(); }, late = setTimeout(once, 80); requestAnimationFrame(once); }); }; }
+// Sound worked out earlier. bundle.mjs --light plays the packed scene once and puts what it heard in the page (#mc-sound), each piece under a number made from everything that decides how it sounds. Another number: it is worked out here as ever
+const hashOf = (t) => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
+let kept = null; const keptAs = (k) => { if (!kept) { kept = {}; try { kept = JSON.parse(globalThis.document?.getElementById('mc-sound')?.textContent || '{}'); } catch { /* not readable: work it out */ } } return kept[k] ?? null; };
+const decode = async (data) => new OfflineAudioContext(2, 1, SR).decodeAudioData(Uint8Array.from(atob(data), (c) => c.charCodeAt(0)).buffer);
+// a loop as AAC, base64, with a little of its end before it and of its start behind it. at: where the loop begins in what comes out again (an encoder adds a delay of its own)
+async function packed(buf) { const { Muxer, ArrayBufferTarget } = await import('mp4-muxer'), x = [buf.getChannelData(0), buf.getChannelData(1)], n = buf.length, pad = 8192, N = n + pad * 3, conf = { codec: 'mp4a.40.2', sampleRate: SR, numberOfChannels: 2, bitrate: 128000 }; if (!(await AudioEncoder.isConfigSupported(conf)).supported) throw new Error('this browser cannot encode sound'); let bad = null;
+  const mux = new Muxer({ target: new ArrayBufferTarget(), audio: { codec: 'aac', sampleRate: SR, numberOfChannels: 2 }, fastStart: 'in-memory' }), ae = new AudioEncoder({ output: (c, m) => mux.addAudioChunk(c, m), error: (e) => { bad = e; } }); ae.configure(conf);
+  for (let i = 0; i < N; i += 1024) { const m = Math.min(1024, N - i), d = new Float32Array(m * 2); for (let j = 0; j < m; j++) { const q = ((i + j - pad) % n + n) % n; d[j] = x[0][q]; d[m + j] = x[1][q]; } const ad = new AudioData({ format: 'f32-planar', sampleRate: SR, numberOfFrames: m, numberOfChannels: 2, timestamp: Math.round(i / SR * 1e6), data: d }); ae.encode(ad); ad.close(); }
+  await ae.flush(); ae.close(); if (bad) throw bad; mux.finalize(); const u = new Uint8Array(mux.target.buffer); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); const data = btoa(s), y = (await decode(data)).getChannelData(0);
+  // where it is now: the delay at which the two agree best, over the loudest second
+  let from = 0, most = -1; for (let i = 0; i + SR <= n; i += SR / 2) { let e = 0; for (let j = 0; j < SR; j += 7) e += x[0][i + j] ** 2; if (e > most) { most = e; from = i; } } const miss = (o) => { let e = 0; for (let j = 0; j < Math.min(SR, n - from); j += 3) e += (y[pad + o + from + j] - x[0][from + j]) ** 2; return e; }; let at = 0, best = Infinity; for (let o = -2400; o <= 2400; o++) { const e = miss(o); if (e < best) { best = e; at = o; } }
+  return { at: pad + at, n, data }; }
 // from, to, fade in seconds of film => a gain for every sample, round the ring
 function gate(n, { from = 0, to = Infinity, fade = 1 }) { const len = n / SR; if (from <= 0 && to >= len) return null; const o = new Float32Array(n), f = Math.max(0.01, fade); for (let i = 0; i < n; i++) { const t = i / SR; o[i] = Math.max(0, Math.min(1, (t - from) / f, (Math.min(to, len) - t) / f)); } return o; }
 
@@ -199,34 +211,36 @@ export function sound(stage, { space = null, auto = true, seed = 1, machine = un
   const isOff = (w) => w === false || w === 'off' || w === 'false' || w === '0', mkey = () => { let w = asked(); if (isOff(w)) return ''; if (w == null || w === true || w === 'auto' || w === 'true') w = stage.options?.console; return machineOf(w) ? w : ''; };
   const keep = (k, make, max) => { if (!cache.has(k)) { cache.set(k, make()); const old = [...cache.keys()].filter((q) => q[0] === k[0]); if (old.length > max) cache.delete(old[0]); cache.get(k).catch(() => cache.delete(k)); } return cache.get(k); };
 
+  const wait2 = () => breather(7, () => stage.playing && !document.hidden), sign = (kind, mk) => hashOf([kind, mk, kind === 'F' ? len() : 0, seed, space, JSON.stringify([amb, tune]), kind === 'F' ? JSON.stringify([cues, lines], (k, v) => (k === 'of' ? undefined : v)) : ''].join('|'));
+  const ahead = async (kind, mk) => { const q = keptAs(sign(kind, mk)); if (!q) return null; try { const b = await decode(q.data), o = new AudioBuffer({ numberOfChannels: 2, length: q.n, sampleRate: SR }); if (b.length < q.at + q.n) return null; for (const c of [0, 1]) o.copyToChannel(b.getChannelData(c).subarray(q.at, q.at + q.n), c); return o; } catch (e) { console.warn('memory card: the sound in this file could not be read, so it is made afresh', e); return null; } };
   // the part that never stops: ambience and music, each kept apart so that a voice can push them back. natural: a longer cut for walking around in
   const airs = (natural) => keep(`A${natural}|${natural ? 0 : len()}|${JSON.stringify([amb, tune])}`, async () => {
-    const wait = breather(), S = score(natural), n = Math.round((natural ? S?.len ?? 32 : len()) * SR), A = new Bus(n), solo = tune ? 0 : 7;
+    const wait = wait2(), S = score(natural), n = Math.round((natural ? S?.len ?? 32 : len()) * SR), A = new Bus(n), solo = tune ? 0 : 7;
     for (const [i, a] of amb.entries()) {
-      const M = AMBIENCES[a.name], b = new Bed(n, rng(a.name + i + seed)); M.make(b, a); await wait(); const w = SPACES[M.space]; b.bus.add(reverb(b.wet, { ...w }), 0.7); await wait(); b.bus.filt([['hp', 40], ['ls', 190, 0.7, -5]]);
+      const M = AMBIENCES[a.name], b = new Bed(n, rng(a.name + i + seed)); M.make(b, a); await wait(); const w = SPACES[M.space]; b.bus.add(await slowly(reverbSteps(b.wet, { ...w }), wait), 0.7); await wait(); await slowly(b.bus.filtSteps([['hp', 40], ['ls', 190, 0.7, -5]]), wait);
       const g = dB(-27 + solo + (M.lv ?? 0) - loudness(b.bus)) * a.gain; A.add(b.bus, Number.isFinite(g) ? g : 0, natural ? null : gate(n, a)); await wait();
     }
     return { n, S, amb: A };
   }, natural ? 1 : 2);
   // mk: the machine (mc-machine.js). One with its own band or its own sample memory gets its own beds; the others share the plain ones
   const beds = (natural, mk = '') => { const K = machineOf(mk), own = K?.music || K?.sample ? mk : ''; return keep(`B${own}|${natural}|${natural ? 0 : len()}|${JSON.stringify([amb, tune])}`, async () => {
-    const { n, S, amb: A0 } = await airs(natural), wait = breather(), A = !own ? A0 : K.music === 'chip' ? await noiseBed(A0, K, wait) : K.sample ? await storedBed(A0, K, wait) : A0; await wait();
+    const { n, S, amb: A0 } = await airs(natural), wait = wait2(), A = !own ? A0 : K.music === 'chip' ? await noiseBed(A0, K, wait) : K.sample ? await storedBed(A0, K, wait) : A0; await wait();
     let M = null; if (S) { const P = { seed: tune.seed ?? 1, wait };
       if (!own || !K.music) M = await perform(S, n, P); else if (K.music === 'chip') { const E = []; await perform(S, n, { ...P, tap: (e) => E.push(e) }); M = await chipMusic(S, E, n, K, wait); } else M = await perform(S, n, { ...P, clean: true, ...(K.music === 'samples' && { via: sampler(K), verb: K.verb ?? 1 }) });
       if (own && K.echo) { M.add(M.echo(K.echo[0], K.echo[1], K.echo[2]), K.echo[3]); await wait(); }
       M.gain(tune.gain); const e = natural ? null : gate(n, tune); if (e) { const x = new Bus(n); x.add(M, 1, e); M = x; } } return { n, amb: A, music: M };
   }, 3); };
-  const film = (mk = mkey()) => keep(`F${version}|${len()}|${stage.cuts?.length}|${mk}`, async () => {
-    const K = machineOf(mk), { n, amb: A, music: M } = await beds(false, mk), wait = breather(), out = new Bus(n), dry = new Bus(n), wet = new Bus(n), R = room(), k = shift();
+  const film = (mk = mkey()) => keep(`F${version}|${len()}|${stage.cuts?.length}|${mk}`, async () => { const q = await ahead('F', mk); if (q) return q;
+    const K = machineOf(mk), { n, amb: A, music: M } = await beds(false, mk), wait = wait2(), out = new Bus(n), dry = new Bus(n), wet = new Bus(n), R = room(), k = shift();
     const duck = lines.length ? new Float32Array(n).fill(1) : null; if (duck) for (const q of lines) { const a = q.at - 0.18, b = q.at + q.seconds + 0.45; for (let i = Math.floor(a * SR); i < b * SR; i++) { const t = i / SR, v = 1 - 0.52 * Math.max(0, Math.min(1, (t - a) / 0.18, (b - t) / 0.45)), j = ((i % n) + n) % n; if (v < duck[j]) duck[j] = v; } }
     const half = duck && duck.map((v) => 0.4 + 0.6 * v); out.add(A, 1, half); if (M) out.add(M, 1, duck); await wait();
     for (const [i, q] of cues.entries()) { const D = CUES[q.name]; let x = stored(cueSound(q.name, i, q.pitch * (D.tuned ? k : 1), q.seconds), K); if (q.flip && Array.isArray(x)) x = [x[1], x[0]]; dry.put(x, q.at, q.gain, q.pan); wet.put(x, q.at, q.gain * R.wet * (D.wet ?? 1), q.pan * 0.6); await wait(); }
     for (const q of lines) { const x = stored(voiceOf(q), K); dry.put(x, q.at, q.gain, q.pan); wet.put(x, q.at, q.gain * R.wet * 0.7, q.pan * 0.6); await wait(); }
-    if (cues.length || lines.length) { out.add(dry); if (!K?.dry) out.add(reverb(wet, R)); await wait(); }
+    if (cues.length || lines.length) { out.add(dry); if (!K?.dry) out.add(await slowly(reverbSteps(wet, R), wait)); await wait(); }
     await colourSlowly(out, K, wait);                                                       // the machine's output and speaker. Nothing at all for a console with no sound of its own
     return toBuffer(limit(out, 0.8));
   }, 3);
-  const roam = (mk = mkey()) => keep(`P${mk}|${JSON.stringify([amb, tune])}`, async () => { const { n, amb: A, music: M } = await beds(true, mk), out = new Bus(n).add(A); if (M) out.add(M); await colourSlowly(out, machineOf(mk), breather()); return toBuffer(limit(out, 0.8)); }, 2);
+  const roam = (mk = mkey()) => keep(`P${mk}|${JSON.stringify([amb, tune])}`, async () => { const q = await ahead('P', mk); if (q) return q; const { n, amb: A, music: M } = await beds(true, mk), out = new Bus(n).add(A); if (M) out.add(M); await colourSlowly(out, machineOf(mk), wait2()); return toBuffer(limit(out, 0.8)); }, 2);
   const voiceOf = (q) => { const x = speak(q.text, q.seconds, { voice: q.voice, style: q.style, pitch: q.pitch, times: q.times, tonic: major() }), g = dB((q.style === 'blip' || q.style === 'chime' || q.style === 'robot' ? -18.5 : -16.5) - loudness(x, { win: 0.1, most: true })); for (let i = 0; i < x.length; i++) x[i] *= g; return x; };
   const toBuffer = (b) => { const o = new AudioBuffer({ numberOfChannels: 2, length: b.n, sampleRate: SR }); o.copyToChannel(b.L, 0); o.copyToChannel(b.R, 1); return o; };
 
@@ -303,10 +317,14 @@ export function sound(stage, { space = null, auto = true, seed = 1, machine = un
     duck(seconds, to = 0.48) { if (!live) return api; const p = live.bed.gain, t = live.ac.currentTime; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); if (seconds > 0) { p.linearRampToValueAtTime(to, t + 0.18); p.setValueAtTime(to, t + Math.max(0.18, seconds)); } p.linearRampToValueAtTime(1, t + Math.max(0.18, seconds) + 0.45); return api; },
     /* for record(): the film's sound, exactly as long as the film, stereo, 48 kHz. null when there is none */
     async buffer() { return api.active ? film() : null; },
+    /* for bundle.mjs --light: the film's sound and the level's, ready to be carried inside the file */
+    async keep() { const mk = mkey(), K = {}; if (!api.active) return K; if (stage.hero && (amb.length || tune)) K[sign('P', mk)] = await packed(await roam(mk)); if (stage.cuts?.length) K[sign('F', mk)] = await packed(await film(mk)); return K; },
     async wav() { const b = await api.buffer(); return b && wav(b.getChannelData(0), b.getChannelData(1)); },
     describe() { return tune ? describe(score(false)) : 'no music'; },
   };
   stage.sound = api;
-  if (auto && typeof addEventListener !== 'undefined' && !(typeof location !== 'undefined' && new URLSearchParams(location.search).has('hold'))) { const go = () => { removeEventListener('pointerdown', go); removeEventListener('keydown', go); if (auto) api.start(); }; addEventListener('pointerdown', go); addEventListener('keydown', go); }
+  if (auto && typeof addEventListener !== 'undefined' && !(typeof location !== 'undefined' && new URLSearchParams(location.search).has('hold'))) { const go = () => { removeEventListener('pointerdown', go); removeEventListener('keydown', go); if (auto) api.start(); }; addEventListener('pointerdown', go); addEventListener('keydown', go);
+    // nothing may be heard before a click or a key, but it can be made: then the first step does not have to wait for the band
+    const early = () => { if (wanted || !auto) return; if (!stage.ready || !stage.playing || document.hidden) { setTimeout(early, 250); return; } if (api.active) (stage.mode === 'play' ? roam() : film()).catch(() => {}); }; setTimeout(early, 250); }
   return api;
 }

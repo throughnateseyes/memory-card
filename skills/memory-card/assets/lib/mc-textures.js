@@ -14,9 +14,12 @@ const mod = (a, n) => ((a % n) + n) % n;
 // value noise that repeats every `p` cells. x and y in cells.
 export function pnoise(x, y, p, s = 0, q = p) {
   const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
-  const h = (i, j) => hash(mod(xi + i, p), mod(yi + j, q), s);
-  return lerp(lerp(h(0, 0), h(1, 0), u), lerp(h(0, 1), h(1, 1), u), v);
+  // the four corners, as hash(mod(xi + i, p), mod(yi + j, q), s) gives them. Written out, because most of the time a place takes to build is spent here
+  const x0 = xi >= 0 && xi < p ? xi : mod(xi, p), y0 = yi >= 0 && yi < q ? yi : mod(yi, q), x1 = x0 + 1 < p ? x0 + 1 : mod(xi + 1, p), y1 = y0 + 1 < q ? y0 + 1 : mod(yi + 1, q);
+  const k = Math.imul(s + 11, 1274126177), a = Math.imul(x0, 374761393), b = Math.imul(x1, 374761393), c = Math.imul(y0, 668265263) ^ k, d = Math.imul(y1, 668265263) ^ k;
+  const h00 = corner(a ^ c), h10 = corner(b ^ c), h01 = corner(a ^ d), h11 = corner(b ^ d), e = h00 + (h10 - h00) * u, f = h01 + (h11 - h01) * u; return e + (f - e) * v;
 }
+function corner(h) { h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 // u, v in 0..1 over the tile
 export const fbm = (u, v, p = 4, s = 0, oct = 4, qk = 1) => { let a = 0.5, f = 0, n = 0; for (let o = 0; o < oct; o++) { const k = p << o; f += a * pnoise(u * k, v * k * qk, k, s + o * 17, Math.max(1, Math.round(k * qk))); n += a; a *= 0.5; } return f / n; };
 // nearest and second nearest cell on a wrapped jittered grid

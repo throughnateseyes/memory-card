@@ -3,7 +3,7 @@
 1. **When**: they gave you pictures of several places and want to walk in all of them. For ONE film through them all, use an album instead ([album.md](album.md)).
 2. **Each place is a project of its own**, finished and good alone. Build and review them one at a time.
 3. **`trip.mjs` joins them**: a map, a short train ride on the way, a keepsake in each, a shelf at the end. One HTML file.
-4. **The train is never in a place.** It is a small film between two of them, chosen from the map. One key or tap skips it, and it hides the loading.
+4. **The train is never in a place.** It is a small film between two of them, chosen from the map. One click, tap or key skips it, it hides the loading, and it plays only the first time they go somewhere.
 5. **The same people everywhere.** Save them on the memory card first; `people` puts them on the train too.
 6. **A keepsake in each place**, with the same id in `trip.json` and in `scene.js`.
 7. **A way out where there really is one**: `leave(s, { at, prompt })` at the front door or the park gate opens the map. Alone, the level does not show it. The menu has the map too.
@@ -46,4 +46,4 @@ The rides are filmed once and kept in `.trip` beside the file; `--again` films t
 
 - **"its lib folder is older than trips"**: copy the skill's `assets/lib` over the project's `lib`, then `review` it once.
 - **The shelf can never be full**: a keepsake is named in `trip.json` and not in that place's `scene.js`.
-- **A place takes long to appear**: over 150,000 triangles, or large textures. The train waits for it, then a few blinking blocks do.
+- **A place takes long to appear**: over 150,000 triangles, or many large textures. Its light and its sound are worked out beforehand by `trip.mjs`, so that is not it. The train covers it; its button blinks until the place is ready, then says Skip.

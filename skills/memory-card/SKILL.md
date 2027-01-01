@@ -150,7 +150,7 @@ Make everything there is to post, look at it, and leave the level running:
 node $S my-place kit                             # everything to post, in my-place/post (--shot NAME picks the picture): wide and tall film, 4k still, box art, postcard, captions
 node $S my-place disc savefile --out my-place/post   # more things from the box, when they would enjoy them
 node <skill>/scripts/serve.mjs my-place          # opens the level: walk around, change the time of day, direct the shots
-node <skill>/scripts/bundle.mjs my-place place.html   # the whole level in one file, to send or host
+node <skill>/scripts/bundle.mjs my-place place.html --light   # the whole level in one file, to send or host. --light: light and sound worked out now, so it opens fast and never stutters to make its music (1 to 3 MB more)
 node <skill>/scripts/bundle.mjs my-place --to "Mum" --from "Nate" --note "Christmas 2026" --out for-mum.html --front for-mum.jpg   # the same file, as a gift
 ```
 

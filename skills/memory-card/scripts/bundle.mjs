@@ -6,7 +6,9 @@
 //     --art 4 | picture.jpg | none    the small picture on the card: a second of the film (it chooses one by itself), a picture of yours, or none
 //     --no-pictures                 leave out the real pictures of taken({ picture }): the views still line up
 //     --front front.jpg               also save a picture of the cover, to send beside the file
+// --light: work the light and the sound out now and carry them inside the file, so the place opens in about half the time and does not stop to compose its music. Needs Chrome; about 1 to 3 MB more
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -15,7 +17,7 @@ const take = (n) => { const i = args.indexOf('--' + n); if (i < 0) return null; 
 const gift = { to: tidy(take('to')), from: tidy(take('from')), note: tidy(take('note')) }, artArg = take('art'), front = take('front'), given = !!(gift.to || gift.from || gift.note);
 if (!given && (artArg != null || front != null)) { console.error('--art and --front belong to a gift: add --to, --from or --note.'); process.exit(2); }
 for (const [k, most] of [['to', 60], ['from', 60], ['note', 140]]) if ([...gift[k]].length > most) { console.error(`--${k} is written on a small card: keep it under ${most} letters (it has ${[...gift[k]].length}).`); process.exit(2); }
-const bare = args.indexOf('--no-pictures'); if (bare >= 0) args.splice(bare, 1); let real = 0;   // the real pictures of taken({ picture: '...' }) stay at home
+const lit = args.indexOf('--light'); if (lit >= 0) args.splice(lit, 1); const bare = args.indexOf('--no-pictures'); if (bare >= 0) args.splice(bare, 1); let real = 0;   // the real pictures of taken({ picture: '...' }) stay at home
 const named = args.indexOf('--out'), outArg = named >= 0 ? args.splice(named, 2)[1] : null, [dir, out = outArg ?? 'scene.html'] = args;
 if (!dir) { console.error('usage: node bundle.mjs <project folder> [out.html]'); process.exit(2); }
 
@@ -74,9 +76,22 @@ if (fs.existsSync(edits)) {
 // textures the scene names in some other way, such as photo(`tex/${n}.png`), travel as a list that photo() looks in first
 const texDir = path.join(dir, 'tex'), rest = {}; if (fs.existsSync(texDir)) for (const f of fs.readdirSync(texDir)) { const mime = { '.png': 'png', '.jpg': 'jpeg', '.jpeg': 'jpeg', '.webp': 'webp' }[path.extname(f).toLowerCase()]; if (!mime || /sheet\.jpg$/.test(f)) continue; const data = `data:image/${mime};base64,${fs.readFileSync(path.join(texDir, f)).toString('base64')}`; if (!html.includes(data)) rest['tex/' + f] = data; }
 if (Object.keys(rest).length) html = html.replace('<script type="module">', () => `<script>globalThis.__mcFiles = ${JSON.stringify(rest)};</script>\n<script type="module">`);
+if (lit >= 0) html = await withLight(html);
 if (!given) { fs.writeFileSync(out, html); console.log(`saved ${out} (${Math.round(html.length / 1024)} KB)`); }
 else await wrapped(html);
 if (real) console.log(`note: ${real} real picture${real > 1 ? 's travel' : ' travels'} inside this file. To share it without, pack it with --no-pictures.`);
+
+/* ---------- the light, worked out once: open the packed page, let it bake, and keep what it found ---------- */
+async function withLight(page) {
+  const { launch, ready } = await import('./chrome.mjs'), tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'mc-light-')), 'scene.html'); let chrome = null;
+  try { fs.writeFileSync(tmp, page.replace('<script type="module">', () => '<script>globalThis.__mcKeepLight = true;</script>\n<script type="module">')); chrome = await launch({ width: 1280, height: 720 }); await chrome.go(pathToFileURL(tmp).href + '?hold=1'); await ready(chrome, { seconds: 90 });
+    const b64 = await chrome.run(`(async () => { const z = new Uint8Array(await new Response(new Blob([__mc.lightOut()]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); let s = ''; for (let i = 0; i < z.length; i += 32768) s += String.fromCharCode(...z.subarray(i, i + 32768)); return btoa(s); })()`);
+    if (!/^[\w+/=]+$/.test(b64 ?? '')) throw new Error('the page gave no light back'); console.log(`light: ${Math.round(b64.length / 1024)} KB carried inside`);
+    let heard = ''; try { heard = await chrome.run('__mc.sound?.keep ? __mc.sound.keep().then((k) => (Object.keys(k).length ? JSON.stringify(k) : "")) : ""') ?? ''; if (heard && !/^\{"[\w":{},+/=.-]+\}$/.test(heard)) throw new Error('the page gave no sound back'); if (heard) console.log(`sound: ${Math.round(heard.length / 1024)} KB carried inside`); } catch (e) { heard = ''; console.warn(`note: the sound was not worked out beforehand, so the place does it when it opens: ${String(e.message).split('\n')[0]}`); }
+    return page.replace('<script type="module">', () => `<script type="text/plain" id="mc-light">${b64}</script>\n${heard && `<script type="text/plain" id="mc-sound">${heard}</script>\n`}<script type="module">`); }
+  catch (e) { console.warn(`note: the light was not worked out beforehand, so the place does it when it opens: ${String(e.message).split('\n')[0]}`); return page; }
+  finally { await chrome?.close(); fs.rmSync(path.dirname(tmp), { recursive: true, force: true }); }
+}
 
 /* ---------- a gift: the cover, its title, the picture on the card ---------- */
 // The dedication is somebody's own words. It goes in as data (JSON with every <, > and & written as \u003c and so on) and as an escaped title; the cover puts it on the page as text.

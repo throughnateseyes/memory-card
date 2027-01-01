@@ -1,6 +1,6 @@
 // mc-music.js: the band. Every tune here was written for this skill: chords and melodies are typed out below, bar by bar, and then played by small
 // synthesised instruments through 2001-sized sample memory. compose() works out the notes (print them with describe()); perform() plays them.
-import { SR, TAU, hz, dB, rng, white, filt, sweep, osc, modes, envelope, curve, Bus, Clip, reverb, loudness } from './mc-synth.js';
+import { SR, TAU, hz, dB, rng, white, filt, sweep, osc, modes, envelope, curve, Bus, Clip, reverbSteps, slowly, loudness } from './mc-synth.js';
 
 /* ---------- instruments: (hertz, seconds held, touch 0 to 1, random) => samples, mono or [left, right] ---------- */
 const hold = (d, a, rel, n = Math.ceil((d + rel) * SR)) => { const o = new Float32Array(n), A = a * SR, D = d * SR; for (let i = 0; i < n; i++) { const up = i < A ? 0.5 - 0.5 * Math.cos(Math.PI * i / A) : 1, off = i > D ? Math.exp(-4.5 * (i - D) / (rel * SR)) * Math.min(1, (n - i) / 400) : 1; o[i] = up * off; } return o; };
@@ -259,10 +259,10 @@ export async function perform(S, n, { seed = 1, wait = () => {}, only = null, ta
   if (tap) return null;
   if (M.drums) { drums.drive(M.drums); drums.gain(0.62); } dry.add(drums); await wait(true);
   if (M.lead.echo || M.parts.some((p) => p.echo)) { const e = eko.echo(M.echo[0] * st, M.echo[1], 5); dry.add(e, 1.2); wet.add(e, 0.3); await wait(true); }
-  dry.add(reverb(wet, { ...M.verb, lo: 220 }), 0.8 * verb); await wait(true);
+  dry.add(await slowly(reverbSteps(wet, { ...M.verb, lo: 220 }), wait), 0.8 * verb); await wait(true);
   if (M.hiss) { const h = filt(white(n, r), [['bp', 3200, 0.4]], true), h2 = h.slice().reverse(); for (let i = 0; i < n; i++) { dry.L[i] += h[i] * M.hiss; dry.R[i] += h2[i] * M.hiss; } }
-  if (M.tape) dry.wobble(M.tape, 0.45, r); await wait(true);
-  dry.filt([['hp', 32], ['pk', 300, 0.7, -1.2], ['hs', 4200, 0.7, M.air ?? 3.5]]); if (only != null) return dry;                    // one part, at its own level: for checking the balance
+  if (M.tape) await slowly(dry.wobbleSteps(M.tape, 0.45, r), wait); await wait(true);
+  await slowly(dry.filtSteps([['hp', 32], ['pk', 300, 0.7, -1.2], ['hs', 4200, 0.7, M.air ?? 3.5]]), wait); if (only != null) return dry;                    // one part, at its own level: for checking the balance
   const w = M.width ?? 0.8, a = (1 + w) / 2, c = (1 - w) / 2; for (let i = 0; i < n; i++) { const l = dry.L[i], q = dry.R[i]; dry.L[i] = l * a + q * c; dry.R[i] = q * a + l * c; }       // a little narrower: it has to survive a phone's one speaker
   const g = dB((M.lufs ?? -17) - loudness(dry)); if (Number.isFinite(g)) dry.gain(g); if (!clean) dry.crunch(M.bits, M.top); return dry;
 }

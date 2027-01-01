@@ -96,5 +96,5 @@
   }, true);
   for (const k of ['keyup', 'keypress']) addEventListener(k, (e) => { if (state === 'cover' || state === 'read') e.stopImmediatePropagation(); }, true);
   cover.addEventListener('click', open);
-  const pads = () => { if (state !== 'cover') return; let pads = []; try { pads = navigator.getGamepads?.() ?? []; } catch { /* not allowed here */ } for (const p of pads) if (p?.buttons.some((b) => b.pressed)) { open(); return; } setTimeout(pads, 150); }; pads();
+  const pads = () => { if (state !== 'cover') return; let found = []; try { found = navigator.getGamepads?.() ?? []; } catch { /* not allowed here */ } for (const p of found) if (p?.buttons.some((b) => b.pressed)) { open(); return; } setTimeout(pads, 150); }; pads();
 })();

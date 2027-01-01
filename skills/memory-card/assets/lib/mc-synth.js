@@ -24,13 +24,17 @@ export function biquad(type, f, Q = 0.707, db = 0) {
   else throw new Error('memory card: no filter ' + type);
   return [b[0] / b[3], b[1] / b[3], b[2] / b[3], b[4] / b[3], b[5] / b[3]];
 }
+// The long jobs are written as steps: run() does all of them at once, slowly() lets the page draw in between. The sound is the same to the last sample
+const run = (g) => { for (;;) { const q = g.next(); if (q.done) return q.value; } }, PART = 32768;
+export async function slowly(g, wait) { for (;;) { const q = g.next(); if (q.done) return q.value; await wait(); } }
 // run x through stages, in place. ring: x is a loop, so warm up on its end first
-export function filt(x, stages, ring = false) {
+export const filt = (x, stages, ring = false) => run(filtSteps(x, stages, ring));
+export function* filtSteps(x, stages, ring = false) {
   const n = x.length;
   for (const st of stages) {
     const [b0, b1, b2, a1, a2] = typeof st[0] === 'string' ? biquad(...st) : st; let p = 0, q = 0;
     if (ring) for (let i = Math.max(0, n - SR / 2 | 0); i < n; i++) { const v = x[i], y = b0 * v + p; p = b1 * v - a1 * y + q; q = b2 * v - a2 * y; }
-    for (let i = 0; i < n; i++) { const v = x[i], y = b0 * v + p; p = b1 * v - a1 * y + q; q = b2 * v - a2 * y; x[i] = y; }
+    for (let e = 0; e < n;) { const i0 = e; e = Math.min(n, e + PART * 4); for (let i = i0; i < e; i++) { const v = x[i], y = b0 * v + p; p = b1 * v - a1 * y + q; q = b2 * v - a2 * y; x[i] = y; } yield; }
   }
   return x;
 }
@@ -56,7 +60,8 @@ export class Bus {
   }
   add(b, g = 1, env = null) { for (const c of ['L', 'R']) { const d = this[c], s = b[c]; if (env) for (let i = 0; i < this.n; i++) d[i] += s[i] * g * env[i]; else for (let i = 0; i < this.n; i++) d[i] += s[i] * g; } return this; }
   gain(g) { for (const d of [this.L, this.R]) for (let i = 0; i < this.n; i++) d[i] *= g; return this; }
-  filt(stages, ring = true) { filt(this.L, stages, ring); filt(this.R, stages, ring); return this; }
+  filt(stages, ring = true) { return run(this.filtSteps(stages, ring)); }
+  * filtSteps(stages, ring = true) { yield* filtSteps(this.L, stages, ring); yield* filtSteps(this.R, stages, ring); return this; }
   drive(k) { const t = 1 / Math.tanh(k); for (const d of [this.L, this.R]) for (let i = 0; i < this.n; i++) d[i] = Math.tanh(d[i] * k) * t / 1; return this; }
   // repeats every `sec`, each `fb` as loud as the last, a little darker, bouncing left and right
   echo(sec, fb = 0.4, times = 6) {
@@ -65,10 +70,11 @@ export class Bus {
     return out;
   }
   // tape: the pitch leans to and fro by `cents`, `rate` times a second (rounded to whole turns of the loop)
-  wobble(cents, rate = 0.5, r = Math.random) {
+  wobble(cents, rate = 0.5, r = Math.random) { return run(this.wobbleSteps(cents, rate, r)); }
+  * wobbleSteps(cents, rate = 0.5, r = Math.random) {
     const n = this.n, len = n / SR, parts = [[rate, 1], [rate * 2.7, 0.35], [6.3, 0.07]].map(([f, a]) => { const k = Math.max(1, Math.round(f * len)), w = TAU * k / n; return [w, a * (2 ** (cents / 1200) - 1) / w * 0.8, r() * TAU]; });
     const base = parts.reduce((s, p) => s + Math.abs(p[1]), 2);
-    for (const c of ['L', 'R']) { const s = this[c], o = new Float32Array(n); for (let i = 0; i < n; i++) { let d = base; for (const [w, a, p] of parts) d += a * Math.sin(w * i + p); let x = i - d; x = ((x % n) + n) % n; const j = Math.floor(x), f = x - j; o[i] = s[j % n] * (1 - f) + s[(j + 1) % n] * f; } this[c] = o; } return this;
+    for (const c of ['L', 'R']) { const s = this[c], o = new Float32Array(n); for (let i = 0; i < n; i++) { if (!(i % PART)) yield; let d = base; for (const [w, a, p] of parts) d += a * Math.sin(w * i + p); let x = i - d; x = ((x % n) + n) % n; const j = Math.floor(x), f = x - j; o[i] = s[j % n] * (1 - f) + s[(j + 1) % n] * f; } this[c] = o; } return this;
   }
   // sample memory was dear in 2001: half the sample rate, few bits. A quiet grain that comes and goes with the sound
   crunch(bits = 8, top = 9500) {
@@ -79,8 +85,9 @@ export class Bus {
 
 /* ---------- reverb: eight echoes feeding each other ---------- */
 // rt: seconds to die away. size: 0.4 a bathroom, 1 a hall, 1.6 a cave. lo, hi: what gets into it. damp: how fast the brightness goes, 0 to 1. Returns only the reverb.
-export function reverb(bus, { rt = 1.6, size = 1, lo = 160, hi = 6500, damp = 0.35, pre = 0.012, ring = true } = {}) {
-  const n = bus.n, out = new Bus(n), a = bus.L.slice(), b = bus.R.slice(); for (const x of [a, b]) filt(x, [['hp', lo], ['lp', hi]], ring);
+export const reverb = (bus, o) => run(reverbSteps(bus, o));
+export function* reverbSteps(bus, { rt = 1.6, size = 1, lo = 160, hi = 6500, damp = 0.35, pre = 0.012, ring = true } = {}) {
+  const n = bus.n, out = new Bus(n), a = bus.L.slice(), b = bus.R.slice(); for (const x of [a, b]) yield* filtSteps(x, [['hp', lo], ['lp', hi]], ring);
   const LEN = [1123, 1367, 1543, 1789, 1999, 2203, 2503, 2791].map((v) => Math.max(64, Math.round(v * size) | 1)), D = LEN.map((v) => new Float32Array(v)), G = LEN.map((v) => 10 ** (-3 * v / (SR * rt))), P = new Int32Array(8), S = new Float64Array(8), Y = new Float64Array(8);
   const AP = [142, 379, 107, 277].map((v) => new Float32Array(Math.round(v * (0.6 + 0.4 * size)))), ap = new Int32Array(4), pd = Math.round(pre * SR), k = 1 - damp;
   const go = (i, put) => {
@@ -91,8 +98,8 @@ export function reverb(bus, { rt = 1.6, size = 1, lo = 160, hi = 6500, damp = 0.
     for (let s = 1; s < 8; s <<= 1) for (let q = 0; q < 8; q++) if (!(q & s)) { const u = Y[q], v = Y[q | s]; Y[q] = u + v; Y[q | s] = u - v; }       // a Hadamard shuffle: every echo feeds all the others
     for (let q = 0; q < 8; q++) { D[q][P[q]] = Y[q] * 0.35355339 + (q % 2 ? r : l) * 0.5; if (++P[q] >= LEN[q]) P[q] = 0; }
   };
-  if (ring) { const warm = Math.round(Math.min(rt * 2.2, 12) * SR); for (let i = -warm; i < 0; i++) go(((i % n) + n) % n, false); }
-  for (let i = 0; i < n; i++) go(i, true); return out;
+  if (ring) { const warm = Math.round(Math.min(rt * 2.2, 12) * SR); for (let i = -warm; i < 0; i++) { if (!(i % PART)) yield; go(((i % n) + n) % n, false); } }
+  for (let i = 0; i < n; i++) { if (!(i % PART)) yield; go(i, true); } return out;
 }
 
 /* ---------- loudness, and a ceiling ---------- */
